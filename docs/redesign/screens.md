@@ -13,7 +13,7 @@
 | 1 | `list` | `list-mine` `list-all` `list-filtered` | `pages/review-list`, `features/review-list/*`, `entities/review/ui/TrailDots·SpeedBadge` | 🛠 통과 8.0 (PR 대기) | `feature/redesign-list` |
 | 2 | `detail` | `detail` `detail-spoiler` `shared` | `pages/review-detail`, `pages/shared-review`, `features/review-detail/ReviewDetail.vue` | ⚠ 미통과 7.9 (PR 대기) | `feature/redesign-detail` |
 | 3 | `create` | `create-step1~4` `create-draft-prompt` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | ⚠ 미통과 7.4 (PR 대기) | `feature/redesign-create` |
-| 4 | `room-search` | `room-search` | `pages/room-search`, `shared/ui/PosterPicker` | 🔍 | |
+| 4 | `room-search` | `room-search` | `pages/room-search`, `shared/ui/PosterPicker` | ⚠ 미통과 7.1 (PR 대기) | `feature/redesign-room-search` |
 | 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `shared/ui/RadarChart·StatCard` | 🔍 | |
 | 6 | `login` | `login` | `pages/login` | 🔍 | |
 | 7 | `policy` | `terms` `privacy` | `pages/policy/*` | 🔍 | |

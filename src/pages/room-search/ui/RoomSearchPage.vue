@@ -596,7 +596,7 @@ async function submitNewRoom() {
 }
 
 .room-search__group-meta {
-  flex: none;
+  flex-basis: 100%;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
@@ -643,7 +643,7 @@ async function submitNewRoom() {
   left: calc(var(--thumb-width-sm) / 2 - var(--rail-w) / 2);
   width: var(--rail-w);
   border-radius: var(--radius-pill);
-  background: var(--brand-100);
+  background: var(--color-border-strong);
 }
 
 .room-search__theme-item {
