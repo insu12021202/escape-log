@@ -214,6 +214,7 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 
 .review-card__spoiler-btn {
   min-height: var(--touch-min);
+  margin-block: calc((var(--touch-min) - 1.5em) / -2);
   padding: 0 var(--space-2);
   border: none;
   background: none;

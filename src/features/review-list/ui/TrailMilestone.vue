@@ -6,7 +6,6 @@ import {
   getTrailMeta,
   getTrailStepColor,
   getTrailStepRailColor,
-  getTrailStepSoftColor,
   getTrailStepLabel,
   isLifeTheme,
   LIFE_THEME_LABEL,
@@ -93,16 +92,13 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
     <div class="trail-milestone__card">
       <div class="trail-milestone__content">
         <div class="trail-milestone__head">
+          <!-- 노드·레일이 이미 등급 색을 말하므로 여기서는 이름만(인생테마는 특별형이라 칩) -->
           <span
-            class="trail-milestone__grade"
-            :class="{ 'trail-milestone__grade--life': lifeTheme }"
-            :style="{
-              color: lifeTheme ? 'var(--paper)' : meta.strongToken,
-              background: lifeTheme ? meta.strongToken : getTrailStepSoftColor(rating),
-            }"
-          >
-            {{ gradeLabel }}
-          </span>
+            v-if="lifeTheme"
+            class="trail-milestone__life"
+            :style="{ background: meta.strongToken }"
+          >{{ LIFE_THEME_LABEL }}</span>
+          <span v-else class="trail-milestone__grade">{{ gradeLabel }}</span>
           <span v-if="!isSuccess" class="trail-milestone__fail">실패</span>
           <SpeedBadge :remaining-minutes="remainingMinutes" :is-success="isSuccess" />
           <time v-if="visitedAt" class="trail-milestone__date tnum" :datetime="visitedAt">
@@ -114,7 +110,7 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
         <p v-if="place" class="trail-milestone__place">{{ place }}</p>
 
         <p v-if="hasSpoiler" class="trail-milestone__spoiler">
-          스포일러가 있어 상세에서 볼 수 있어요
+          스포일러가 있어요 · 상세에서 볼 수 있어요
         </p>
         <p v-else-if="summary" class="trail-milestone__summary">{{ summary }}</p>
 
@@ -130,8 +126,6 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 
 <style scoped>
 .trail-milestone {
-  --rail-x: 11px;
-  --rail-w: 3px;
   --node-size: 16px;
   --node-top: var(--space-5);
   position: relative;
@@ -226,11 +220,18 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 }
 
 .trail-milestone__grade {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-sub);
+}
+
+.trail-milestone__life {
   display: inline-flex;
   align-items: center;
   height: var(--badge-height-sm);
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
+  color: var(--paper);
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
 }

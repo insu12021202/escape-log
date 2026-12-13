@@ -85,8 +85,6 @@ const sections = computed(() => {
 
 <style scoped>
 .review-timeline {
-  --rail-x: 11px;
-  --rail-w: 3px;
   position: relative;
   display: flex;
   flex-direction: column;

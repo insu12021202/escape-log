@@ -9,7 +9,7 @@
 import { computed } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import {
-  MagnifyingGlassIcon,
+  MapIcon,
   PencilSquareIcon,
   UserCircleIcon,
 } from '@heroicons/vue/24/outline'
@@ -19,6 +19,7 @@ import { useSessionStore } from '@/app/stores/session'
 import AppToast from '@/shared/ui/AppToast.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
 import IconButton from '@/shared/ui/IconButton.vue'
+import TrailIcon from '@/shared/ui/TrailIcon.vue'
 import PwaUpdatePrompt from '@/shared/ui/PwaUpdatePrompt.vue'
 
 const route = useRoute()
@@ -55,14 +56,11 @@ const accountLetter = computed(() => accountName.value.charAt(0).toUpperCase() |
 
       <nav class="app-side__nav">
         <RouterLink to="/" class="app-side__link" :class="{ 'is-active': isHome }" :aria-current="isHome ? 'page' : undefined">
-          <svg class="app-side__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <path d="M8 21c0-3.5 9-3.5 9-7.5S8 9 8 6" />
-            <circle cx="8" cy="3.8" r="1.8" />
-          </svg>
+          <TrailIcon class="app-side__icon" :filled="isHome" />
           내 기록
         </RouterLink>
         <RouterLink to="/room/search" class="app-side__link" :class="{ 'is-active': isSearch }" :aria-current="isSearch ? 'page' : undefined">
-          <MagnifyingGlassIcon class="app-side__icon" aria-hidden="true" />
+          <MapIcon class="app-side__icon" aria-hidden="true" />
           테마 찾기
         </RouterLink>
         <RouterLink to="/profile" class="app-side__link" :class="{ 'is-active': isProfile }" :aria-current="isProfile ? 'page' : undefined">
@@ -95,7 +93,7 @@ const accountLetter = computed(() => accountName.value.charAt(0).toUpperCase() |
           :tone="isSearch ? 'brand' : 'default'"
           :aria-current="isSearch ? 'page' : undefined"
         >
-          <MagnifyingGlassIcon />
+          <MapIcon />
         </IconButton>
       </header>
 
@@ -114,10 +112,7 @@ const accountLetter = computed(() => accountName.value.charAt(0).toUpperCase() |
     <!-- 모바일 하단 탭 -->
     <nav v-if="!isImmersive" class="app-tab-bar" aria-label="하단 메뉴">
       <RouterLink to="/" class="app-tab" :class="{ 'is-active': isHome }" :aria-current="isHome ? 'page' : undefined">
-        <svg class="app-tab__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <path d="M8 21c0-3.5 9-3.5 9-7.5S8 9 8 6" />
-          <circle cx="8" cy="3.8" r="1.8" :fill="isHome ? 'currentColor' : 'none'" />
-        </svg>
+        <TrailIcon class="app-tab__icon" :filled="isHome" />
         <span class="app-tab__label">내 기록</span>
       </RouterLink>
       <RouterLink to="/review/new" class="app-tab-write">

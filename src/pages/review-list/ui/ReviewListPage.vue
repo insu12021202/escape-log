@@ -13,6 +13,7 @@ import { AdjustmentsHorizontalIcon, MagnifyingGlassIcon } from "@heroicons/vue/2
 import BaseSelect from "@/shared/ui/BaseSelect.vue";
 import AppButton from "@/shared/ui/AppButton.vue";
 import StateBlock from "@/shared/ui/StateBlock.vue";
+import TrailIcon from "@/shared/ui/TrailIcon.vue";
 import { getRoomPosterUrl } from "@/shared/api/storage";
 import { useSessionStore } from "@/app/stores/session";
 import { ERRORS, EMPTY } from "@/shared/lib/messages";
@@ -166,6 +167,11 @@ const pageTitle = computed(() =>
 );
 const pageSubtitle = computed(() => {
   if (!totalCount.value) return "";
+  // 좁히기가 걸리면 결과 수를 함께 — "리뷰 6개 중 3개"
+  if (hasActiveFilter.value) {
+    const unit = activeTab.value === "mine" ? "테마" : "리뷰";
+    return `${unit} ${totalCount.value}개 중 ${filteredReviews.value.length}개`;
+  }
   return activeTab.value === "mine"
     ? `테마 ${totalCount.value}개를 다녀왔어요`
     : `리뷰 ${totalCount.value}개`;
@@ -274,7 +280,15 @@ onMounted(load);
         <span class="review-list__skeleton review-list__skeleton--title" />
         <span class="review-list__skeleton review-list__skeleton--sub" />
       </div>
-      <ReviewCardSkeleton v-for="i in 3" :key="i" />
+      <div class="review-list__layout">
+        <div class="review-list__loading-aside" aria-hidden="true">
+          <span class="review-list__skeleton review-list__skeleton--panel" />
+          <span class="review-list__skeleton review-list__skeleton--panel-tall" />
+        </div>
+        <div class="review-list__main review-list__loading-list">
+          <ReviewCardSkeleton v-for="i in 3" :key="i" />
+        </div>
+      </div>
     </div>
 
     <template v-else-if="error">
@@ -463,6 +477,7 @@ onMounted(load);
             :title="EMPTY.noReviewsTitle"
             :description="EMPTY.noReviewsMessage"
           >
+            <template #icon><TrailIcon /></template>
             <AppButton to="/review/new">첫 리뷰 작성하기</AppButton>
           </StateBlock>
           <StateBlock
@@ -470,7 +485,8 @@ onMounted(load);
             title="아직 리뷰가 없어요"
             description="가장 먼저 기록을 남겨 보세요"
           >
-            <AppButton to="/review/new">리뷰 쓰기</AppButton>
+            <template #icon><TrailIcon /></template>
+            <AppButton to="/review/new">첫 리뷰 남기기</AppButton>
           </StateBlock>
         </section>
       </div>
@@ -508,13 +524,13 @@ onMounted(load);
 .review-list__segment {
   display: inline-flex;
   flex: none;
-  padding: var(--space-1);
+  padding: 2px;
   border-radius: var(--radius-pill);
   background: var(--color-sunken);
 }
 
 .review-list__segment-btn {
-  min-height: var(--control-height-sm);
+  min-height: var(--touch-min);
   min-width: var(--touch-min);
   padding: 0 var(--space-4);
   border: none;
@@ -549,19 +565,22 @@ onMounted(load);
   margin-bottom: var(--space-2);
 }
 
-/* ── 검색 + 필터 ── */
+/* ── 검색 + 필터 ──
+   모바일은 검색 줄만 sticky로 붙고, 펼친 필터 패널은 목록과 함께 스크롤된다. */
 .review-list__controls {
-  position: sticky;
-  top: var(--shell-offset-top);
-  z-index: 10;
-  margin: 0 calc(var(--page-gutter) * -1);
-  padding: var(--space-2) var(--page-gutter) var(--space-3);
-  background: var(--color-bg);
+  display: contents;
 }
 
 .review-list__search-row {
+  position: sticky;
+  top: var(--shell-offset-top);
+  z-index: 10;
   display: flex;
   gap: var(--space-2);
+  margin: 0 calc(var(--page-gutter) * -1);
+  padding: var(--space-2) var(--page-gutter);
+  background: var(--color-bg);
+  box-shadow: 0 1px 0 var(--color-border);
 }
 
 .review-list__search {
@@ -647,7 +666,7 @@ onMounted(load);
   display: none;
   flex-direction: column;
   gap: var(--space-3);
-  padding-top: var(--space-3);
+  padding: var(--space-3) 0 var(--space-2);
 }
 
 .review-list__filters.is-open {
@@ -666,7 +685,7 @@ onMounted(load);
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: var(--chip-height);
+  height: var(--touch-min);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
@@ -675,12 +694,6 @@ onMounted(load);
   color: var(--color-text-sub);
   cursor: pointer;
   transition: background var(--transition-fast), border-color var(--transition-fast);
-}
-
-.review-list__grade-chip::after {
-  content: '';
-  position: absolute;
-  inset: calc((var(--touch-min) - var(--chip-height)) / -2) 0;
 }
 
 .review-list__grade-chip.is-active {
@@ -741,7 +754,7 @@ onMounted(load);
 
 /* ── 목록 ── */
 .review-list__main {
-  padding-top: var(--space-1);
+  padding-top: var(--space-3);
 }
 
 .review-list__rows {
@@ -785,6 +798,26 @@ onMounted(load);
   height: 16px;
 }
 
+.review-list__loading-aside {
+  display: none;
+}
+
+.review-list__loading-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.review-list__skeleton--panel {
+  height: 120px;
+  border-radius: var(--radius-lg);
+}
+
+.review-list__skeleton--panel-tall {
+  height: 260px;
+  border-radius: var(--radius-lg);
+}
+
 /* ── 데스크톱: 본문 + 우측 sticky 패널 ── */
 @media (min-width: 1024px) {
   .review-list__head {
@@ -794,7 +827,7 @@ onMounted(load);
 
   .review-list__layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) var(--aside-width);
     grid-template-areas: 'main aside';
     gap: var(--space-10);
     align-items: start;
@@ -819,11 +852,29 @@ onMounted(load);
   }
 
   .review-list__controls {
-    position: static;
-    margin: 0;
+    display: block;
     padding: var(--space-5);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
+  }
+
+  .review-list__search-row {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .review-list__loading-aside {
+    grid-area: aside;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .review-list__grade-chip {
+    height: var(--control-height-sm);
   }
 
   .review-list__search-input {
