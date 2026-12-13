@@ -50,6 +50,7 @@ const routes: RouteRecordRaw[] = [
     path: '/profile',
     name: 'profile',
     component: () => import('@/pages/profile/ui/ProfilePage.vue'),
+    meta: { wide: true },
   },
   {
     path: '/terms',
@@ -67,6 +68,7 @@ const routes: RouteRecordRaw[] = [
     path: '/author/:id',
     name: 'author',
     component: () => import('@/pages/author/ui/AuthorPage.vue'),
+    meta: { wide: true },
     props: true,
   },
 ]

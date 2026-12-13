@@ -10,6 +10,9 @@ import { getTrailStepLabel } from '@/entities/review/lib/trail-grade'
 import ReviewCardSkeleton from '@/features/review-list/ui/ReviewCardSkeleton.vue'
 import { getRoomPosterUrl } from '@/shared/api/storage'
 import { ERRORS } from '@/shared/lib/messages'
+import { ArrowLeftIcon } from '@heroicons/vue/24/outline'
+import AppButton from '@/shared/ui/AppButton.vue'
+import StateBlock from '@/shared/ui/StateBlock.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -39,7 +42,9 @@ const avgTrailLabel = computed(() => {
   return getTrailStepLabel(rounded)
 })
 
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  error.value = null
   try {
     const [data, allRooms] = await Promise.all([
       fetchReviewsByUser(userId.value),
@@ -53,36 +58,31 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
 </script>
 
 <template>
   <div class="author-page">
-    <button class="author-page__back" @click="router.back()">← 돌아가기</button>
+    <button type="button" class="author-page__back" @click="router.back()">
+      <ArrowLeftIcon class="author-page__back-icon" aria-hidden="true" /> 돌아가기
+    </button>
 
-    <header class="author-page__hero dot-bg">
-      <span class="author-page__hero-label">작성자</span>
-      <h1 class="author-page__hero-name">{{ authorName }}</h1>
-      <div v-if="!loading" class="author-page__hero-stats tnum">
-        <span>총 <strong>{{ totalCount }}</strong>개</span>
-        <template v-if="successRate !== null">
-          <span class="author-page__hero-sep">·</span>
-          <span>성공률 <strong>{{ successRate }}%</strong></span>
-        </template>
-        <template v-if="avgTrailLabel !== null">
-          <span class="author-page__hero-sep">·</span>
-          <span>평균 <strong>{{ avgTrailLabel }}</strong></span>
-        </template>
-      </div>
+    <header class="author-page__head">
+      <h1 class="page-title">{{ authorName }}의 기록</h1>
+      <p v-if="!loading && !error && totalCount" class="author-page__stats tnum">
+        리뷰 {{ totalCount }}개<template v-if="successRate !== null"> · 성공률 {{ successRate }}%</template><template v-if="avgTrailLabel"> · 평균 {{ avgTrailLabel }}</template>
+      </p>
     </header>
 
-    <div v-if="loading" class="author-page__grid">
-      <ReviewCardSkeleton v-for="i in 3" :key="i" />
+    <div v-if="loading" class="author-page__grid" aria-busy="true">
+      <ReviewCardSkeleton v-for="i in 4" :key="i" />
     </div>
 
-    <p v-else-if="error" class="author-page__status author-page__status--error">
-      {{ error }}
-    </p>
+    <StateBlock v-else-if="error" kind="error" :title="error" description="잠시 후 다시 시도해 주세요.">
+      <AppButton @click="load">다시 시도</AppButton>
+    </StateBlock>
 
     <div v-else-if="reviews.length" class="author-page__grid">
       <ReviewCard
@@ -109,68 +109,59 @@ onMounted(async () => {
       />
     </div>
 
-    <p v-else class="author-page__status">아직 작성한 리뷰가 없어요.</p>
+    <StateBlock v-else title="아직 작성한 리뷰가 없어요" description="이 회원이 리뷰를 남기면 여기에 모여요." />
   </div>
 </template>
 
 <style scoped>
 .author-page {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .author-page__back {
-  background: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-min);
+  margin-left: calc(var(--space-2) * -1);
+  padding: 0 var(--space-3) 0 var(--space-2);
   border: none;
-  color: var(--ink-500);
+  border-radius: var(--control-radius);
+  background: none;
   font-size: var(--text-md);
-  padding: var(--space-1) 0;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
   cursor: pointer;
-  margin-bottom: var(--space-2);
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .author-page__back:hover {
-  color: var(--ink-1000);
+  background: var(--color-sunken);
+  color: var(--color-text);
 }
 
-.author-page__hero {
-  margin: 0 calc(var(--page-gutter) * -1) var(--space-4);
-  padding: var(--space-6) var(--page-gutter) var(--space-5);
-  background-color: var(--hero-bg);
-  color: var(--hero-text);
-  border: 1px solid var(--hero-line);
-  border-radius: var(--radius-md);
+.author-page__back-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
-.author-page__hero-label {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--hero-text-mute);
+.author-page__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
 }
 
-.author-page__hero-name {
-  margin-top: var(--space-2);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.005em;
-  color: var(--hero-text);
+.author-page__head .page-title {
+  overflow-wrap: anywhere;
 }
 
-.author-page__hero-stats {
-  margin-top: var(--space-4);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-xs);
-  color: var(--hero-text-dim);
-}
-
-.author-page__hero-stats strong {
-  color: var(--hero-text);
-  font-weight: 600;
-}
-
-.author-page__hero-sep {
-  opacity: 0.4;
+.author-page__stats {
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
 }
 
 .author-page__grid {
@@ -179,20 +170,12 @@ onMounted(async () => {
   gap: var(--space-3);
 }
 
-.author-page__status {
-  text-align: center;
-  padding: var(--space-16) 0;
-  color: var(--ink-500);
-}
-
-.author-page__status--error {
-  color: var(--color-error);
-}
-
-@media (min-width: 640px) {
-  .author-page__hero {
-    margin: 0 calc(var(--page-gutter) * -1) var(--space-5);
-    padding: var(--space-8) var(--page-gutter) var(--space-6);
+@media (min-width: 1024px) {
+  .author-page__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-4);
   }
 }
 </style>
