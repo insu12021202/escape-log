@@ -243,8 +243,8 @@ Claude Code는 **아래 Phase 중 현재 프로젝트가 어디에 속하는지 
 
 ## 현재 상태 기록 (수동 업데이트)
 
-- 현재 Phase: **Phase 15 완료** (접근성·상태 유지 — 폼 키보드/ARIA·목록 필터 URL 유지·스크롤바 정리)
-- 마지막 완료 PR: style: 전역 스크롤바 얇게 + 화살표 제거 (#78) — 같은 회차 머지: #79, #80
+- 현재 Phase: **Phase 16 진행 중** (UI/UX 전면 리디자인 — 하네스 구축 완료, 진단·방향·스프린트 착수 전)
+- 마지막 완료 PR: chore(app): UI 리디자인 하네스 구축 (#82) — 같은 회차 머지: #81(공유 링크 렌더 실패 수정)
 - 참고: #41~#50(shared 유틸·StatCard 정리·v2 폴리시·페이지네이션·스포일러 노출 유지·작성자 프로필)은 roadmap 미반영분으로 별도 정리 필요
 
 ### 완료된 작업 요약
@@ -434,7 +434,12 @@ Claude Code는 **아래 Phase 중 현재 프로젝트가 어디에 속하는지 
 - 목록 탭·필터 상태 URL 쿼리 동기화(`tab`/`q`/`region`/`grade`/`sort`): 새로고침·상세에서 뒤로가기 시 초기화되던 문제 해소, 필터된 목록 링크 공유 가능. 기본값 생략·`replace` 사용·검색어 300ms 디바운스 — PR #80
 - 전역 스크롤바 얇게(8px) + 위아래 화살표 버튼 제거. Chromium 121+에서 표준 `scrollbar-*` 병행 선언 시 `::-webkit-scrollbar`가 무시되는 문제를 `@supports not selector(...)`로 회피 — PR #78
 
+#### Phase 16 — UI/UX 전면 리디자인 (진행 중)
+- 공유 링크(`/share/:token`) 열람 시 리뷰 본문이 렌더되지 않던 버그 수정: 공유 RPC 매핑의 빈 `createdAt`을 `formatFullDate`가 `toISOString()`하며 RangeError → 빈 값 폴백 + 푸터 날짜 숨김 — PR #81
+- 리디자인 하네스 구축: 화면×상태×뷰포트 캡처 도구(`tools/ui-shots`, Supabase 스텁), 방법론·평가 기준·보정 기록·화면 인벤토리(`docs/redesign`), 독립 평가 에이전트(`ui-evaluator`), `/redesign-audit`·`/redesign-direction`·`/redesign-screen` 커맨드 — PR #82
+
 ### 미완료 항목
+- [ ] UI 리디자인 진행: 진단(P1) → 방향(P2) → 기반(P3) → 화면 스프린트(P4) → 최종 재진단(P5) — Phase 16 (`docs/redesign/screens.md`)
 - [x] README 정리 — Phase 6
 - [ ] Vercel 배포 최종 확인
 - [ ] UX 라이팅 토스화 잔여 화면: 로그인/레이아웃, 리뷰 목록, 리뷰 작성/수정, 방 검색, 프로필, 공유/정책, 작성자 프로필 — Phase 10
