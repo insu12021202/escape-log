@@ -19,15 +19,15 @@ const styles = computed(() => {
     case 'error':
       return { background: 'var(--color-error-bg)', color: 'var(--color-error)', border: 'transparent' }
     case 'primary':
-      return { background: 'var(--brand-500)', color: '#ffffff', border: 'transparent' }
+      return { background: 'var(--brand-500)', color: 'var(--color-text-on-brand)', border: 'transparent' }
     case 'outline':
-      return { background: 'transparent', color: 'var(--ink-700)', border: 'var(--ink-200)' }
+      return { background: 'transparent', color: 'var(--ink-700)', border: 'var(--color-border-strong)' }
     case 'ink':
       return { background: 'var(--ink-1000)', color: 'var(--paper)', border: 'transparent' }
     case 'soft':
     case 'default':
     default:
-      return { background: 'var(--ink-100)', color: 'var(--ink-800)', border: 'transparent' }
+      return { background: 'var(--color-sunken)', color: 'var(--ink-800)', border: 'transparent' }
   }
 })
 </script>
@@ -51,25 +51,26 @@ const styles = computed(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: var(--radius-pill);
   border: 1px solid transparent;
-  font-weight: 600;
+  font-weight: var(--weight-bold);
   line-height: 1;
   white-space: nowrap;
 }
 
 .app-badge--sm {
-  padding: 2px 7px;
-  font-size: 10.5px;
+  height: var(--badge-height-sm);
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
 }
 
 .app-badge--md {
-  padding: 3px 9px;
-  font-size: 11.5px;
+  height: var(--badge-height-md);
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
 }
 
 .app-badge--mono {
-  font-family: var(--font-mono);
-  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 </style>

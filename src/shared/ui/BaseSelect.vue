@@ -157,13 +157,14 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
 .base-select__trigger {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 99px;
-  font-size: 0.8125rem;
-  font-weight: 500;
+  gap: var(--space-1);
+  position: relative;
+  height: var(--chip-height);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   line-height: 1;
   background: var(--color-surface);
   color: var(--color-text-sub);
@@ -177,11 +178,17 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
   user-select: none;
 }
 
+.base-select__trigger::after {
+  /* 터치 영역 44px */
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
 .base-select__trigger:hover,
 .base-select__trigger--open {
-  border-color: var(--color-primary);
-  background: var(--color-primary-bg);
-  color: var(--color-primary-dark);
+  border-color: var(--color-control-border);
+  color: var(--color-text);
 }
 
 .base-select__trigger--open {
@@ -200,18 +207,18 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
 }
 
 .base-select__chevron {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   color: var(--color-text-muted);
   transition:
-    transform 0.2s,
+    transform var(--duration-base) var(--ease-out),
     color var(--transition-fast);
   flex-shrink: 0;
 }
 
 .base-select__trigger:hover .base-select__chevron,
 .base-select__trigger--open .base-select__chevron {
-  color: var(--color-primary);
+  color: var(--color-text);
 }
 
 .base-select__chevron--open {
@@ -220,7 +227,7 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
 
 .base-select__menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + var(--space-2));
   left: 0;
   z-index: 100;
   min-width: 100%;
@@ -229,15 +236,18 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card-hover);
-  padding: 4px;
+  box-shadow: var(--shadow-pop);
+  padding: var(--space-1);
   margin: 0;
   list-style: none;
 }
 
 .base-select__option {
-  padding: 9px 14px;
-  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  font-size: var(--text-md);
   color: var(--color-text);
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -255,7 +265,7 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
 .base-select__option--selected {
   background: var(--color-primary-bg);
   color: var(--color-primary-dark);
-  font-weight: 600;
+  font-weight: var(--weight-bold);
 }
 
 /* 키보드 화살표로 이동 중인 옵션 (마우스 hover와 동일한 강조) */
@@ -274,9 +284,11 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
   width: 100%;
   border-radius: var(--control-radius);
   min-height: var(--control-height);
-  padding: 0 14px;
-  font-size: 15px;
-  font-weight: 400;
+  height: var(--control-height);
+  padding: 0 var(--space-4);
+  border-color: var(--color-control-border);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
   color: var(--color-text);
   justify-content: space-between;
 }
@@ -285,8 +297,8 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
 .dropdown-enter-active,
 .dropdown-leave-active {
   transition:
-    opacity 0.15s,
-    transform 0.15s;
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .dropdown-enter-from,

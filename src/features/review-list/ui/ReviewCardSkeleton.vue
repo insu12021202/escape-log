@@ -29,11 +29,11 @@ import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
 <style scoped>
 .review-card-skeleton {
   display: flex;
-  gap: 14px;
-  padding: 12px;
+  gap: var(--space-4);
+  padding: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .review-card-skeleton__body {
@@ -41,17 +41,17 @@ import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .review-card-skeleton__summary {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .review-card-skeleton__tags {
   display: flex;
-  gap: 6px;
+  gap: var(--space-2);
 }
 </style>

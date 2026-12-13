@@ -60,38 +60,55 @@ function onKey(e: KeyboardEvent) {
 .level-select {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 0;
 }
 
+/* 버튼은 44×44 터치 영역, 보이는 막대는 ::before 10px */
 .level-select__seg {
-  width: 26px;
-  height: 14px;
+  position: relative;
+  width: var(--touch-min);
+  height: var(--touch-min);
   padding: 0;
   border: none;
-  border-radius: 3px;
-  background: var(--ink-150);
+  background: transparent;
   cursor: pointer;
+}
+
+.level-select__seg::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 17px;
+  height: 10px;
+  border-radius: var(--radius-xs);
+  background: var(--ink-150);
   transition: background var(--transition-fast);
 }
 
-.level-select__seg--filled {
+.level-select__seg--filled::before {
   background: var(--brand-500);
 }
 
-.level-select__seg:hover {
-  background: var(--ink-300);
+.level-select__seg:hover::before {
+  background: var(--ink-200);
 }
 
-.level-select__seg--filled:hover {
+.level-select__seg--filled:hover::before {
   background: var(--brand-600);
 }
 
+.level-select__seg:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
 .level-select__num {
-  margin-left: 7px;
+  margin-left: var(--space-2);
   min-width: 14px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink-900);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
   text-align: right;
 }
 </style>

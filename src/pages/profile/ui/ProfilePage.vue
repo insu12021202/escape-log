@@ -92,15 +92,15 @@ async function handleSignOut() {
 .profile-page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--space-6);
 }
 
 .profile-page__user {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 32px 0 8px;
-  gap: 12px;
+  padding: var(--space-8) 0 var(--space-2);
+  gap: var(--space-3);
 }
 
 .profile-page__avatar {
@@ -108,8 +108,8 @@ async function handleSignOut() {
   height: 72px;
   border-radius: 50%;
   background: var(--color-primary);
-  color: #fff;
-  font-size: 1.75rem;
+  color: var(--paper);
+  font-size: var(--text-3xl);
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -117,7 +117,7 @@ async function handleSignOut() {
 }
 
 .profile-page__name {
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 600;
   color: var(--color-text);
 }
@@ -132,10 +132,10 @@ async function handleSignOut() {
 .profile-page__item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
-  padding: 16px 20px;
-  font-size: 0.9375rem;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-md);
   font-weight: 500;
   color: var(--color-text);
   text-decoration: none;

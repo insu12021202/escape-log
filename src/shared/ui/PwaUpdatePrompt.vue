@@ -35,38 +35,39 @@ function dismiss() {
 <style scoped>
 .pwa-prompt {
   position: fixed;
-  bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 16px);
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--space-4));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-pop);
   z-index: 900;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - var(--space-8));
 }
 
 .pwa-prompt__text {
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
   color: var(--color-text);
   white-space: nowrap;
 }
 
 .pwa-prompt__actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-1);
 }
 
 .pwa-prompt__btn {
-  padding: 6px 14px;
-  border-radius: var(--radius-sm);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
   border: none;
   cursor: pointer;
   white-space: nowrap;
@@ -75,7 +76,7 @@ function dismiss() {
 
 .pwa-prompt__btn--update {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-text-on-brand);
 }
 
 .pwa-prompt__btn--update:hover {
@@ -83,8 +84,8 @@ function dismiss() {
 }
 
 .pwa-prompt__btn--dismiss {
-  background: var(--color-bg);
-  color: var(--color-text-muted);
+  background: transparent;
+  color: var(--color-text-sub);
 }
 
 .pwa-prompt__btn--dismiss:hover {

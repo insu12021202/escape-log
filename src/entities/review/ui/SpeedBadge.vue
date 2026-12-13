@@ -20,9 +20,9 @@ const label = computed(() => getSpeedBadge(props.remainingMinutes, props.isSucce
 .speed-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: -0.01em;
   background: var(--brand-50);

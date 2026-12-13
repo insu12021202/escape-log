@@ -145,19 +145,19 @@ const labelPositions = computed(() =>
 
 .radar-chart__grid {
   fill: none;
-  stroke: var(--color-border-light);
+  stroke: var(--color-border);
   stroke-width: 0.8;
 }
 
 .radar-chart__axis {
-  stroke: var(--color-border);
+  stroke: var(--color-border-strong);
   stroke-width: 0.5;
 }
 
 .radar-chart__data {
-  fill: rgba(74, 144, 217, 0.2);
+  fill: color-mix(in srgb, var(--brand-500) 16%, transparent);
   stroke: var(--color-primary);
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 
 .radar-chart__dot {
@@ -165,8 +165,8 @@ const labelPositions = computed(() =>
 }
 
 .radar-chart__label {
-  font-size: 10px;
+  font-size: var(--text-xs);
   fill: var(--color-text-sub);
-  font-weight: 500;
+  font-weight: var(--weight-semibold);
 }
 </style>

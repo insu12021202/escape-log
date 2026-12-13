@@ -431,18 +431,18 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0px 0 12px;
+  gap: var(--space-2);
+  padding: 0px 0 var(--space-3);
 }
 
 .review-list__tabs {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .review-list__count {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-500);
 }
 
@@ -454,12 +454,11 @@ onMounted(async () => {
 /* ── 검색 + 필터 sticky ── */
 .review-list__sticky-bar {
   position: sticky;
-  /* 헤더(52px) + 노치 inset 아래에 정확히 붙도록 (env=0이면 52px) */
-  top: calc(52px + env(safe-area-inset-top, 0px));
+  top: var(--shell-offset-top);
   z-index: 10;
-  margin: 0 -16px;
-  padding: 12px 16px;
-  background: rgba(250, 248, 248, 0.94);
+  margin: 0 calc(var(--page-gutter) * -1);
+  padding: var(--space-3) var(--page-gutter);
+  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -480,11 +479,11 @@ onMounted(async () => {
 .review-list__search-input {
   width: 100%;
   height: var(--control-height);
-  padding: 0 12px 0 38px;
-  border: 1px solid var(--color-border);
+  padding: 0 var(--space-3) 0 var(--space-10);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--control-radius);
   background: var(--color-surface);
-  font-size: 15px;
+  font-size: var(--text-md);
   color: var(--ink-1000);
   transition:
     border-color var(--transition-fast),
@@ -503,29 +502,31 @@ onMounted(async () => {
 
 .review-list__filters {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
-  margin-top: 10px;
+  margin-top: var(--space-3);
 }
 
 /* ── 재미 등급 토글 칩 ── */
 .review-list__grades {
   display: flex;
-  gap: 6px;
-  margin-top: 10px;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
   overflow-x: auto;
 }
 
 .review-list__grade-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);
   flex-shrink: 0;
-  padding: 7px 12px;
+  height: var(--chip-height);
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--ink-600);
   cursor: pointer;
   transition:
@@ -534,40 +535,46 @@ onMounted(async () => {
     color var(--transition-fast);
 }
 
+.review-list__grade-chip::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--touch-min) - var(--chip-height)) / -2) 0;
+}
+
 .review-list__grade-chip strong {
   font-weight: 700;
 }
 
 .review-list__grade-chip--active {
-  border-color: var(--ink-700);
-  color: var(--ink-1000);
+  background: var(--color-selected-bg);
+  border-color: var(--color-selected-border);
+  color: var(--color-selected-text);
 }
 
 .review-list__grade-dot {
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
 }
 
 .review-list__grade-hint {
-  font-size: 11px;
-  opacity: 0.75;
+  font-size: var(--text-xs);
 }
 
 /* ── 그리드 ── */
 .review-list__grid {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-top: 14px;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
 }
 
 /* ── 상태 ── */
 .review-list__status {
   color: var(--color-text-muted);
   text-align: center;
-  padding: 40px 0;
+  padding: var(--space-10) 0;
 }
 
 .review-list__status--error {
@@ -577,12 +584,12 @@ onMounted(async () => {
 /* ── 빈 상태 ── */
 .review-list__empty {
   text-align: center;
-  padding: 60px 0;
+  padding: var(--space-16) 0;
 }
 
 .review-list__empty-art {
-  margin: 0 auto 16px;
-  font-size: 11.5px;
+  margin: 0 auto var(--space-4);
+  font-size: var(--text-xs);
   color: var(--ink-300);
   line-height: 1.4;
   white-space: pre;
@@ -590,26 +597,26 @@ onMounted(async () => {
 }
 
 .review-list__empty-title {
-  font-size: 16px;
+  font-size: var(--text-base);
   font-weight: 700;
   color: var(--ink-900);
-  margin-bottom: 6px;
+  margin-bottom: var(--space-2);
 }
 
 .review-list__empty-desc {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink-500);
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 .review-list__empty-cta {
   display: inline-flex;
   align-items: center;
-  padding: 12px 22px;
+  padding: var(--space-3) var(--space-6);
   background: var(--brand-500);
   color: var(--paper);
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
   font-weight: 600;
   text-decoration: none;
   transition: background var(--transition-fast);
@@ -620,12 +627,12 @@ onMounted(async () => {
 }
 
 .review-list__empty-btn {
-  padding: 10px 20px;
+  padding: var(--space-3) var(--space-5);
   background: transparent;
   border: 1px solid var(--color-border);
   color: var(--ink-700);
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -640,13 +647,13 @@ onMounted(async () => {
 .review-list__load-more {
   display: block;
   width: 100%;
-  margin-top: 12px;
-  padding: 12px;
+  margin-top: var(--space-3);
+  padding: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--ink-700);
-  border-radius: 10px;
-  font-size: 13px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: background var(--transition-fast);
@@ -659,12 +666,5 @@ onMounted(async () => {
 .review-list__load-more:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-@media (min-width: 640px) {
-  .review-list__sticky-bar {
-    margin: 0 -24px;
-    padding: 12px 24px;
-  }
 }
 </style>

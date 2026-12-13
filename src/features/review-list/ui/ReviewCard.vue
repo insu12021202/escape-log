@@ -126,11 +126,11 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 .review-card {
   position: relative;
   display: flex;
-  gap: 14px;
-  padding: 12px;
+  gap: var(--space-4);
+  padding: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   text-decoration: none;
   color: inherit;
   transition: box-shadow var(--transition-base), transform var(--transition-base);
@@ -158,7 +158,7 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   flex-shrink: 0;
   width: 64px;
   height: 86px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--ink-100);
 }
@@ -176,14 +176,14 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .review-card__head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .review-card__title {
@@ -198,7 +198,7 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 }
 
 .review-card__vendor {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink-500);
   white-space: nowrap;
@@ -208,7 +208,7 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 
 .review-card__theme {
   margin-top: 1px;
-  font-size: 15.5px;
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--ink-1000);
   white-space: nowrap;
@@ -217,7 +217,7 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 }
 
 .review-card__summary {
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--ink-700);
   display: -webkit-box;
@@ -228,9 +228,9 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 }
 
 .review-card__spoiler {
-  padding: 10px 12px;
-  border-radius: 6px;
-  font-size: 12.5px;
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   color: var(--paper);
 }
 
@@ -251,15 +251,15 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 .review-card__tags {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   flex-wrap: nowrap;
   overflow: hidden;
 }
 
 .review-card__tag {
-  font-size: 11.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
+  font-size: var(--text-xs);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background: transparent;
   color: var(--ink-700);
@@ -274,16 +274,15 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 /* 재미 등급 칩 — 꽃길/풀길/흙길 (전체 탭 공통 언어) */
 .review-card__grade {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
 .review-card__grade--life {
-  box-shadow: 0 1px 6px color-mix(in srgb, var(--trail-flower) 35%, transparent);
 }
 
 /* 푸터 */
@@ -291,17 +290,17 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .review-card__rating {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .review-card__meta {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-500);
   letter-spacing: 0.02em;
   white-space: nowrap;

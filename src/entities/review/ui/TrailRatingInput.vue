@@ -112,7 +112,7 @@ function onStoneKey(e: KeyboardEvent) {
 .trail-rating {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .trail-rating__track {
@@ -139,7 +139,7 @@ function onStoneKey(e: KeyboardEvent) {
   position: relative;
   width: 36px;
   height: 36px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 2px solid var(--ink-200);
   background: var(--color-surface);
   display: inline-flex;
@@ -150,21 +150,27 @@ function onStoneKey(e: KeyboardEvent) {
     transform var(--transition-fast);
 }
 
+.trail-rating__stone::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--touch-min) - 36px) / -2);
+}
+
 .trail-rating__stone:hover {
   transform: scale(1.08);
 }
 
 .trail-rating__stone--walked .trail-rating__stone-label {
-  color: var(--paper);
+  color: var(--trail-on);
 }
 
 .trail-rating__stone--current {
   transform: scale(1.12);
-  box-shadow: 0 2px 10px rgba(35, 26, 30, 0.18);
+  box-shadow: var(--shadow-pop);
 }
 
 .trail-rating__stone-label {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink-400);
   line-height: 1;
@@ -174,23 +180,23 @@ function onStoneKey(e: KeyboardEvent) {
   min-height: 24px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .trail-rating__label-desc {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-500);
 }
 
 .trail-rating__label-chip {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 700;
-  padding: 3px 11px;
-  border-radius: 999px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
 }
 
 .trail-rating__label-hint {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--ink-400);
 }
 

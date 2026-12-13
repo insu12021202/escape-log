@@ -139,45 +139,44 @@ function scrollToId(id: string) {
 
 <style scoped>
 .trail-path {
-  padding: 16px 16px 12px;
+  padding: var(--space-4) var(--space-4) var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 14px;
-  box-shadow: var(--shadow-xs);
+  border-radius: var(--radius-lg);
 }
 
 .trail-path__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
 }
 
 .trail-path__title {
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--ink-900);
   letter-spacing: -0.01em;
 }
 
 .trail-path__total {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-500);
 }
 
 .trail-path__scroll {
   overflow-x: auto;
-  margin: 0 -4px;
-  padding: 0 4px;
+  margin: 0 calc(var(--space-1) * -1);
+  padding: 0 var(--space-1);
 }
 
 .trail-path__track {
   position: relative;
   display: inline-flex;
   align-items: flex-start;
-  gap: 22px;
+  gap: var(--space-3);
   min-width: 100%;
-  padding: 2px 6px 0;
+  padding: 2px var(--space-2) 0;
 }
 
 /* 여정 선 — 점들 중앙을 가로지르는 길 */
@@ -196,13 +195,13 @@ function scrollToId(id: string) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-2);
 }
 
 .trail-path__dots {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 22px;
 }
 
@@ -210,7 +209,7 @@ function scrollToId(id: string) {
   width: 16px;
   height: 16px;
   padding: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 2px solid transparent;
   cursor: pointer;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
@@ -218,7 +217,6 @@ function scrollToId(id: string) {
 
 .trail-path__dot:hover {
   transform: scale(1.25);
-  box-shadow: 0 2px 8px rgba(35, 26, 30, 0.2);
 }
 
 /* 실패 — 빈 링 (타임라인 노드와 동일 문법) */
@@ -227,7 +225,7 @@ function scrollToId(id: string) {
 }
 
 .trail-path__month-label {
-  font-size: 10px;
+  font-size: var(--text-xs);
   color: var(--ink-400);
   letter-spacing: 0.04em;
   white-space: nowrap;

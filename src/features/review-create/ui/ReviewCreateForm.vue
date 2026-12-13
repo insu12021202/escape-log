@@ -779,48 +779,48 @@ function navigateAfterSave(reviewId: string) {
 .review-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-bottom: 80px;
+  gap: var(--space-4);
+  padding-bottom: var(--space-16);
 }
 
 /* ── 위자드 헤더 카드 ── */
 .wizard-head {
-  padding: 18px 20px 16px;
+  padding: var(--space-5) var(--space-5) var(--space-4);
   margin-bottom: 0;
   background-color: var(--hero-bg);
   color: var(--hero-text);
   border: 1px solid var(--hero-line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .wizard-head__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .wizard-head__top-right {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .wizard-head__step {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--hero-text-mute);
 }
 
 .wizard-head__count {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--hero-text-dim);
   letter-spacing: 0.04em;
 }
 
 .wizard-head__title {
-  margin-top: 6px;
-  font-size: 20px;
+  margin-top: var(--space-2);
+  font-size: var(--text-xl);
   font-weight: 700;
   color: var(--hero-text);
   letter-spacing: -0.005em;
@@ -828,14 +828,14 @@ function navigateAfterSave(reviewId: string) {
 
 .wizard-head__dots {
   display: flex;
-  gap: 8px;
-  margin-top: 14px;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 .wizard-head__dot {
   flex: 1;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   background: var(--hero-chip-bg);
   transition: background var(--transition-base);
 }
@@ -845,14 +845,14 @@ function navigateAfterSave(reviewId: string) {
 }
 
 .wizard-head__nav {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .wizard-head__back {
   background: none;
   border: none;
-  padding: 4px 0;
-  font-size: 12px;
+  padding: var(--space-1) 0;
+  font-size: var(--text-xs);
   color: var(--hero-text-dim);
   cursor: pointer;
   transition: color var(--transition-fast);
@@ -864,18 +864,18 @@ function navigateAfterSave(reviewId: string) {
 
 /* ── 섹션 헤더 ── */
 .section-head {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
 }
 
 .section-head__eyebrow {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--ink-500);
 }
 
 .section-head__title {
-  margin-top: 4px;
-  font-size: 17px;
+  margin-top: var(--space-1);
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--ink-1000);
 }
@@ -884,18 +884,18 @@ function navigateAfterSave(reviewId: string) {
 .review-form__section {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 22px 18px;
+  border-radius: var(--radius-md);
+  padding: var(--space-6) var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-5);
 }
 
 /* ── 필드 ── */
 .review-form__field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .review-form__field--inline {
@@ -914,12 +914,12 @@ function navigateAfterSave(reviewId: string) {
 
 .review-form__row {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
   align-items: flex-start;
 }
 
 .review-form__label {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink-700);
 }
@@ -930,10 +930,10 @@ function navigateAfterSave(reviewId: string) {
 .review-form__textarea {
   width: 100%;
   box-sizing: border-box;
-  padding: 11px 14px;
-  border: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--control-radius);
-  font-size: 15px;
+  font-size: var(--text-md);
   color: var(--ink-1000);
   background: var(--color-surface);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -974,7 +974,7 @@ function navigateAfterSave(reviewId: string) {
 }
 
 .review-form__counter {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--ink-400);
   text-align: right;
 }
@@ -982,16 +982,16 @@ function navigateAfterSave(reviewId: string) {
 /* ── 칩 row ── */
 .review-form__chip-row {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 /* ── 스포일러 카드 ── */
 .review-form__spoiler-card {
   position: relative;
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4);
   background: var(--ink-100);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -1008,8 +1008,8 @@ function navigateAfterSave(reviewId: string) {
 .review-form__spoiler-label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
+  gap: var(--space-2);
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--ink-1000);
   cursor: pointer;
@@ -1022,24 +1022,24 @@ function navigateAfterSave(reviewId: string) {
 }
 
 .review-form__spoiler-hint {
-  padding-top: 6px;
-  font-size: 12px;
+  padding-top: var(--space-2);
+  font-size: var(--text-xs);
   color: var(--ink-500);
 }
 
 /* ── 에러 ── */
 .review-form__field-error {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-error);
 }
 
 /* ── 고정 방 표시 ── */
 .review-form__room-fixed {
-  font-size: 15px;
+  font-size: var(--text-md);
   color: var(--ink-700);
-  padding: 11px 14px;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--ink-50);
   min-height: 44px;
   display: flex;
@@ -1048,7 +1048,7 @@ function navigateAfterSave(reviewId: string) {
 
 /* ── 인라인 방 등록 ── */
 .review-form__add-room-toggle {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--brand-500);
   background: none;
   border: none;
@@ -1065,20 +1065,20 @@ function navigateAfterSave(reviewId: string) {
 .review-form__room-mini {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: var(--space-3);
+  padding: var(--space-4);
   background: var(--ink-50);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 .review-form__room-submit {
-  padding: 10px;
+  padding: var(--space-3);
   background: var(--brand-500);
   color: var(--paper);
   border: none;
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
   font-weight: 600;
   cursor: pointer;
   min-height: 44px;
@@ -1099,23 +1099,22 @@ function navigateAfterSave(reviewId: string) {
   position: sticky;
   bottom: 0;
   background: var(--color-bg);
-  margin: 0 -16px;
+  margin: 0 calc(var(--page-gutter) * -1);
   /* 탭바가 없는 몰입형 화면에서 저장 버튼이 홈 인디케이터에 가리지 않도록 safe-area 반영 */
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-3) var(--page-gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
 }
 
 .review-form__submit {
   width: 100%;
-  padding: 14px;
+  padding: var(--space-4);
   background: var(--brand-500);
   color: var(--paper);
   border: none;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
   transition: background var(--transition-fast);
-  min-height: 54px;
+  min-height: var(--control-height-lg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1131,7 +1130,7 @@ function navigateAfterSave(reviewId: string) {
 }
 
 .review-form__submit-arrow {
-  margin-left: 10px;
+  margin-left: var(--space-3);
 }
 
 /* ── expand 애니메이션 ── */
@@ -1156,17 +1155,17 @@ function navigateAfterSave(reviewId: string) {
 /* ── 사진 재시도 ── */
 .review-form__photo-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .review-form__retry-btn {
   flex: 1;
-  padding: 12px;
+  padding: var(--space-3);
   background: var(--brand-500);
-  color: #fff;
+  color: var(--paper);
   border: none;
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
   font-weight: 600;
   min-height: 48px;
   cursor: pointer;
@@ -1178,12 +1177,12 @@ function navigateAfterSave(reviewId: string) {
 }
 
 .review-form__skip-btn {
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
   background: transparent;
   color: var(--ink-700);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
   font-weight: 500;
   min-height: 48px;
   cursor: pointer;
@@ -1204,7 +1203,7 @@ function navigateAfterSave(reviewId: string) {
 .draft-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(35, 26, 30, 0.5);
+  background: var(--color-overlay);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1214,36 +1213,36 @@ function navigateAfterSave(reviewId: string) {
 
 .draft-dialog {
   background: var(--color-surface);
-  border-radius: 14px 14px 0 0;
-  padding: 22px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--space-6);
   width: 100%;
   max-width: 640px;
   box-shadow: var(--shadow-modal);
 }
 
 .draft-dialog__title {
-  font-size: 16px;
+  font-size: var(--text-base);
   font-weight: 700;
   color: var(--ink-1000);
-  margin-bottom: 6px;
+  margin-bottom: var(--space-2);
 }
 
 .draft-dialog__desc {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink-500);
-  margin-bottom: 20px;
+  margin-bottom: var(--space-5);
 }
 
 .draft-dialog__actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .draft-dialog__btn {
   flex: 1;
-  padding: 13px;
-  border-radius: 10px;
-  font-size: 14px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
   font-weight: 600;
   min-height: 48px;
   cursor: pointer;

@@ -50,17 +50,17 @@ const label = computed(() => getTrailStepLabel(props.rating))
 .trail-dots {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-2);
 }
 
 .trail-dots__track {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .trail-dots__dot {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ink-200);
 }
 
@@ -75,11 +75,11 @@ const label = computed(() => getTrailStepLabel(props.rating))
 }
 
 .trail-dots__label {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 
 .trail-dots--md .trail-dots__label {
-  font-size: 13.5px;
+  font-size: var(--text-sm);
 }
 </style>

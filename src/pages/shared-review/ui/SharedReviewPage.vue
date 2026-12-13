@@ -50,47 +50,47 @@ onMounted(async () => {
 
 <style scoped>
 .shared-review {
-  max-width: 560px;
+  max-width: var(--content-max);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .shared-review__status {
-  color: #999;
+  color: var(--color-text-muted);
   text-align: center;
-  padding: 40px 0;
+  padding: var(--space-10) 0;
 }
 
 .shared-review__status--error {
-  color: #e53935;
+  color: var(--color-error);
 }
 
 .shared-review__badge {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: var(--brand-500);
-  background: #e8f0fe;
-  padding: 4px 12px;
-  border-radius: 4px;
+  background: var(--brand-50);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-xs);
   align-self: flex-start;
 }
 
 .shared-review__error {
-  padding: 48px 0;
+  padding: var(--space-12) 0;
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .shared-review__error-title {
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 600;
-  color: #e53935;
+  color: var(--color-error);
 }
 
 .shared-review__error-desc {
-  font-size: 0.875rem;
-  color: #999;
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 </style>

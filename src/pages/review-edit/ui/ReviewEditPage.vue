@@ -72,9 +72,9 @@ const initialData = computed(() => {
 .review-edit-page__back {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 16px;
-  font-size: 0.875rem;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-md);
   color: var(--brand-500);
   text-decoration: none;
 }
@@ -90,19 +90,19 @@ const initialData = computed(() => {
 }
 
 .review-edit-page__title {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
   font-weight: 700;
-  margin-bottom: 20px;
-  color: #222;
+  margin-bottom: var(--space-5);
+  color: var(--color-text);
 }
 
 .review-edit-page__status {
-  color: #999;
+  color: var(--color-text-muted);
   text-align: center;
-  padding: 40px 0;
+  padding: var(--space-10) 0;
 }
 
 .review-edit-page__status--error {
-  color: #e53935;
+  color: var(--color-error);
 }
 </style>

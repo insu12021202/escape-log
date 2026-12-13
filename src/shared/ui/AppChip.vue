@@ -30,22 +30,36 @@ function onClick() {
 </template>
 
 <style scoped>
+/* 토글 칩 — 보이는 높이 36px, 터치 영역 44px(::after) */
 .app-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 11px;
-  border-radius: 999px;
-  border: none;
+  gap: var(--space-2);
+  height: var(--chip-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
-  color: var(--ink-800);
-  box-shadow: inset 0 0 0 1px var(--color-border);
-  font-size: 12.5px;
-  font-weight: 500;
+  color: var(--color-text-sub);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast),
-    box-shadow var(--transition-fast);
+    border-color var(--transition-fast);
+}
+
+.app-chip::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.app-chip:hover:not(:disabled) {
+  border-color: var(--color-control-border);
+  color: var(--color-text);
 }
 
 .app-chip:disabled {
@@ -53,9 +67,10 @@ function onClick() {
   opacity: 0.5;
 }
 
-.app-chip--active {
-  background: var(--brand-500);
-  color: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--brand-500);
+.app-chip--active,
+.app-chip--active:hover:not(:disabled) {
+  background: var(--color-selected-bg);
+  border-color: var(--color-selected-border);
+  color: var(--color-selected-text);
 }
 </style>

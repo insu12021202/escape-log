@@ -64,21 +64,23 @@ function onCustomInput(e: Event) {
 
 .genre-selector__legend {
   font-weight: 600;
-  font-size: 0.875rem;
-  margin-bottom: 8px;
+  font-size: var(--text-md);
+  margin-bottom: var(--space-2);
 }
 
 .genre-selector__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
 .genre-selector__chip {
-  font-size: 12.5px;
-  padding: 7px 12px;
-  border: 1px solid var(--color-border);
+  position: relative;
+  height: var(--chip-height);
+  font-size: var(--text-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--ink-700);
@@ -89,20 +91,26 @@ function onCustomInput(e: Event) {
     color var(--transition-fast);
 }
 
+.genre-selector__chip::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--touch-min) - var(--chip-height)) / -2) 0;
+}
+
 .genre-selector__chip--active {
-  background: var(--brand-500);
-  border-color: var(--brand-500);
-  color: var(--paper);
+  background: var(--color-selected-bg);
+  border-color: var(--color-selected-border);
+  color: var(--color-selected-text);
 }
 
 .genre-selector__custom {
   width: 100%;
   height: var(--control-height);
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--control-radius);
   background: var(--color-surface);
-  font-size: 15px;
+  font-size: var(--text-md);
   color: var(--ink-1000);
   box-sizing: border-box;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);

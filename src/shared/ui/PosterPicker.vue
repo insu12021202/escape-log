@@ -131,13 +131,13 @@ function getPreviewUrl(file: File): string {
 
 .poster-picker__remove {
   position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 18px;
-  height: 18px;
+  top: var(--space-1);
+  right: var(--space-1);
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  background: color-mix(in srgb, var(--ink-1000) 64%, transparent);
+  color: var(--paper);
   border: none;
   cursor: pointer;
   display: flex;
@@ -152,24 +152,25 @@ function getPreviewUrl(file: File): string {
 }
 
 .poster-picker__remove-icon {
-  width: 11px;
-  height: 11px;
+  width: 14px;
+  height: 14px;
 }
 
 .poster-picker__add {
   width: 72px;
   height: 108px;
-  border: 1.5px dashed var(--ink-300);
+  border: 1.5px dashed var(--color-control-border);
   border-radius: var(--radius-md);
-  background: var(--ink-50);
+  background: var(--color-bg);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  color: var(--ink-500);
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
 }
 
 .poster-picker__add:hover:not(:disabled) {
@@ -196,8 +197,9 @@ function getPreviewUrl(file: File): string {
 }
 
 .poster-picker__hint {
-  font-size: 0.625rem;
-  color: #bbb;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
 }
 
 .poster-picker__hidden {
@@ -205,8 +207,8 @@ function getPreviewUrl(file: File): string {
 }
 
 .poster-picker__error {
-  font-size: 0.8125rem;
-  color: #e53935;
-  margin-top: 4px;
+  font-size: var(--text-sm);
+  color: var(--color-error);
+  margin-top: var(--space-1);
 }
 </style>
