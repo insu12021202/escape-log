@@ -149,27 +149,6 @@ onUnmounted(() => {
       <RouterLink to="/" class="review-detail-page__back">
         <ArrowLeftIcon class="review-detail-page__back-icon" aria-hidden="true" /> 내 기록
       </RouterLink>
-      <div v-if="isOwner()" ref="moreRef" class="review-detail-page__more">
-        <IconButton
-          label="더보기"
-          :aria-expanded="moreOpen"
-          aria-haspopup="menu"
-          @click="moreOpen = !moreOpen"
-        >
-          <EllipsisHorizontalIcon />
-        </IconButton>
-        <div v-if="moreOpen" class="review-detail-page__menu" role="menu">
-          <button
-            type="button"
-            role="menuitem"
-            class="review-detail-page__menu-item review-detail-page__menu-item--danger"
-            @click="openDelete"
-          >
-            <TrashIcon class="review-detail-page__menu-icon" aria-hidden="true" />
-            리뷰 삭제
-          </button>
-        </div>
-      </div>
     </div>
 
     <!-- 로딩 — 요약(테마·등급·사실)과 서술 2단 골격 -->
@@ -195,6 +174,30 @@ onUnmounted(() => {
       <AppButton @click="load">다시 시도</AppButton>
     </StateBlock>
     <ReviewDetail v-else-if="review && room" :review="review" :room="room">
+      <!-- 더보기는 sticky 요약 안에 둬 스크롤해도 닿는다 -->
+      <template v-if="isOwner()" #tools>
+        <div ref="moreRef" class="review-detail-page__more">
+          <IconButton
+            label="더보기"
+            :aria-expanded="moreOpen"
+            aria-haspopup="menu"
+            @click="moreOpen = !moreOpen"
+          >
+            <EllipsisHorizontalIcon />
+          </IconButton>
+          <div v-if="moreOpen" class="review-detail-page__menu" role="menu">
+            <button
+              type="button"
+              role="menuitem"
+              class="review-detail-page__menu-item review-detail-page__menu-item--danger"
+              @click="openDelete"
+            >
+              <TrashIcon class="review-detail-page__menu-icon" aria-hidden="true" />
+              리뷰 삭제
+            </button>
+          </div>
+        </div>
+      </template>
       <template v-if="isOwner()" #actions>
         <AppButton size="lg" block :loading="sharing" @click="handleShare">
           <ShareIcon class="review-detail-page__btn-icon" aria-hidden="true" />
@@ -232,6 +235,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: var(--touch-min);
   margin-bottom: var(--space-3);
 }
 
@@ -262,6 +266,7 @@ onUnmounted(() => {
 
 .review-detail-page__more {
   position: relative;
+  margin-right: calc(var(--space-2) * -1);
 }
 
 .review-detail-page__menu {
@@ -269,7 +274,7 @@ onUnmounted(() => {
   top: calc(100% + var(--space-1));
   right: 0;
   z-index: 20;
-  min-width: 180px;
+  min-width: var(--menu-min-width);
   padding: var(--space-1);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -320,7 +325,7 @@ onUnmounted(() => {
 @media (min-width: 1024px) {
   .review-detail-page__skeleton {
     display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
+    grid-template-columns: var(--detail-aside-width) minmax(0, 1fr);
     gap: var(--space-8);
   }
 }

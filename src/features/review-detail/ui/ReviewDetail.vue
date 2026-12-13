@@ -20,6 +20,8 @@ import { hasRevealedSpoiler, markSpoilerRevealed } from '@/shared/lib/spoiler'
 const props = defineProps<{
   review: Review
   room: Room
+  /** 공유 링크로 보는 화면 — 공개 범위 표시를 숨긴다 */
+  shared?: boolean
 }>()
 
 const step = computed(() => normalizeRating(props.review.rating))
@@ -125,7 +127,10 @@ onUnmounted(() => {
     <div class="review-detail__summary">
       <header class="review-detail__hero">
         <div class="review-detail__hero-text">
-          <p class="review-detail__vendor">{{ room.vendorName }}</p>
+          <div class="review-detail__vendor-row">
+            <p class="review-detail__vendor">{{ room.vendorName }}</p>
+            <slot name="tools" />
+          </div>
           <h1 class="review-detail__theme">{{ room.themeName }}</h1>
           <p v-if="place" class="review-detail__place tnum">{{ place }}</p>
         </div>
@@ -206,22 +211,20 @@ onUnmounted(() => {
 
     <!-- 오른쪽: 한줄평 → 후기 → 세부 평가 → 태그 → 사진 → 작성 정보 -->
     <div class="review-detail__story">
-      <section
-        class="review-detail__block"
-        :class="{ 'review-detail__block--bare': spoilerLocked }"
-        aria-label="한줄평"
-      >
-        <div v-if="spoilerLocked" class="review-detail__spoiler scratch">
+      <!-- 한줄평 — 오른쪽 열의 정점. 카드 없이 바탕 위 큰 인용 -->
+      <blockquote v-if="!spoilerLocked" class="review-detail__quote">{{ review.summary }}</blockquote>
+
+      <section v-if="spoilerLocked" class="review-detail__block">
+        <h2 class="review-detail__heading">한줄평 · 후기</h2>
+        <div class="review-detail__spoiler scratch">
           <LockClosedIcon class="review-detail__spoiler-icon" aria-hidden="true" />
           <p class="review-detail__spoiler-text">스포일러가 있어 가려 두었어요</p>
           <button type="button" class="review-detail__spoiler-btn" @click="revealSpoiler">
             내용 보기
           </button>
         </div>
-        <blockquote v-else class="review-detail__quote">{{ review.summary }}</blockquote>
       </section>
-
-      <section v-if="review.body && !spoilerLocked" class="review-detail__block">
+      <section v-else-if="review.body" class="review-detail__block">
         <h2 class="review-detail__heading">후기</h2>
         <p class="review-detail__body">{{ review.body }}</p>
       </section>
@@ -247,7 +250,12 @@ onUnmounted(() => {
             </ul>
           </div>
           <div>
-            <h3 class="review-detail__subheading">성향</h3>
+            <div class="review-detail__subheading-row">
+              <h3 class="review-detail__subheading">성향</h3>
+              <span class="review-detail__scale-ends" aria-hidden="true">
+                <span>낮음</span><span>높음</span>
+              </span>
+            </div>
             <ul class="review-detail__tendency">
               <li v-for="m in TENDENCY_METRICS" :key="m.key" class="review-detail__tendency-row">
                 <span class="review-detail__metric-label">{{ m.label }}</span>
@@ -263,23 +271,12 @@ onUnmounted(() => {
                     :class="{ 'is-on': n <= Math.round(review.subMetrics[m.key]) }"
                   />
                 </span>
-                <span class="review-detail__scale-ends" aria-hidden="true">
-                  <span>낮음</span><span>높음</span>
-                </span>
               </li>
             </ul>
           </div>
         </div>
       </section>
 
-      <section v-if="review.visitMeta.genreTags.length" class="review-detail__block">
-        <h2 class="review-detail__heading">장르</h2>
-        <div class="review-detail__tags">
-          <span v-for="tag in review.visitMeta.genreTags" :key="tag" class="review-detail__tag">
-            {{ tag }}
-          </span>
-        </div>
-      </section>
 
       <section v-if="review.photos.length" class="review-detail__block">
         <h2 class="review-detail__heading">사진 <span class="tnum">{{ photoCount }}</span></h2>
@@ -297,6 +294,12 @@ onUnmounted(() => {
         </div>
       </section>
 
+      <div v-if="review.visitMeta.genreTags.length" class="review-detail__tags" aria-label="장르">
+        <span v-for="tag in review.visitMeta.genreTags" :key="tag" class="review-detail__tag">
+          {{ tag }}
+        </span>
+      </div>
+
       <footer class="review-detail__footer">
         <RouterLink
           v-if="review.authorName"
@@ -305,7 +308,7 @@ onUnmounted(() => {
         >
           {{ review.authorName }}
         </RouterLink>
-        <span class="review-detail__visibility">
+        <span v-if="!shared" class="review-detail__visibility">
           {{ VISIBILITY_LABEL[review.visibility] ?? review.visibility }}
         </span>
         <span v-if="formatFullDate(review.createdAt)" class="review-detail__date tnum">
@@ -370,6 +373,15 @@ onUnmounted(() => {
 .review-detail__hero-text {
   flex: 1;
   min-width: 0;
+}
+
+.review-detail__vendor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  margin-top: calc(var(--space-2) * -1);
 }
 
 .review-detail__vendor {
@@ -527,11 +539,6 @@ onUnmounted(() => {
   background: var(--color-surface);
 }
 
-.review-detail__block--bare {
-  padding: 0;
-  background: none;
-}
-
 .review-detail__heading {
   margin-bottom: var(--space-3);
   font-size: var(--text-base);
@@ -548,11 +555,12 @@ onUnmounted(() => {
 
 /* 한줄평 — 인용 부호는 왼쪽 선으로, 들여쓰기는 블록 전체에 */
 .review-detail__quote {
-  padding-left: var(--space-4);
-  border-left: var(--space-1) solid var(--brand-100);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-normal);
+  padding: var(--space-2) 0 var(--space-2) var(--space-5);
+  border-left: var(--space-1) solid var(--brand-500);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug, 1.4);
+  letter-spacing: var(--tracking-tight);
   color: var(--color-text);
   white-space: pre-line;
 }
@@ -616,7 +624,7 @@ onUnmounted(() => {
 
 .review-detail__quality-row {
   display: grid;
-  grid-template-columns: 96px 1fr 36px;
+  grid-template-columns: var(--metric-label-width) 1fr var(--space-10);
   align-items: center;
   gap: var(--space-3);
 }
@@ -649,21 +657,20 @@ onUnmounted(() => {
 
 .review-detail__tendency-row {
   display: grid;
-  grid-template-columns: 96px 1fr;
-  grid-template-areas:
-    'label scale'
-    '. ends';
+  grid-template-columns: var(--metric-label-width) 1fr;
   align-items: center;
-  column-gap: var(--space-3);
-  row-gap: var(--space-1);
+  gap: var(--space-3);
+  min-height: 1.5em;
 }
 
-.review-detail__tendency-row .review-detail__metric-label {
-  grid-area: label;
+.review-detail__subheading-row {
+  display: grid;
+  grid-template-columns: var(--metric-label-width) 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
 }
 
 .review-detail__scale {
-  grid-area: scale;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: var(--space-1);
@@ -680,7 +687,7 @@ onUnmounted(() => {
 }
 
 .review-detail__scale-ends {
-  grid-area: ends;
+  grid-column: 2;
   display: flex;
   justify-content: space-between;
   font-size: var(--text-xs);
@@ -692,6 +699,7 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  padding: 0 var(--space-1);
 }
 
 .review-detail__tag {
@@ -821,7 +829,7 @@ onUnmounted(() => {
 @media (min-width: 1024px) {
   .review-detail {
     display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
+    grid-template-columns: var(--detail-aside-width) minmax(0, 1fr);
     gap: var(--space-8);
     align-items: start;
   }
@@ -835,8 +843,12 @@ onUnmounted(() => {
     font-size: var(--text-4xl);
   }
 
-  .review-detail__block:not(.review-detail__block--bare) {
+  .review-detail__block {
     padding: var(--space-6);
+  }
+
+  .review-detail__quote {
+    font-size: var(--text-2xl);
   }
 
   .review-detail__metric-groups {

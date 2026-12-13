@@ -8,7 +8,7 @@ import ReviewDetail from '@/features/review-detail/ui/ReviewDetail.vue'
 import { LinkIcon } from '@heroicons/vue/24/outline'
 import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
 import StateBlock from '@/shared/ui/StateBlock.vue'
-import { ERRORS } from '@/shared/lib/messages'
+import AppButton from '@/shared/ui/AppButton.vue'
 
 const props = defineProps<{ token: string }>()
 
@@ -17,7 +17,9 @@ const room = ref<Room | null>(null)
 const loading = ref(true)
 const fetchError = ref(false)
 
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  fetchError.value = false
   try {
     const result = await getSharedReview(props.token)
     if (result) {
@@ -30,7 +32,9 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
 </script>
 
 <template>
@@ -50,15 +54,17 @@ onMounted(async () => {
     <StateBlock
       v-else-if="fetchError"
       kind="error"
-      :title="ERRORS.loadReview"
-      description="잠시 후 다시 열어 주세요."
-    />
+      title="리뷰를 불러오지 못했어요"
+      description="연결이 잠시 불안정했을 수 있어요."
+    >
+      <AppButton @click="load">다시 시도</AppButton>
+    </StateBlock>
     <template v-else-if="review && room">
       <p class="shared-review__label">
         <LinkIcon class="shared-review__label-icon" aria-hidden="true" />
         링크로 공유된 기록이에요
       </p>
-      <ReviewDetail :review="review" :room="room" />
+      <ReviewDetail :review="review" :room="room" shared />
     </template>
     <StateBlock
       v-else
@@ -105,7 +111,7 @@ onMounted(async () => {
 @media (min-width: 1024px) {
   .shared-review__skeleton {
     display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
+    grid-template-columns: var(--detail-aside-width) minmax(0, 1fr);
     gap: var(--space-8);
   }
 }
