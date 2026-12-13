@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/app/stores/session'
 import { ERRORS } from '@/shared/lib/messages'
 import AppButton from '@/shared/ui/AppButton.vue'
+import { ExclamationCircleIcon } from '@heroicons/vue/20/solid'
 import { TRAIL_STEPS, getTrailStepColor } from '@/entities/review/lib/trail-grade'
 
 const session = useSessionStore()
@@ -80,8 +81,10 @@ function toggleMode() {
 <template>
   <div class="login">
     <!-- 데스크톱 왼쪽: 무엇을 하는 곳인지 — 다섯 갈래 길 -->
-    <section class="login__intro" aria-hidden="true">
-      <ol class="login__trail">
+    <section class="login__intro" aria-labelledby="login-intro-title">
+      <h2 id="login-intro-title" class="login__intro-title">다녀온 방탈출을<br />길로 남겨요</h2>
+      <p class="login__intro-desc">재미는 꽃길부터 흙길까지 다섯 갈래로 기록해요.</p>
+      <ol class="login__trail" aria-hidden="true">
         <li v-for="s in [...TRAIL_STEPS].reverse()" :key="s.value" class="login__trail-step">
           <span class="login__trail-dot" :style="{ background: getTrailStepColor(s.value) }" />
           <span class="login__trail-name">{{ s.label }}</span>
@@ -91,8 +94,10 @@ function toggleMode() {
     </section>
 
     <div class="login__panel">
-      <h1 class="login__title">{{ signupDone ? '가입을 마쳤어요' : mode === 'login' ? '로그인' : '회원가입' }}</h1>
-      <p v-if="!signupDone" class="login__desc">다녀온 방탈출을 길 등급으로 기록하고 지인과 나눠요</p>
+      <header class="login__head">
+        <h1 class="login__title">{{ signupDone ? '메일을 확인해 주세요' : mode === 'login' ? '로그인' : '회원가입' }}</h1>
+        <p v-if="!signupDone" class="login__desc">다녀온 방탈출을 길 등급으로 기록하고 지인과 나눠요</p>
+      </header>
 
       <!-- 가입 완료 안내 -->
       <div v-if="signupDone" class="login__notice" role="status">
@@ -126,12 +131,14 @@ function toggleMode() {
             class="login__input"
             required
             minlength="6"
-            autocomplete="current-password"
+:autocomplete="mode === 'signup' ? 'new-password' : 'current-password'"
             :aria-invalid="!!error"
             :aria-describedby="error ? 'login-error' : undefined"
           />
         </div>
-        <p v-if="error" id="login-error" class="login__error" role="alert">{{ error }}</p>
+        <p v-if="error" id="login-error" class="login__error" role="alert">
+          <ExclamationCircleIcon class="login__error-icon" aria-hidden="true" />{{ error }}
+        </p>
 
         <!-- 회원가입 시 약관·개인정보 동의 -->
         <div v-if="mode === 'signup'" class="login__consent">
@@ -155,10 +162,18 @@ function toggleMode() {
           </label>
         </div>
 
+        <p v-if="mode === 'signup' && !(termsAgreed && privacyAgreed)" class="login__hint">
+          필수 항목에 모두 동의하면 가입할 수 있어요
+        </p>
+
         <AppButton type="submit" size="lg" block :loading="loading" :disabled="!canSubmit">
           {{ mode === 'login' ? '로그인' : '회원가입' }}
         </AppButton>
       </form>
+
+      <button v-if="!signupDone" type="button" class="login__link-btn" @click="toggleMode">
+        {{ mode === 'login' ? '계정이 없으신가요? 회원가입' : '이미 계정이 있으신가요? 로그인' }}
+      </button>
 
       <!-- 구분선 -->
       <div v-if="!signupDone" class="login__divider"><span>또는</span></div>
@@ -174,9 +189,6 @@ function toggleMode() {
         Google로 로그인
       </AppButton>
 
-      <button v-if="!signupDone" type="button" class="login__link-btn" @click="toggleMode">
-        {{ mode === 'login' ? '계정이 없으신가요? 회원가입' : '이미 계정이 있으신가요? 로그인' }}
-      </button>
     </div>
   </div>
 </template>
@@ -196,6 +208,11 @@ function toggleMode() {
 }
 
 /* ── 소개: 모바일은 다섯 점을 잇는 가로 길, 데스크톱은 이름·뜻까지 세로로 ── */
+.login__intro-title,
+.login__intro-desc {
+  display: none;
+}
+
 .login__trail {
   position: relative;
   display: flex;
@@ -221,17 +238,43 @@ function toggleMode() {
   display: flex;
 }
 
-.login__trail-name,
+/* 모바일: 양끝(꽃길·흙길)만 이름을 붙여 등급 사다리로 읽히게 한다 */
 .login__trail-hint {
   display: none;
 }
 
+.login__trail-name {
+  display: none;
+}
+
+.login__trail-step:first-child .login__trail-name,
+.login__trail-step:last-child .login__trail-name {
+  display: block;
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  color: var(--color-text-sub);
+}
+
+.login__trail-step:last-child .login__trail-name {
+  left: auto;
+  right: 0;
+}
+
+.login__trail {
+  margin-bottom: var(--space-5);
+}
+
 .login__trail-dot {
+  position: relative;
   align-self: center;
   width: var(--node-size);
   height: var(--node-size);
   border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 3px var(--color-bg);
+  box-shadow: 0 0 0 var(--rail-w) var(--color-bg);
 }
 
 .login__trail-name {
@@ -263,9 +306,14 @@ function toggleMode() {
   color: var(--color-text);
 }
 
-.login__desc {
-  margin-top: calc(var(--space-2) * -1);
+.login__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   margin-bottom: var(--space-2);
+}
+
+.login__desc {
   font-size: var(--text-md);
   color: var(--color-text-sub);
 }
@@ -295,9 +343,13 @@ function toggleMode() {
   border: 1px solid var(--color-control-border);
   border-radius: var(--control-radius);
   background: var(--color-surface);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   color: var(--color-text);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.login__input[aria-invalid='true'] {
+  border-color: var(--color-error);
 }
 
 .login__input::placeholder {
@@ -311,8 +363,23 @@ function toggleMode() {
 }
 
 .login__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
   font-size: var(--text-sm);
   color: var(--color-error);
+}
+
+.login__error-icon {
+  flex: none;
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  margin-top: 1px;
+}
+
+.login__hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .login__consent {
@@ -341,7 +408,7 @@ function toggleMode() {
   font-weight: var(--weight-semibold);
   color: var(--brand-600);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--rail-w);
 }
 
 .login__link-btn {
@@ -358,7 +425,7 @@ function toggleMode() {
 
 .login__link-btn:hover {
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--rail-w);
 }
 
 .login__divider {
@@ -409,9 +476,30 @@ function toggleMode() {
     max-width: var(--auth-width);
   }
 
+  .login__intro-title {
+    display: block;
+    margin-bottom: var(--space-3);
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-heavy);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tighter);
+    color: var(--color-text);
+  }
+
+  .login__intro-desc {
+    display: block;
+    margin-bottom: var(--space-10);
+    font-size: var(--text-lg);
+    color: var(--color-text-sub);
+  }
+
+  /* 점·이름·뜻 세 열을 목록 전체에서 함께 맞춘다 */
   .login__trail {
-    flex-direction: column;
-    gap: var(--space-5);
+    display: grid;
+    grid-template-columns: var(--node-size) auto 1fr;
+    align-items: baseline;
+    gap: var(--space-5) var(--space-4);
+    margin-bottom: 0;
   }
 
   .login__trail::before {
@@ -424,15 +512,27 @@ function toggleMode() {
   }
 
   .login__trail-step {
-    display: grid;
-    grid-template-columns: var(--node-size) auto 1fr;
-    align-items: baseline;
-    column-gap: var(--space-4);
+    display: contents;
   }
 
   .login__trail-name,
-  .login__trail-hint {
+  .login__trail-hint,
+  .login__trail-step:first-child .login__trail-name,
+  .login__trail-step:last-child .login__trail-name {
     display: inline;
+    position: static;
+  }
+
+  .login__trail-name,
+  .login__trail-step:first-child .login__trail-name,
+  .login__trail-step:last-child .login__trail-name {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-heavy);
+    color: var(--color-text);
+  }
+
+  .login__desc {
+    display: none;
   }
 
   .login__panel {
