@@ -40,3 +40,6 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# UI 리디자인 하네스 캡처 결과 (tools/ui-shots)
+.shots/
