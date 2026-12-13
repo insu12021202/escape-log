@@ -19,7 +19,7 @@
   - [x] create — `feature/redesign-create` — 3회차 **미통과 7.4** (6.6 → 7.0 → 7.4), 최고 회차 코드 유지
   - [x] room-search — `feature/redesign-room-search` — 3회차 **미통과 7.1** (6.3 → 7.1 → 7.1), 3회차 코드 유지
   - [x] profile — `feature/redesign-profile` — 3회차 **미통과 7.1** (6.8 → 7.0 → 7.1), 최고 회차 코드 유지
-  - [ ] login — `feature/redesign-login`
+  - [x] login — `feature/redesign-login` — 3회차 **통과 8.0** (7.1 → 7.8 → 8.0)
   - [ ] policy — `feature/redesign-policy`
 - [ ] 5. 마감 — `feature/redesign-final` · `audit-final.md` · `autopilot-report.md` · PR
 
@@ -63,3 +63,6 @@
 | 12-14 02:1x | 4·profile | 길 분포 행을 목록의 기존 `?grade=` 필터 링크로 | 새 기능이 아니라 이미 있는 URL 필터로 잇는 내비게이션. 경계 단계(흙풀길·풀꽃길)는 속한 등급 전체로 감(접근 이름에 "전체" 명시) |
 | 12-14 02:1x | 4·profile | 데스크톱(≥1024) 프로필 메뉴에서 "테마 찾기" 숨김 | 사이드 내비에 같은 항목이 있어 중복. 모바일은 유지 |
 | 12-14 02:3x | 4·profile | 3회차 7.1 미통과 → 3회차 코드 유지(2회차는 차단 1) | 3회차 상한 |
+| 12-14 02:5x | 4·login | 데스크톱 왼쪽에 다섯 갈래 길 소개(제목·사다리), 모바일은 양끝 라벨 붙은 가로 길 | direction §1 정체성. 첫 화면에서 무엇을 기록하는 앱인지 알림. 기능 변화 없음 |
+| 12-14 02:5x | 4·login | 평가자가 제안한 "예시 기록 한 줄 미리보기"는 넣지 않음 | 로그인 화면에 실제가 아닌 기록 내용을 보여 주게 됨 |
+| 12-14 03:0x | 4·login | 3회차 8.0 통과 | — |
