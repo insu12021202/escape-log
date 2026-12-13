@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { RouterView, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import AppLayout from '@/widgets/layout/ui/AppLayout.vue'
+import PublicLayout from '@/widgets/layout/ui/PublicLayout.vue'
 import { useSessionStore } from '@/app/stores/session'
 
 const session = useSessionStore()
@@ -10,6 +11,6 @@ onMounted(() => session.init())
 </script>
 
 <template>
-  <RouterView v-if="route.meta.public" />
+  <PublicLayout v-if="route.meta.public" />
   <AppLayout v-else />
 </template>
