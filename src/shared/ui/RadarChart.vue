@@ -14,11 +14,13 @@ const keys = computed(() => Object.keys(props.labels));
 const count = computed(() => keys.value.length);
 
 const SIZE = 260;
-/** 라벨이 그려지는 바깥 여백 — viewBox 안에 라벨을 넣어 카드 밖으로 넘치지 않게 한다 */
-const LABEL_PAD = 56;
+/** 라벨이 그려지는 좌우 여백 — viewBox 안에 라벨을 넣어 카드 밖으로 넘치지 않게 한다.
+ *  위아래는 라벨 글자 높이만큼만 둔다(LABEL_PAD_Y). */
+const LABEL_PAD = 60;
+const LABEL_PAD_Y = 4;
 const CENTER = SIZE / 2;
-const RADIUS = 75;
-const LABEL_RADIUS = RADIUS + 28;
+const RADIUS = 90;
+const LABEL_RADIUS = RADIUS + 24;
 
 function polarToXY(angle: number, r: number): [number, number] {
   const rad = ((angle - 90) * Math.PI) / 180;
@@ -82,7 +84,7 @@ const labelPositions = computed(() =>
 <template>
   <div class="radar-chart">
     <svg
-      :viewBox="`${-LABEL_PAD} ${-LABEL_PAD / 2} ${SIZE + LABEL_PAD * 2} ${SIZE + LABEL_PAD}`"
+      :viewBox="`${-LABEL_PAD} ${LABEL_PAD_Y} ${SIZE + LABEL_PAD * 2} ${SIZE - LABEL_PAD_Y * 2}`"
       class="radar-chart__svg"
     >
       <!-- 그리드 -->

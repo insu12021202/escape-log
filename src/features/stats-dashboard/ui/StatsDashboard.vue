@@ -393,7 +393,7 @@ const ratingDistribution = computed(() => {
 }
 
 @media (min-width: 1024px) {
-  /* 패널 2열 — 각 열의 마지막 패널이 남은 높이를 채워 두 열의 바닥이 맞는다 */
+  /* 패널 2열 — 왼쪽: 길 분포·최근 6개월, 오른쪽: 세부 평가·장르 */
   .dashboard__grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -406,16 +406,7 @@ const ratingDistribution = computed(() => {
     gap: var(--space-4);
   }
 
-  .dashboard__col > :last-child {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
 
-  /* 늘어난 패널의 빈 안내는 남은 높이 가운데에 */
-  .dashboard__col > :last-child .dashboard__empty {
-    margin-block: auto;
-  }
 
   .dashboard__panel {
     padding: var(--space-6);
