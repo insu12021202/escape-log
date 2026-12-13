@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // RoomSearchPage — /room/search  Spec: §2.1, §4.1
 import { ref, computed, watch, onMounted } from 'vue'
-import { PlusIcon, XMarkIcon, CameraIcon, TrashIcon, ChevronDownIcon, PhotoIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon, XMarkIcon, CameraIcon, TrashIcon, ChevronDownIcon } from '@heroicons/vue/24/outline'
 import { searchRooms, createRoom, updateRoomPosterPath, deleteRoom, countReviewsByRoom, countReviewsByVendor } from '@/entities/room/api'
 import type { Room } from '@/entities/room/types'
 import { fetchVendors, findOrCreateVendor, deleteVendor } from '@/entities/vendor/api'
@@ -112,6 +112,10 @@ interface VendorGroup {
   region: string
   rooms: Room[]
 }
+
+// 데이터가 아예 없을 때(검색어 없음)와 검색 결과가 없을 때를 구분한다
+const isSearching = computed(() => keyword.value.trim().length > 0)
+const isEmpty = computed(() => !loading.value && !searchError.value && groupedRooms.value.length === 0)
 
 const groupedRooms = computed<VendorGroup[]>(() => {
   const map = new Map<string, VendorGroup>()
@@ -246,11 +250,12 @@ async function submitNewRoom() {
     <header class="room-search__head">
       <div>
         <h1 class="page-title">테마 찾기</h1>
-        <p v-if="!loading && !searchError" class="room-search__sub tnum">
+        <p class="room-search__sub tnum" :class="{ 'is-hidden': loading || searchError || (isEmpty && !isSearching) }">
           지점 {{ groupedRooms.length }}곳 · 테마 {{ themeCount }}개
         </p>
       </div>
       <AppButton
+        v-if="!isEmpty || showForm"
         variant="secondary"
         :aria-expanded="showForm"
         aria-controls="room-register-form"
@@ -271,7 +276,7 @@ async function submitNewRoom() {
     >
       <h2 class="room-search__form-title">새 테마 등록</h2>
       <div class="room-search__field">
-        <label class="room-search__label">지점</label>
+        <p class="room-search__label">지점</p>
         <template v-if="!isNewVendor">
           <BaseSelect v-model="selectedVendorId" :options="vendorOptions" variant="input" aria-label="지점" />
           <button type="button" class="room-search__link-btn" @click="isNewVendor = true">
@@ -311,7 +316,7 @@ async function submitNewRoom() {
         />
       </div>
       <div class="room-search__field">
-        <label class="room-search__label">포스터 (선택)</label>
+        <p class="room-search__label">포스터 (선택)</p>
         <PosterPicker v-model="posterFile" :disabled="registering" />
       </div>
       <p v-if="registerError" class="room-search__error" role="alert">{{ registerError }}</p>
@@ -319,6 +324,7 @@ async function submitNewRoom() {
     </form>
 
     <SearchInput
+      v-if="!isEmpty || isSearching"
       v-model="keyword"
       class="room-search__search"
       label="테마 검색"
@@ -337,7 +343,6 @@ async function submitNewRoom() {
       v-else-if="searchError"
       kind="error"
       :title="ERRORS.loadRooms"
-      description="잠시 후 다시 시도해 주세요."
     >
       <AppButton @click="doSearch">다시 시도</AppButton>
     </StateBlock>
@@ -352,7 +357,8 @@ async function submitNewRoom() {
             @click="toggleVendor(group.vendorId)"
           >
             <span class="room-search__group-name">{{ group.vendorName }}</span>
-            <span class="room-search__group-meta tnum">{{ group.region }} · {{ group.rooms.length }}개</span>
+            <span class="room-search__group-meta tnum">{{ group.rooms.length }}개</span>
+            <span v-if="group.region" class="room-search__group-region">{{ group.region }}</span>
             <ChevronDownIcon
               class="room-search__group-chevron"
               :class="{ 'room-search__group-chevron--collapsed': collapsedVendors.has(group.vendorId) }"
@@ -374,9 +380,7 @@ async function submitNewRoom() {
                 :alt="`${room.themeName} 포스터`"
                 class="room-search__poster"
               />
-              <span v-else class="room-search__poster room-search__poster--empty" aria-hidden="true">
-                <PhotoIcon />
-              </span>
+              <span v-else class="room-search__poster room-search__poster--empty" aria-hidden="true">{{ room.themeName.slice(0, 1) }}</span>
               <span class="room-search__theme-name">{{ room.themeName }}</span>
               <IconButton
                 class="room-search__row-btn"
@@ -410,12 +414,19 @@ async function submitNewRoom() {
       </section>
     </div>
     <StateBlock
-      v-else
+      v-else-if="isSearching"
       kind="search"
       :title="EMPTY.noSearchTitle"
-      description="다른 이름으로 찾거나 새 테마를 등록해 보세요."
+      description="찾는 테마가 없다면 직접 등록할 수 있어요."
     >
-      <AppButton variant="secondary" @click="showForm = true">테마 등록</AppButton>
+      <AppButton v-if="!showForm" @click="showForm = true">테마 등록</AppButton>
+    </StateBlock>
+    <StateBlock
+      v-else
+      title="아직 등록된 테마가 없어요"
+      description="다녀온 테마를 등록하면 리뷰를 쓸 때 고를 수 있어요."
+    >
+      <AppButton v-if="!showForm" @click="showForm = true">테마 등록</AppButton>
     </StateBlock>
   </div>
 </template>
@@ -432,6 +443,10 @@ async function submitNewRoom() {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+.room-search__sub.is-hidden {
+  visibility: hidden;
 }
 
 .room-search__sub {
@@ -529,7 +544,7 @@ async function submitNewRoom() {
 }
 
 .room-search__group {
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
@@ -574,6 +589,25 @@ async function submitNewRoom() {
   color: var(--color-text-muted);
 }
 
+/* 지역은 이름 옆 조용한 칩 — 지점명과 숫자 사이 위계를 나눈다 */
+.room-search__group-region {
+  flex: none;
+  align-self: center;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-sunken);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-sub);
+}
+
+/* 오른쪽 끝 아이콘 버튼은 안쪽 여백만큼 밀어 시각 가장자리를 왼쪽과 맞춘다 */
+.room-search__group-header > :last-child,
+.room-search__theme-row > :last-child {
+  margin-right: calc(var(--space-3) * -1);
+}
+
 .room-search__group-chevron {
   flex: none;
   align-self: center;
@@ -616,12 +650,10 @@ async function submitNewRoom() {
 .room-search__poster--empty {
   display: grid;
   place-items: center;
-  color: var(--color-text-muted);
-}
-
-.room-search__poster--empty svg {
-  width: var(--icon-sm);
-  height: var(--icon-sm);
+  background: var(--brand-50);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  color: var(--brand-600);
 }
 
 .room-search__theme-name {
@@ -646,21 +678,38 @@ async function submitNewRoom() {
 }
 
 /* ── 데스크톱: 지점 묶음 2열 ── */
+/* 마우스가 있는 환경에서만: 관리 버튼은 행(또는 지점 머리)에 올리거나 포커스할 때 드러난다.
+   터치 환경에서는 늘 보인다. */
+@media (hover: hover) {
+  .room-search__row-btn {
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+  }
+
+  .room-search__theme-item:hover .room-search__row-btn,
+  .room-search__theme-item:focus-within .room-search__row-btn,
+  .room-search__group-header:hover .room-search__row-btn,
+  .room-search__group-header:focus-within .room-search__row-btn {
+    opacity: 1;
+  }
+}
+
 @media (min-width: 1024px) {
+  /* 지점 묶음 2열 — 열 흐름이라 높이가 달라도 빈 틈이 생기지 않는다 */
   .room-search__groups {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--space-4);
+    display: block;
+    columns: 2;
+    column-gap: var(--space-4);
+  }
+
+  .room-search__groups > * {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
   }
 
   .room-search__form {
     max-width: var(--form-max);
     padding: var(--space-6);
-  }
-
-  .room-search__search {
-    max-width: var(--form-max);
   }
 }
 </style>
