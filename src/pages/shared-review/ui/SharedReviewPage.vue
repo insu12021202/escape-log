@@ -47,7 +47,9 @@ onMounted(load)
         <SkeletonBlock height="160px" border-radius="var(--radius-lg)" />
       </div>
       <div class="shared-review__skeleton-col">
-        <SkeletonBlock height="96px" border-radius="var(--radius-lg)" />
+        <SkeletonBlock width="85%" height="28px" />
+        <SkeletonBlock width="60%" height="28px" />
+        <SkeletonBlock height="96px" />
         <SkeletonBlock height="200px" border-radius="var(--radius-lg)" />
       </div>
     </div>
@@ -55,7 +57,7 @@ onMounted(load)
       v-else-if="fetchError"
       kind="error"
       title="리뷰를 불러오지 못했어요"
-      description="연결이 잠시 불안정했을 수 있어요."
+      description="잠시 후 다시 시도해 주세요."
     >
       <AppButton @click="load">다시 시도</AppButton>
     </StateBlock>

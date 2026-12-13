@@ -158,9 +158,12 @@ onUnmounted(() => {
         <SkeletonBlock width="70%" height="32px" />
         <SkeletonBlock height="112px" border-radius="var(--radius-lg)" />
         <SkeletonBlock height="160px" border-radius="var(--radius-lg)" />
+        <SkeletonBlock height="56px" border-radius="var(--control-radius)" />
       </div>
       <div class="review-detail-page__skeleton-col">
-        <SkeletonBlock height="96px" border-radius="var(--radius-lg)" />
+        <SkeletonBlock width="85%" height="28px" />
+        <SkeletonBlock width="60%" height="28px" />
+        <SkeletonBlock height="96px" />
         <SkeletonBlock height="200px" border-radius="var(--radius-lg)" />
       </div>
     </div>

@@ -166,7 +166,7 @@ onUnmounted(() => {
           >
             <span
               class="review-detail__step-bar"
-              :style="s.value === step ? { background: getTrailStepColor(s.value) } : {}"
+              :style="{ background: getTrailStepColor(s.value) }"
             />
             <span class="review-detail__step-label">{{ s.label }}</span>
           </li>
@@ -214,7 +214,7 @@ onUnmounted(() => {
       <!-- 한줄평 — 오른쪽 열의 정점. 카드 없이 바탕 위 큰 인용 -->
       <blockquote v-if="!spoilerLocked" class="review-detail__quote">{{ review.summary }}</blockquote>
 
-      <section v-if="spoilerLocked" class="review-detail__block">
+      <section v-if="spoilerLocked" class="review-detail__plain">
         <h2 class="review-detail__heading">한줄평 · 후기</h2>
         <div class="review-detail__spoiler scratch">
           <LockClosedIcon class="review-detail__spoiler-icon" aria-hidden="true" />
@@ -224,7 +224,7 @@ onUnmounted(() => {
           </button>
         </div>
       </section>
-      <section v-else-if="review.body" class="review-detail__block">
+      <section v-else-if="review.body" class="review-detail__plain">
         <h2 class="review-detail__heading">후기</h2>
         <p class="review-detail__body">{{ review.body }}</p>
       </section>
@@ -408,7 +408,7 @@ onUnmounted(() => {
 
 .review-detail__poster {
   flex: none;
-  width: 80px;
+  width: var(--poster-width);
   aspect-ratio: 2 / 3;
   object-fit: cover;
   border-radius: var(--radius-sm);
@@ -473,6 +473,10 @@ onUnmounted(() => {
   background: var(--color-sunken);
 }
 
+.review-detail__step:not(.is-current) .review-detail__step-bar {
+  opacity: 0.3;
+}
+
 .review-detail__step-label {
   font-size: var(--text-xs);
   text-align: center;
@@ -480,7 +484,11 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-.review-detail__step.is-current .review-detail__step-label {
+.review-detail__step.is-current .review-detail__step:not(.is-current) .review-detail__step-bar {
+  opacity: 0.3;
+}
+
+.review-detail__step-label {
   font-weight: var(--weight-bold);
   color: var(--color-text);
 }
@@ -537,6 +545,10 @@ onUnmounted(() => {
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+}
+
+.review-detail__plain {
+  padding: 0 var(--space-1);
 }
 
 .review-detail__heading {
@@ -660,7 +672,6 @@ onUnmounted(() => {
   grid-template-columns: var(--metric-label-width) 1fr;
   align-items: center;
   gap: var(--space-3);
-  min-height: 1.5em;
 }
 
 .review-detail__subheading-row {
@@ -854,7 +865,7 @@ onUnmounted(() => {
   .review-detail__metric-groups {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-8);
+    gap: var(--space-12);
   }
 }
 </style>
