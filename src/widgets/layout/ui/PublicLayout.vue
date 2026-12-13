@@ -3,15 +3,28 @@
  * 공개 화면(로그인·이용약관·개인정보 처리방침) 공용 껍데기 — direction.md §4
  * 앱 셸(AppLayout)을 거치지 않던 public 라우트에 여백·로고·바닥글을 준다.
  */
-import { RouterLink, RouterView } from 'vue-router'
-import logoUrl from '@/app/assets/logo.png'
+import { computed } from "vue";
+import { RouterLink, RouterView, useRoute } from "vue-router";
+import logoUrl from "@/app/assets/logo.png";
+
+const route = useRoute();
+// 목차가 붙는 문서 화면은 데스크톱에서 넓은 폭을 쓴다 (route.meta.wide)
+const isWide = computed(() => route.meta.wide === true);
 </script>
 
 <template>
-  <div class="public-layout">
+  <div class="public-layout" :class="{ 'public-layout--wide': isWide }">
     <header class="public-layout__header">
-      <RouterLink to="/" class="public-layout__logo" aria-label="방탈출 리뷰 기록장 처음으로">
-        <img :src="logoUrl" alt="방탈출 리뷰 로고" class="public-layout__logo-img" />
+      <RouterLink
+        to="/"
+        class="public-layout__logo"
+        aria-label="방탈출 리뷰 기록장 처음으로"
+      >
+        <img
+          :src="logoUrl"
+          alt="방탈출 리뷰 로고"
+          class="public-layout__logo-img"
+        />
       </RouterLink>
     </header>
 
@@ -45,6 +58,12 @@ import logoUrl from '@/app/assets/logo.png'
   margin-inline: auto;
 }
 
+.public-layout--wide .public-layout__header,
+.public-layout--wide .public-layout__main,
+.public-layout--wide .public-layout__footer {
+  max-width: calc(var(--content-wide) + var(--page-gutter) * 2);
+}
+
 .public-layout__header {
   display: flex;
   align-items: center;
@@ -71,8 +90,9 @@ import logoUrl from '@/app/assets/logo.png'
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: var(--space-4) calc(var(--page-gutter) + env(safe-area-inset-right, 0px))
-    var(--space-10) calc(var(--page-gutter) + env(safe-area-inset-left, 0px));
+  padding: var(--space-4)
+    calc(var(--page-gutter) + env(safe-area-inset-right, 0px)) var(--space-10)
+    calc(var(--page-gutter) + env(safe-area-inset-left, 0px));
 }
 
 .public-layout__footer {
@@ -81,7 +101,8 @@ import logoUrl from '@/app/assets/logo.png'
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  padding: var(--space-5) var(--page-gutter) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-5) var(--page-gutter)
+    calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--color-border);
   font-size: var(--text-sm);
   color: var(--color-text-muted);

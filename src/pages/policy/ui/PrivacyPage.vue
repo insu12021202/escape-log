@@ -54,7 +54,7 @@ import PolicyDocument from "./PolicyDocument.vue";
 
     <p class="policy__note">
       ※ 본 처리방침은 베타 운영을 위한 최소 형식이며, 정식 출시 시 갱신됩니다.
-      문의: 1nnsuu12.dev@gmail.com
+      문의: <a href="mailto:1nnsuu12.dev@gmail.com">1nnsuu12.dev@gmail.com</a>
     </p>
   </PolicyDocument>
 </template>

@@ -56,13 +56,13 @@ const routes: RouteRecordRaw[] = [
     path: '/terms',
     name: 'terms',
     component: () => import('@/pages/policy/ui/TermsPage.vue'),
-    meta: { public: true },
+    meta: { public: true, wide: true },
   },
   {
     path: '/privacy',
     name: 'privacy',
     component: () => import('@/pages/policy/ui/PrivacyPage.vue'),
-    meta: { public: true },
+    meta: { public: true, wide: true },
   },
   {
     path: '/author/:id',
