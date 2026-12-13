@@ -51,7 +51,7 @@ const isDisabled = computed(() => props.disabled || props.loading)
   min-height: var(--touch-min);
   padding: 0 var(--space-5);
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--control-radius);
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
   line-height: 1;

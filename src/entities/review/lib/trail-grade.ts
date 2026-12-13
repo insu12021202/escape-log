@@ -100,6 +100,25 @@ export function getTrailStepColor(rating: number): string {
   }
 }
 
+/**
+ * 세로 레일 구간 색 — 경계 단계는 위·아래 반반(가로로 끊긴 두 색).
+ * 목록 타임라인에서 그 기록의 구간을 등급 색으로 칠할 때 쓴다.
+ */
+export function getTrailStepRailColor(rating: number): string {
+  switch (normalizeRating(rating)) {
+    case 1:
+      return 'var(--trail-dirt)'
+    case 2:
+      return 'linear-gradient(180deg, var(--trail-dirt) 50%, var(--trail-grass) 50%)'
+    case 3:
+      return 'var(--trail-grass)'
+    case 4:
+      return 'linear-gradient(180deg, var(--trail-grass) 50%, var(--trail-flower) 50%)'
+    default:
+      return 'var(--trail-flower)'
+  }
+}
+
 /** 단계 연한 색 (칩 배경용) — 경계 단계는 soft 톤 반반 분할 */
 export function getTrailStepSoftColor(rating: number): string {
   switch (normalizeRating(rating)) {

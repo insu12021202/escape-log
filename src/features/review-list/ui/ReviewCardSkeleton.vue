@@ -3,25 +3,14 @@ import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
 </script>
 
 <template>
-  <div class="review-card-skeleton">
-    <SkeletonBlock width="72px" height="96px" border-radius="6px" />
-
-    <div class="review-card-skeleton__body">
-      <SkeletonBlock width="60px" height="12px" />
-      <SkeletonBlock width="140px" height="16px" />
-
-      <div class="review-card-skeleton__summary">
-        <SkeletonBlock width="90%" height="14px" />
-        <SkeletonBlock width="60%" height="14px" />
-      </div>
-
-      <div class="review-card-skeleton__tags">
-        <SkeletonBlock width="52px" height="22px" border-radius="999px" />
-        <SkeletonBlock width="52px" height="22px" border-radius="999px" />
-        <SkeletonBlock width="52px" height="22px" border-radius="999px" />
-      </div>
-
-      <SkeletonBlock width="80px" height="12px" />
+  <!-- 목록 항목과 같은 골격: 레일 자리 + 흰 면(등급·제목·장소·한줄평) -->
+  <div class="review-card-skeleton" aria-hidden="true">
+    <span class="review-card-skeleton__rail" />
+    <div class="review-card-skeleton__card">
+      <SkeletonBlock width="56px" height="22px" border-radius="var(--radius-pill)" />
+      <SkeletonBlock width="55%" height="22px" />
+      <SkeletonBlock width="40%" height="14px" />
+      <SkeletonBlock width="90%" height="16px" />
     </div>
   </div>
 </template>
@@ -29,29 +18,25 @@ import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
 <style scoped>
 .review-card-skeleton {
   display: flex;
-  gap: var(--space-4);
-  padding: var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  gap: var(--space-3);
 }
 
-.review-card-skeleton__body {
+.review-card-skeleton__rail {
+  flex: none;
+  width: 22px;
+  margin-top: var(--space-5);
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-sunken);
+}
+
+.review-card-skeleton__card {
   flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-}
-
-.review-card-skeleton__summary {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.review-card-skeleton__tags {
-  display: flex;
-  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 </style>

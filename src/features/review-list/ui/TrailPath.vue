@@ -2,7 +2,6 @@
 import { computed, onMounted, ref } from 'vue'
 import type { JourneyPoint } from '@/entities/review/types'
 import {
-  getTrailMeta,
   getTrailStepColor,
   getTrailStepLabel,
   normalizeRating,
@@ -77,7 +76,7 @@ function scrollToId(id: string) {
   <section v-if="points.length" class="trail-path" aria-label="내가 걸어온 길">
     <div class="trail-path__head">
       <span class="trail-path__title">내가 걸어온 길</span>
-      <span class="trail-path__total tnum">{{ points.length }}개</span>
+      <span class="trail-path__total tnum">기록 {{ points.length }}개</span>
     </div>
 
     <div ref="scrollEl" class="trail-path__scroll scroll-x-hidden">
@@ -99,7 +98,7 @@ function scrollToId(id: string) {
               @click="scrollToId(`month-${dot.label}`)"
             />
           </div>
-          <span class="trail-path__month-label mono">{{ dot.label }}</span>
+          <span class="trail-path__month-label tnum">{{ dot.label.slice(2) }}</span>
         </div>
       </div>
 
@@ -116,21 +115,16 @@ function scrollToId(id: string) {
               :key="point.id"
               type="button"
               class="trail-path__dot"
-              :class="{ 'trail-path__dot--fail': !point.isSuccess }"
-              :style="
-                point.isSuccess
-                  ? {
-                      background: getTrailStepColor(point.rating),
-                      backgroundOrigin: 'border-box',
-                      backgroundRepeat: 'no-repeat',
-                    }
-                  : { borderColor: getTrailMeta(point.rating).token }
-              "
+              :style="{
+                background: getTrailStepColor(point.rating),
+                backgroundOrigin: 'border-box',
+                backgroundRepeat: 'no-repeat',
+              }"
               :aria-label="`${group.label} ${getTrailStepLabel(point.rating)} 기록으로 이동`"
               @click="scrollToId(`log-${point.id}`)"
             />
           </div>
-          <span class="trail-path__month-label mono">{{ group.label }}</span>
+          <span class="trail-path__month-label tnum">{{ group.label.slice(2) }}</span>
         </div>
       </div>
     </div>
@@ -139,55 +133,55 @@ function scrollToId(id: string) {
 
 <style scoped>
 .trail-path {
-  padding: var(--space-4) var(--space-4) var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-4) var(--space-3);
   border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
 .trail-path__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .trail-path__title {
   font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--ink-900);
-  letter-spacing: -0.01em;
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
 }
 
 .trail-path__total {
-  font-size: var(--text-xs);
-  color: var(--ink-500);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .trail-path__scroll {
   overflow-x: auto;
-  margin: 0 calc(var(--space-1) * -1);
-  padding: 0 var(--space-1);
+  margin: 0 calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
 }
 
+/* 오래된 기록이 왼쪽 — 넉넉하면 폭 전체에 고르게 펼친다 */
 .trail-path__track {
   position: relative;
   display: inline-flex;
   align-items: flex-start;
+  justify-content: space-between;
   gap: var(--space-3);
   min-width: 100%;
-  padding: 2px var(--space-2) 0;
 }
 
 /* 여정 선 — 점들 중앙을 가로지르는 길 */
 .trail-path__track::before {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 12px;
-  height: 2px;
-  background: var(--ink-150);
+  left: var(--space-2);
+  right: var(--space-2);
+  top: 10px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
 }
 
 .trail-path__month {
@@ -195,40 +189,54 @@ function scrollToId(id: string) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .trail-path__dots {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 22px;
+  gap: var(--space-1);
+  min-height: 24px;
 }
 
+/* 점은 16px, 누르는 영역은 ::after로 넓힌다 */
 .trail-path__dot {
+  position: relative;
   width: 16px;
   height: 16px;
   padding: 0;
   border-radius: var(--radius-pill);
-  border: 2px solid transparent;
+  border: none;
+  box-shadow: 0 0 0 3px var(--color-surface);
   cursor: pointer;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast);
+}
+
+.trail-path__dot::after {
+  content: '';
+  position: absolute;
+  inset: -12px -6px;
 }
 
 .trail-path__dot:hover {
-  transform: scale(1.25);
+  transform: scale(1.2);
 }
 
-/* 실패 — 빈 링 (타임라인 노드와 동일 문법) */
-.trail-path__dot--fail {
-  background: var(--color-surface);
+.trail-path__dot:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 3px;
 }
 
 .trail-path__month-label {
   font-size: var(--text-xs);
-  color: var(--ink-400);
-  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
   white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .trail-path {
+    padding: var(--space-5);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

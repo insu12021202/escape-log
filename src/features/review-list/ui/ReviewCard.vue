@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, useAttrs } from 'vue'
-import AppBadge from '@/shared/ui/AppBadge.vue'
-import TrailDots from '@/entities/review/ui/TrailDots.vue'
 import SpeedBadge from '@/entities/review/ui/SpeedBadge.vue'
-import { formatYearMonth } from '@/shared/lib/date'
+import { formatVisitedDate } from '@/shared/lib/date'
 import { hasRevealedSpoiler, markSpoilerRevealed } from '@/shared/lib/spoiler'
 import {
   getTrailMeta,
-  getTrailStepColor,
+  getTrailStepRailColor,
   getTrailStepSoftColor,
   getTrailStepLabel,
   isLifeTheme,
@@ -32,8 +30,7 @@ const props = defineProps<{
 
 const trailMeta = computed(() => getTrailMeta(props.rating))
 const lifeTheme = computed(() => isLifeTheme(props.rating, props.wouldRevisit))
-// 왼쪽 스파인 — 성공/실패가 아니라 '길' 등급 색 (제품 정체성)
-const spineColor = computed(() => getTrailStepColor(props.rating))
+const gradeLabel = computed(() => (lifeTheme.value ? LIFE_THEME_LABEL : getTrailStepLabel(props.rating)))
 
 const attrs = useAttrs()
 const reviewId = computed(() => (attrs['data-id'] as string | undefined) ?? '')
@@ -44,13 +41,11 @@ function reveal() {
   markSpoilerRevealed(reviewId.value)
 }
 
-const metaParts = computed(() => {
-  const parts: string[] = []
-  if (props.visitedAt) parts.push(formatYearMonth(props.visitedAt))
-  if (props.region) parts.push(props.region)
-  if (props.remainingMinutes != null) parts.push(`${props.remainingMinutes}분`)
-  if (props.authorName) parts.push(props.authorName)
-  return parts
+const place = computed(() => [props.vendorName, props.region].filter(Boolean).join(' · '))
+
+const outcome = computed(() => {
+  if (!props.isSuccess) return ''
+  return props.remainingMinutes != null ? `성공 · ${props.remainingMinutes}분 남김` : '성공'
 })
 
 const visibleTags = computed(() => props.genreTags.slice(0, 3))
@@ -58,66 +53,51 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 </script>
 
 <template>
+  <!-- 전체 탭 행 — 왼쪽 등급 막대로 훑어보고, 내용 구조는 내 기록 항목과 같다 -->
   <RouterLink
     :to="`/review/${$attrs['data-id']}`"
     class="review-card"
-    :style="{ '--spine': spineColor }"
+    :style="{ '--grade-bar': getTrailStepRailColor(rating) }"
   >
-    <div v-if="posterUrl" class="review-card__poster">
-      <img :src="posterUrl" :alt="`${themeName} 포스터`" />
-    </div>
-
     <div class="review-card__body">
       <div class="review-card__head">
-        <div class="review-card__title">
-          <span class="review-card__vendor">{{ vendorName }}</span>
-          <span class="review-card__theme">{{ themeName }}</span>
-        </div>
-        <AppBadge :kind="isSuccess ? 'success' : 'error'" size="sm">
-          {{ isSuccess ? '성공' : '실패' }}
-        </AppBadge>
-      </div>
-
-      <div
-        v-if="hasSpoiler && !revealed"
-        class="review-card__spoiler scratch"
-      >
-        스포일러 ·
-        <button
-          type="button"
-          class="review-card__spoiler-btn"
-          @click.prevent.stop="reveal"
-        >탭해서 보기</button>
-      </div>
-      <p v-else class="review-card__summary">{{ summary }}</p>
-
-      <div class="review-card__tags">
         <span
           class="review-card__grade"
-          :class="{ 'review-card__grade--life': lifeTheme }"
           :style="{
             color: lifeTheme ? 'var(--paper)' : trailMeta.strongToken,
             background: lifeTheme ? trailMeta.strongToken : getTrailStepSoftColor(rating),
           }"
-        >{{ lifeTheme ? LIFE_THEME_LABEL : getTrailStepLabel(rating) }}</span>
-        <span v-for="tag in visibleTags" :key="tag" class="review-card__tag">
-          {{ tag }}
-        </span>
-        <span
-          v-if="extraTagCount > 0"
-          class="review-card__tag review-card__tag--more"
-        >+{{ extraTagCount }}</span>
+        >{{ gradeLabel }}</span>
+        <span v-if="!isSuccess" class="review-card__fail">실패</span>
+        <SpeedBadge :remaining-minutes="remainingMinutes" :is-success="isSuccess" />
+        <time v-if="visitedAt" class="review-card__date tnum" :datetime="visitedAt">
+          {{ formatVisitedDate(visitedAt) }}
+        </time>
       </div>
 
-      <div class="review-card__footer">
-        <div class="review-card__rating">
-          <TrailDots :rating="rating" size="sm" />
-          <SpeedBadge :remaining-minutes="remainingMinutes" :is-success="isSuccess" />
-        </div>
-        <div v-if="metaParts.length" class="review-card__meta tnum">
-          {{ metaParts.join(' · ') }}
-        </div>
+      <h3 class="review-card__theme">{{ themeName }}</h3>
+      <p class="review-card__place">
+        {{ place }}<template v-if="authorName">
+          <span aria-hidden="true"> · </span>{{ authorName }}</template>
+      </p>
+
+      <div v-if="hasSpoiler && !revealed" class="review-card__spoiler">
+        <span>스포일러가 있어요</span>
+        <button type="button" class="review-card__spoiler-btn" @click.prevent.stop="reveal">
+          한줄평 보기
+        </button>
       </div>
+      <p v-else-if="summary" class="review-card__summary">{{ summary }}</p>
+
+      <div v-if="outcome || visibleTags.length" class="review-card__foot">
+        <span v-if="outcome" class="review-card__outcome tnum">{{ outcome }}</span>
+        <span v-for="tag in visibleTags" :key="tag" class="review-card__tag">{{ tag }}</span>
+        <span v-if="extraTagCount > 0" class="review-card__tag">+{{ extraTagCount }}</span>
+      </div>
+    </div>
+
+    <div v-if="posterUrl" class="review-card__poster">
+      <img :src="posterUrl" :alt="`${themeName} 포스터`" loading="lazy" />
     </div>
   </RouterLink>
 </template>
@@ -126,41 +106,157 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 .review-card {
   position: relative;
   display: flex;
+  align-items: flex-start;
   gap: var(--space-4);
-  padding: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   text-decoration: none;
   color: inherit;
-  transition: box-shadow var(--transition-base), transform var(--transition-base);
+  overflow: hidden;
+  transition: box-shadow var(--transition-fast);
+}
+
+/* 등급 막대 — 경계 단계는 위·아래 반반 */
+.review-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--space-1);
+  background: var(--grade-bar);
 }
 
 .review-card:hover {
   box-shadow: var(--shadow-card-hover);
-  transform: translateY(-1px);
 }
 
-/* 왼쪽 스파인 — '길' 등급 색 (경계 단계는 그라데이션) */
-.review-card::before {
-  content: '';
-  position: absolute;
-  top: 12px;
-  bottom: 12px;
-  left: 0;
-  width: 4px;
-  background: var(--spine);
-  border-radius: 0 3px 3px 0;
+.review-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--brand-500);
 }
 
-/* 포스터 — 있을 때만 렌더 (없으면 본문 풀폭) */
+.review-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.review-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.review-card__grade,
+.review-card__fail {
+  display: inline-flex;
+  align-items: center;
+  height: var(--badge-height-sm);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.review-card__fail {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.review-card__date {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.review-card__theme {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.review-card__place {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.review-card__summary {
+  margin-top: var(--space-2);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 스포일러 — 가벼운 안내 한 줄 + 보기 버튼 */
+.review-card__spoiler {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.review-card__spoiler-btn {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-2);
+  border: none;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--brand-600);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.review-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.review-card__outcome {
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
+  margin-right: var(--space-1);
+}
+
+.review-card__tag {
+  display: inline-flex;
+  align-items: center;
+  height: var(--badge-height-sm);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-sunken);
+  font-size: var(--text-xs);
+  color: var(--color-text-sub);
+}
+
 .review-card__poster {
-  flex-shrink: 0;
-  width: 64px;
-  height: 86px;
+  flex: none;
+  width: 56px;
+  aspect-ratio: 2 / 3;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: var(--ink-100);
+  background: var(--color-sunken);
 }
 
 .review-card__poster img {
@@ -170,141 +266,17 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   display: block;
 }
 
-/* 컨텐츠 */
-.review-card__body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
+@media (min-width: 1024px) {
+  .review-card {
+    padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+  }
 
-.review-card__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
+  .review-card__theme {
+    font-size: var(--text-xl);
+  }
 
-.review-card__title {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.review-card__head :deep(.app-badge) {
-  flex-shrink: 0;
-}
-
-.review-card__vendor {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink-500);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.review-card__theme {
-  margin-top: 1px;
-  font-size: var(--text-md);
-  font-weight: 700;
-  color: var(--ink-1000);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.review-card__summary {
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink-700);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.review-card__spoiler {
-  padding: var(--space-3) var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  color: var(--paper);
-}
-
-.review-card__spoiler-btn {
-  display: inline;
-  background: none;
-  border: none;
-  padding: 0;
-  font: inherit;
-  letter-spacing: inherit;
-  text-decoration: underline;
-  color: inherit;
-  opacity: 0.85;
-  cursor: pointer;
-}
-
-/* 태그 */
-.review-card__tags {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: nowrap;
-  overflow: hidden;
-}
-
-.review-card__tag {
-  font-size: var(--text-xs);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--ink-700);
-  white-space: nowrap;
-}
-
-.review-card__tag--more {
-  border-style: dashed;
-  color: var(--ink-500);
-}
-
-/* 재미 등급 칩 — 꽃길/풀길/흙길 (전체 탭 공통 언어) */
-.review-card__grade {
-  flex-shrink: 0;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-.review-card__grade--life {
-}
-
-/* 푸터 */
-.review-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.review-card__rating {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.review-card__meta {
-  font-size: var(--text-xs);
-  color: var(--ink-500);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  .review-card__poster {
+    width: 64px;
+  }
 }
 </style>

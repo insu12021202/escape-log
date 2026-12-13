@@ -8,8 +8,11 @@ import type { Room } from "@/entities/room/types";
 import ReviewCard from "@/features/review-list/ui/ReviewCard.vue";
 import ReviewTimeline from "@/features/review-list/ui/ReviewTimeline.vue";
 import ReviewCardSkeleton from "@/features/review-list/ui/ReviewCardSkeleton.vue";
+import TrailPath from "@/features/review-list/ui/TrailPath.vue";
+import { AdjustmentsHorizontalIcon, MagnifyingGlassIcon } from "@heroicons/vue/24/outline";
 import BaseSelect from "@/shared/ui/BaseSelect.vue";
-import AppChip from "@/shared/ui/AppChip.vue";
+import AppButton from "@/shared/ui/AppButton.vue";
+import StateBlock from "@/shared/ui/StateBlock.vue";
 import { getRoomPosterUrl } from "@/shared/api/storage";
 import { useSessionStore } from "@/app/stores/session";
 import { ERRORS, EMPTY } from "@/shared/lib/messages";
@@ -140,6 +143,34 @@ const filteredReviews = computed(() => {
   return filtered;
 });
 
+// 등급별 개수 — 필터 칩에 함께 보여 준다(분포 요약과 필터를 하나로)
+const gradeCounts = computed(() => {
+  const counts: Record<TrailGrade, number> = { flower: 0, grass: 0, dirt: 0 };
+  for (const r of baseReviews.value) counts[getTrailGrade(r.rating)] += 1;
+  return counts;
+});
+
+/** 필터 버튼 배지 — 검색어를 뺀 좁히기 조건 개수 */
+const activeFilterCount = computed(
+  () =>
+    (regionFilter.value ? 1 : 0) +
+    gradeFilter.value.size +
+    (sortOrder.value ? 1 : 0),
+);
+
+// 모바일은 필터를 버튼 하나로 접어 두고 필요할 때 연다(데스크톱 패널은 항상 열림)
+const filtersOpen = ref(activeFilterCount.value > 0);
+
+const pageTitle = computed(() =>
+  activeTab.value === "mine" ? "내 기록" : "전체 기록",
+);
+const pageSubtitle = computed(() => {
+  if (!totalCount.value) return "";
+  return activeTab.value === "mine"
+    ? `테마 ${totalCount.value}개를 다녀왔어요`
+    : `리뷰 ${totalCount.value}개`;
+});
+
 function clearFilters() {
   searchQuery.value = "";
   regionFilter.value = "";
@@ -209,7 +240,9 @@ async function loadMore() {
   }
 }
 
-onMounted(async () => {
+async function load() {
+  loading.value = true;
+  error.value = null;
   try {
     // 라우터 가드가 navigation 전에 session.init()을 await → 여기서 myUserId 보장됨
     const uid = myUserId.value;
@@ -228,194 +261,218 @@ onMounted(async () => {
   } finally {
     loading.value = false;
   }
-});
+}
+
+onMounted(load);
 </script>
 
 <template>
   <div class="review-list">
-    <!-- 스켈레톤 로딩 -->
-    <div v-if="loading" class="review-list__grid">
+    <!-- 로딩 — 실제 구조(제목·여정·항목)와 같은 골격 -->
+    <div v-if="loading" class="review-list__loading" aria-busy="true">
+      <div class="review-list__loading-head">
+        <span class="review-list__skeleton review-list__skeleton--title" />
+        <span class="review-list__skeleton review-list__skeleton--sub" />
+      </div>
       <ReviewCardSkeleton v-for="i in 3" :key="i" />
     </div>
 
     <template v-else-if="error">
-      <p class="review-list__status review-list__status--error">{{ error }}</p>
+      <header class="review-list__head">
+        <h1 class="page-title">{{ pageTitle }}</h1>
+      </header>
+      <StateBlock
+        kind="error"
+        title="기록을 불러오지 못했어요"
+        description="잠시 후 다시 시도해 주세요."
+      >
+        <AppButton @click="load">다시 시도</AppButton>
+      </StateBlock>
     </template>
 
     <template v-else>
-      <!-- 탭 + 총 개수 -->
-      <div class="review-list__tabbar">
-        <div class="review-list__tabs" role="tablist" aria-label="리뷰 범위">
-          <AppChip
+      <!-- 제목 + 범위 세그먼트 -->
+      <header class="review-list__head">
+        <div class="review-list__heading">
+          <h1 class="page-title">{{ pageTitle }}</h1>
+          <p v-if="pageSubtitle" class="review-list__subtitle tnum">
+            {{ pageSubtitle }}
+          </p>
+        </div>
+        <div class="review-list__segment" role="tablist" aria-label="리뷰 범위">
+          <button
+            type="button"
             role="tab"
+            class="review-list__segment-btn"
             :aria-selected="activeTab === 'mine'"
-            :active="activeTab === 'mine'"
             @click="switchTab('mine')"
           >
             내 기록
-          </AppChip>
-          <AppChip
+          </button>
+          <button
+            type="button"
             role="tab"
+            class="review-list__segment-btn"
             :aria-selected="activeTab === 'all'"
-            :active="activeTab === 'all'"
             @click="switchTab('all')"
           >
             전체
-          </AppChip>
-        </div>
-        <span v-if="totalCount" class="review-list__count tnum">
-          총 <strong>{{ totalCount }}</strong
-          >개
-        </span>
-      </div>
-
-      <!-- 검색 + 필터 (sticky) -->
-      <div class="review-list__sticky-bar">
-        <div class="review-list__search">
-          <svg
-            class="review-list__search-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <line x1="20" y1="20" x2="16.65" y2="16.65" />
-          </svg>
-          <input
-            v-model="searchQuery"
-            class="review-list__search-input"
-            type="search"
-            placeholder="지점명, 테마명으로 검색"
-          />
-        </div>
-        <div class="review-list__filters">
-          <BaseSelect v-model="regionFilter" :options="regionOptions" />
-          <BaseSelect v-model="sortOrder" :options="sortOptions" />
-        </div>
-
-        <!-- 재미 등급 토글 칩 — 색 도트 + 쉬운 말 병기 (다중 선택) -->
-        <div
-          class="review-list__grades scroll-x-hidden"
-          role="group"
-          aria-label="재미 등급 필터"
-        >
-          <button
-            type="button"
-            class="review-list__grade-chip"
-            :class="{
-              'review-list__grade-chip--active': gradeFilter.size === 0,
-            }"
-            :aria-pressed="gradeFilter.size === 0"
-            @click="gradeFilter = new Set()"
-          >
-            전체
           </button>
-          <button
-            v-for="grade in gradeChips"
-            :key="grade"
-            type="button"
-            class="review-list__grade-chip"
-            :class="{
-              'review-list__grade-chip--active': gradeFilter.has(grade),
-            }"
-            :aria-pressed="gradeFilter.has(grade)"
-            :style="
-              gradeFilter.has(grade)
-                ? {
-                    background: TRAIL_META[grade].softToken,
-                    borderColor: TRAIL_META[grade].token,
-                    color: TRAIL_META[grade].strongToken,
-                  }
-                : {}
-            "
-            @click="toggleGrade(grade)"
-          >
-            <span
-              class="review-list__grade-dot"
-              :style="{ background: TRAIL_META[grade].token }"
+        </div>
+      </header>
+
+      <div class="review-list__layout">
+        <!-- 보조 영역: 모바일은 본문 흐름에 섞이고, 데스크톱은 우측 sticky 패널 -->
+        <aside class="review-list__aside" aria-label="여정 요약과 필터">
+          <TrailPath
+            v-if="activeTab === 'mine' && journey.length"
+            class="review-list__journey"
+            :points="journey"
+          />
+
+          <div class="review-list__controls">
+            <div class="review-list__search-row">
+              <div class="review-list__search">
+                <MagnifyingGlassIcon class="review-list__search-icon" aria-hidden="true" />
+                <input
+                  v-model="searchQuery"
+                  class="review-list__search-input"
+                  type="search"
+                  aria-label="목록에서 검색"
+                  placeholder="지점명, 테마명으로 검색"
+                />
+              </div>
+              <button
+                type="button"
+                class="review-list__filter-toggle"
+                :class="{ 'is-active': filtersOpen || activeFilterCount > 0 }"
+                :aria-expanded="filtersOpen"
+                aria-controls="review-list-filters"
+                @click="filtersOpen = !filtersOpen"
+              >
+                <AdjustmentsHorizontalIcon class="review-list__filter-icon" aria-hidden="true" />
+                필터
+                <span v-if="activeFilterCount" class="review-list__filter-count tnum">{{
+                  activeFilterCount
+                }}</span>
+              </button>
+            </div>
+
+            <div
+              id="review-list-filters"
+              class="review-list__filters"
+              :class="{ 'is-open': filtersOpen }"
+            >
+              <div
+                class="review-list__grades"
+                role="group"
+                aria-label="재미 등급 필터"
+              >
+                <button
+                  v-for="grade in gradeChips"
+                  :key="grade"
+                  type="button"
+                  class="review-list__grade-chip"
+                  :class="{ 'is-active': gradeFilter.has(grade) }"
+                  :aria-pressed="gradeFilter.has(grade)"
+                  :style="{
+                    '--grade': TRAIL_META[grade].token,
+                    '--grade-strong': TRAIL_META[grade].strongToken,
+                    '--grade-soft': TRAIL_META[grade].softToken,
+                  }"
+                  @click="toggleGrade(grade)"
+                >
+                  <span class="review-list__grade-dot" aria-hidden="true" />
+                  <span class="review-list__grade-label">{{ TRAIL_META[grade].label }}</span>
+                  <span class="review-list__grade-hint">{{ TRAIL_META[grade].hint }}</span>
+                  <span class="review-list__grade-count tnum">{{ gradeCounts[grade] }}</span>
+                </button>
+              </div>
+              <div class="review-list__selects">
+                <BaseSelect v-model="regionFilter" :options="regionOptions" />
+                <BaseSelect v-model="sortOrder" :options="sortOptions" />
+                <button
+                  v-if="hasActiveFilter"
+                  type="button"
+                  class="review-list__reset"
+                  @click="clearFilters"
+                >
+                  초기화
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 목록: 내 기록 = 관통 레일 타임라인 / 전체 = 등급 막대 행 -->
+        <section class="review-list__main" aria-label="리뷰 목록">
+          <template v-if="filteredReviews.length">
+            <ReviewTimeline
+              v-if="activeTab === 'mine'"
+              :reviews="filteredReviews"
+              :rooms="rooms"
+              :group-by-month="!sortOrder"
             />
-            <strong>{{ TRAIL_META[grade].label }}</strong>
-            <span class="review-list__grade-hint">{{
-              TRAIL_META[grade].hint
-            }}</span>
-          </button>
-        </div>
-      </div>
+            <div v-else class="review-list__rows">
+              <ReviewCard
+                v-for="review in filteredReviews"
+                :key="review.id"
+                :data-id="review.id"
+                :rating="review.rating"
+                :summary="review.summary"
+                :vendor-name="rooms[review.roomId]?.vendorName ?? ''"
+                :theme-name="rooms[review.roomId]?.themeName ?? ''"
+                :region="rooms[review.roomId]?.region ?? ''"
+                :is-success="review.visitMeta.isSuccess"
+                :would-revisit="review.visitMeta.wouldRevisit"
+                :genre-tags="review.visitMeta.genreTags"
+                :author-name="review.authorName"
+                :visited-at="review.visitedAt"
+                :remaining-minutes="review.visitMeta.remainingMinutes"
+                :has-spoiler="review.hasSpoiler"
+                :poster-url="
+                  rooms[review.roomId]?.posterPath
+                    ? getRoomPosterUrl(rooms[review.roomId]!.posterPath!)
+                    : null
+                "
+              />
+            </div>
 
-      <!-- 리뷰 목록: 내 기록 = 여정 타임라인 / 전체 = 카드 그리드 -->
-      <template v-if="filteredReviews.length">
-        <ReviewTimeline
-          v-if="activeTab === 'mine'"
-          :reviews="filteredReviews"
-          :rooms="rooms"
-          :journey="journey"
-          :group-by-month="!sortOrder"
-        />
-        <div v-else class="review-list__grid">
-          <ReviewCard
-            v-for="review in filteredReviews"
-            :key="review.id"
-            :data-id="review.id"
-            :rating="review.rating"
-            :summary="review.summary"
-            :vendor-name="rooms[review.roomId]?.vendorName ?? ''"
-            :theme-name="rooms[review.roomId]?.themeName ?? ''"
-            :region="rooms[review.roomId]?.region ?? ''"
-            :is-success="review.visitMeta.isSuccess"
-            :would-revisit="review.visitMeta.wouldRevisit"
-            :genre-tags="review.visitMeta.genreTags"
-            :author-name="review.authorName"
-            :visited-at="review.visitedAt"
-            :remaining-minutes="review.visitMeta.remainingMinutes"
-            :has-spoiler="review.hasSpoiler"
-            :poster-url="
-              rooms[review.roomId]?.posterPath
-                ? getRoomPosterUrl(rooms[review.roomId]!.posterPath!)
-                : null
-            "
-          />
-        </div>
+            <AppButton
+              v-if="activeTab === 'all' && hasMore && !hasActiveFilter"
+              variant="secondary"
+              block
+              class="review-list__load-more"
+              :loading="loadingMore"
+              @click="loadMore"
+            >
+              더 보기
+            </AppButton>
+          </template>
 
-        <button
-          v-if="activeTab === 'all' && hasMore && !hasActiveFilter"
-          type="button"
-          class="review-list__load-more"
-          :disabled="loadingMore"
-          @click="loadMore"
-        >
-          {{ loadingMore ? "불러오는 중..." : "더 보기" }}
-        </button>
-      </template>
-      <div v-else class="review-list__empty">
-        <pre class="review-list__empty-art mono">
-┌──────────────┐
-│   ESC LOG    │
-└──────────────┘</pre
-        >
-        <template v-if="hasActiveFilter">
-          <p class="review-list__empty-title">{{ EMPTY.noSearchTitle }}</p>
-          <p class="review-list__empty-desc">{{ EMPTY.noSearchMessage }}</p>
-          <button class="review-list__empty-btn" @click="clearFilters">
-            필터 초기화
-          </button>
-        </template>
-        <template v-else-if="activeTab === 'mine'">
-          <p class="review-list__empty-title">{{ EMPTY.noReviewsTitle }}</p>
-          <p class="review-list__empty-desc">{{ EMPTY.noReviewsMessage }}</p>
-          <RouterLink to="/review/new" class="review-list__empty-cta">
-            첫 리뷰 작성하기
-          </RouterLink>
-        </template>
-        <template v-else>
-          <p class="review-list__empty-title">아직 리뷰가 없어요</p>
-          <p class="review-list__empty-desc">가장 먼저 기록을 남겨보세요</p>
-        </template>
+          <StateBlock
+            v-else-if="hasActiveFilter"
+            kind="search"
+            :title="EMPTY.noSearchTitle"
+            :description="EMPTY.noSearchMessage"
+          >
+            <AppButton variant="secondary" @click="clearFilters">필터 초기화</AppButton>
+          </StateBlock>
+          <StateBlock
+            v-else-if="activeTab === 'mine'"
+            :title="EMPTY.noReviewsTitle"
+            :description="EMPTY.noReviewsMessage"
+          >
+            <AppButton to="/review/new">첫 리뷰 작성하기</AppButton>
+          </StateBlock>
+          <StateBlock
+            v-else
+            title="아직 리뷰가 없어요"
+            description="가장 먼저 기록을 남겨 보세요"
+          >
+            <AppButton to="/review/new">리뷰 쓰기</AppButton>
+          </StateBlock>
+        </section>
       </div>
     </template>
   </div>
@@ -423,75 +480,121 @@ onMounted(async () => {
 
 <style scoped>
 .review-list {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 
-/* ── 탭 + 총 개수 ── */
-.review-list__tabbar {
+/* ── 제목 + 세그먼트 ── */
+.review-list__head {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-2);
-  padding: 0px 0 var(--space-3);
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
-.review-list__tabs {
+.review-list__heading {
+  min-width: 0;
+}
+
+.review-list__subtitle {
+  margin-top: var(--space-1);
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
+}
+
+.review-list__segment {
+  display: inline-flex;
+  flex: none;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-sunken);
+}
+
+.review-list__segment-btn {
+  min-height: var(--control-height-sm);
+  min-width: var(--touch-min);
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.review-list__segment-btn[aria-selected='true'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ── 레이아웃: 모바일은 한 줄 흐름, 데스크톱은 본문 + 우측 패널 ── */
+.review-list__layout {
   display: flex;
-  gap: var(--space-2);
+  flex-direction: column;
 }
 
-.review-list__count {
-  flex-shrink: 0;
-  font-size: var(--text-xs);
-  color: var(--ink-500);
+/* 모바일에서 aside는 상자를 없애 자식(여정·컨트롤)이 본문 흐름에 바로 놓이게 한다.
+   컨트롤 sticky가 긴 목록 기준으로 붙으려면 짧은 aside 안에 갇히면 안 된다. */
+.review-list__aside {
+  display: contents;
 }
 
-.review-list__count strong {
-  color: var(--ink-800);
-  font-weight: 700;
+.review-list__journey {
+  margin-bottom: var(--space-2);
 }
 
-/* ── 검색 + 필터 sticky ── */
-.review-list__sticky-bar {
+/* ── 검색 + 필터 ── */
+.review-list__controls {
   position: sticky;
   top: var(--shell-offset-top);
   z-index: 10;
   margin: 0 calc(var(--page-gutter) * -1);
-  padding: var(--space-3) var(--page-gutter);
-  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  padding: var(--space-2) var(--page-gutter) var(--space-3);
+  background: var(--color-bg);
+}
+
+.review-list__search-row {
+  display: flex;
+  gap: var(--space-2);
 }
 
 .review-list__search {
   position: relative;
+  flex: 1;
+  min-width: 0;
 }
 
 .review-list__search-icon {
   position: absolute;
   top: 50%;
-  left: 14px;
+  left: var(--space-4);
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   transform: translateY(-50%);
-  color: var(--ink-500);
+  color: var(--color-text-muted);
   pointer-events: none;
 }
 
 .review-list__search-input {
   width: 100%;
   height: var(--control-height);
-  padding: 0 var(--space-3) 0 var(--space-10);
+  padding: 0 var(--space-4) 0 var(--space-12);
   border: 1px solid var(--color-control-border);
   border-radius: var(--control-radius);
   background: var(--color-surface);
   font-size: var(--text-md);
-  color: var(--ink-1000);
-  transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+  color: var(--color-text);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .review-list__search-input::placeholder {
-  color: var(--ink-400);
+  color: var(--color-text-muted);
 }
 
 .review-list__search-input:focus {
@@ -500,19 +603,62 @@ onMounted(async () => {
   box-shadow: var(--control-focus-ring);
 }
 
-.review-list__filters {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  margin-top: var(--space-3);
+.review-list__filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+  height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--control-radius);
+  background: var(--color-surface);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  cursor: pointer;
 }
 
-/* ── 재미 등급 토글 칩 ── */
+.review-list__filter-toggle.is-active {
+  background: var(--color-selected-bg);
+  border-color: var(--color-selected-border);
+  color: var(--color-selected-text);
+}
+
+.review-list__filter-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.review-list__filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--icon-sm);
+  height: var(--icon-sm);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--brand-500);
+  color: var(--color-text-on-brand);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.review-list__filters {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+.review-list__filters.is-open {
+  display: flex;
+}
+
+/* 등급 칩 — 줄바꿈으로 전부 보이게(가로 스크롤로 잘리지 않게) */
 .review-list__grades {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-3);
-  overflow-x: auto;
 }
 
 .review-list__grade-chip {
@@ -520,19 +666,15 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  flex-shrink: 0;
   height: var(--chip-height);
   padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
   font-size: var(--text-sm);
-  color: var(--ink-600);
+  color: var(--color-text-sub);
   cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
 .review-list__grade-chip::after {
@@ -541,130 +683,174 @@ onMounted(async () => {
   inset: calc((var(--touch-min) - var(--chip-height)) / -2) 0;
 }
 
-.review-list__grade-chip strong {
-  font-weight: 700;
-}
-
-.review-list__grade-chip--active {
-  background: var(--color-selected-bg);
-  border-color: var(--color-selected-border);
-  color: var(--color-selected-text);
+.review-list__grade-chip.is-active {
+  background: var(--grade-soft);
+  border-color: var(--grade-strong);
+  color: var(--grade-strong);
 }
 
 .review-list__grade-dot {
   width: 8px;
   height: 8px;
   border-radius: var(--radius-pill);
-  flex-shrink: 0;
+  background: var(--grade);
+}
+
+.review-list__grade-label {
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+.review-list__grade-chip.is-active .review-list__grade-label {
+  color: inherit;
 }
 
 .review-list__grade-hint {
   font-size: var(--text-xs);
 }
 
-/* ── 그리드 ── */
-.review-list__grid {
+.review-list__grade-count {
+  margin-left: var(--space-1);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.review-list__grade-chip.is-active .review-list__grade-count {
+  color: inherit;
+}
+
+.review-list__selects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.review-list__reset {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-2);
+  border: none;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ── 목록 ── */
+.review-list__main {
+  padding-top: var(--space-1);
+}
+
+.review-list__rows {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-top: var(--space-4);
-}
-
-/* ── 상태 ── */
-.review-list__status {
-  color: var(--color-text-muted);
-  text-align: center;
-  padding: var(--space-10) 0;
-}
-
-.review-list__status--error {
-  color: var(--color-error);
-}
-
-/* ── 빈 상태 ── */
-.review-list__empty {
-  text-align: center;
-  padding: var(--space-16) 0;
-}
-
-.review-list__empty-art {
-  margin: 0 auto var(--space-4);
-  font-size: var(--text-xs);
-  color: var(--ink-300);
-  line-height: 1.4;
-  white-space: pre;
-  text-align: center;
-}
-
-.review-list__empty-title {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--ink-900);
-  margin-bottom: var(--space-2);
-}
-
-.review-list__empty-desc {
-  font-size: var(--text-sm);
-  color: var(--ink-500);
-  margin-bottom: var(--space-4);
-}
-
-.review-list__empty-cta {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-3) var(--space-6);
-  background: var(--brand-500);
-  color: var(--paper);
-  border-radius: var(--radius-md);
-  font-size: var(--text-md);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background var(--transition-fast);
-}
-
-.review-list__empty-cta:hover {
-  background: var(--brand-600);
-}
-
-.review-list__empty-btn {
-  padding: var(--space-3) var(--space-5);
-  background: transparent;
-  border: 1px solid var(--color-border);
-  color: var(--ink-700);
-  border-radius: var(--radius-md);
-  font-size: var(--text-md);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.review-list__empty-btn:hover {
-  background: var(--ink-100);
 }
 
 .review-list__load-more {
+  margin-top: var(--space-4);
+}
+
+/* ── 로딩 골격 ── */
+.review-list__loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.review-list__loading-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.review-list__skeleton {
   display: block;
-  width: 100%;
-  margin-top: var(--space-3);
-  padding: var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--ink-700);
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--transition-fast);
+  border-radius: var(--radius-sm);
+  background: var(--color-sunken);
 }
 
-.review-list__load-more:hover:not(:disabled) {
-  background: var(--ink-100);
+.review-list__skeleton--title {
+  width: 120px;
+  height: 32px;
 }
 
-.review-list__load-more:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.review-list__skeleton--sub {
+  width: 180px;
+  height: 16px;
+}
+
+/* ── 데스크톱: 본문 + 우측 sticky 패널 ── */
+@media (min-width: 1024px) {
+  .review-list__head {
+    padding-top: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+
+  .review-list__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas: 'main aside';
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  .review-list__aside {
+    grid-area: aside;
+    position: sticky;
+    top: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .review-list__main {
+    grid-area: main;
+    padding-top: 0;
+  }
+
+  .review-list__journey {
+    margin-bottom: 0;
+  }
+
+  .review-list__controls {
+    position: static;
+    margin: 0;
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .review-list__search-input {
+    background: var(--color-bg);
+  }
+
+  .review-list__filter-toggle {
+    display: none;
+  }
+
+  .review-list__filters,
+  .review-list__filters.is-open {
+    display: flex;
+    padding-top: var(--space-4);
+  }
+
+  .review-list__grades {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .review-list__grade-chip {
+    justify-content: flex-start;
+  }
+
+  .review-list__grade-count {
+    margin-left: auto;
+  }
 }
 </style>
