@@ -303,7 +303,8 @@ export async function getSharedReview(
     photos: (row.photo_paths as string[]) ?? [],
     visibility: "link",
     shareToken,
-    createdAt: "",
+    // RPC가 작성일을 돌려주면 쓰고, 없으면 빈 값(상세 푸터에서 날짜 숨김)
+    createdAt: (row.created_at as string | null) ?? "",
     updatedAt: "",
   };
   return { review, room };

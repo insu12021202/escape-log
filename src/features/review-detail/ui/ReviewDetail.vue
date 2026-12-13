@@ -321,7 +321,9 @@ onUnmounted(() => {
           {{ VISIBILITY_LABEL[review.visibility] ?? review.visibility }}
         </AppBadge>
       </div>
-      <span class="review-detail__date mono tnum">{{ formatFullDate(review.createdAt) }}</span>
+      <span v-if="formatFullDate(review.createdAt)" class="review-detail__date mono tnum">
+        {{ formatFullDate(review.createdAt) }}
+      </span>
     </footer>
   </article>
 </template>
