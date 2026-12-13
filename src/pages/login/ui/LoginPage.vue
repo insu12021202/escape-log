@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/app/stores/session'
 import { ERRORS } from '@/shared/lib/messages'
 import AppButton from '@/shared/ui/AppButton.vue'
+import { TRAIL_STEPS, getTrailStepColor } from '@/entities/review/lib/trail-grade'
 
 const session = useSessionStore()
 const router = useRouter()
@@ -78,40 +79,58 @@ function toggleMode() {
 
 <template>
   <div class="login">
-    <div class="login__card">
-      <img src="@/app/assets/logo.png" alt="방탈출 리뷰 로고" class="login__logo" />
-      <p class="login__desc">지인들과 방탈출 기록을 공유해보세요</p>
+    <!-- 데스크톱 왼쪽: 무엇을 하는 곳인지 — 다섯 갈래 길 -->
+    <section class="login__intro" aria-hidden="true">
+      <ol class="login__trail">
+        <li v-for="s in [...TRAIL_STEPS].reverse()" :key="s.value" class="login__trail-step">
+          <span class="login__trail-dot" :style="{ background: getTrailStepColor(s.value) }" />
+          <span class="login__trail-name">{{ s.label }}</span>
+          <span class="login__trail-hint">{{ s.hint }}</span>
+        </li>
+      </ol>
+    </section>
+
+    <div class="login__panel">
+      <h1 class="login__title">{{ signupDone ? '가입을 마쳤어요' : mode === 'login' ? '로그인' : '회원가입' }}</h1>
+      <p v-if="!signupDone" class="login__desc">다녀온 방탈출을 길 등급으로 기록하고 지인과 나눠요</p>
 
       <!-- 가입 완료 안내 -->
-      <div v-if="signupDone" class="login__notice">
-        <p>가입 완료!</p>
-        <p class="login__notice-sub">확인 메일을 보냈어요.<br />메일 인증 후 로그인해 주세요.</p>
-        <button class="login__link-btn" @click="toggleMode">로그인하기</button>
+      <div v-if="signupDone" class="login__notice" role="status">
+        <p class="login__notice-sub">확인 메일을 보냈어요. 메일 인증 후 로그인해 주세요.</p>
+        <AppButton block @click="toggleMode">로그인하기</AppButton>
       </div>
 
       <!-- 이메일 폼 -->
       <form v-else class="login__form" @submit.prevent="submit">
-        <input
-          v-model="email"
-          type="email"
-          placeholder="이메일"
-          class="login__input"
-          required
-          autocomplete="email"
-          :aria-invalid="!!error"
-          :aria-describedby="error ? 'login-error' : undefined"
-        />
-        <input
-          v-model="password"
-          type="password"
-          placeholder="비밀번호 (6자 이상)"
-          class="login__input"
-          required
-          minlength="6"
-          autocomplete="current-password"
-          :aria-invalid="!!error"
-          :aria-describedby="error ? 'login-error' : undefined"
-        />
+        <div class="login__field">
+          <label class="login__label" for="login-email">이메일</label>
+          <input
+            id="login-email"
+            v-model="email"
+            type="email"
+            placeholder="name@example.com"
+            class="login__input"
+            required
+            autocomplete="email"
+            :aria-invalid="!!error"
+            :aria-describedby="error ? 'login-error' : undefined"
+          />
+        </div>
+        <div class="login__field">
+          <label class="login__label" for="login-password">비밀번호</label>
+          <input
+            id="login-password"
+            v-model="password"
+            type="password"
+            placeholder="6자 이상"
+            class="login__input"
+            required
+            minlength="6"
+            autocomplete="current-password"
+            :aria-invalid="!!error"
+            :aria-describedby="error ? 'login-error' : undefined"
+          />
+        </div>
         <p v-if="error" id="login-error" class="login__error" role="alert">{{ error }}</p>
 
         <!-- 회원가입 시 약관·개인정보 동의 -->
@@ -136,21 +155,17 @@ function toggleMode() {
           </label>
         </div>
 
-        <AppButton type="submit" block :disabled="loading || !canSubmit">
-          {{ loading ? '처리 중…' : mode === 'login' ? '로그인' : '회원가입' }}
+        <AppButton type="submit" size="lg" block :loading="loading" :disabled="!canSubmit">
+          {{ mode === 'login' ? '로그인' : '회원가입' }}
         </AppButton>
       </form>
-
-      <button v-if="!signupDone" class="login__link-btn" @click="toggleMode">
-        {{ mode === 'login' ? '계정이 없으신가요? 회원가입' : '이미 계정이 있으신가요? 로그인' }}
-      </button>
 
       <!-- 구분선 -->
       <div v-if="!signupDone" class="login__divider"><span>또는</span></div>
 
       <!-- Google 로그인 -->
-      <AppButton v-if="!signupDone" variant="secondary" block @click="session.signInWithGoogle()">
-        <svg class="login__google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <AppButton v-if="!signupDone" variant="secondary" size="lg" block @click="session.signInWithGoogle()">
+        <svg class="login__google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
           <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
           <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
@@ -158,47 +173,119 @@ function toggleMode() {
         </svg>
         Google로 로그인
       </AppButton>
+
+      <button v-if="!signupDone" type="button" class="login__link-btn" @click="toggleMode">
+        {{ mode === 'login' ? '계정이 없으신가요? 회원가입' : '이미 계정이 있으신가요? 로그인' }}
+      </button>
     </div>
   </div>
 </template>
 
 <style scoped>
 .login {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.login__card {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: var(--space-12) var(--space-10);
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
   align-items: center;
-  gap: var(--space-4);
-  width: 100%;
-  max-width: 360px;
+  padding: var(--space-6) 0 var(--space-10);
 }
 
-.login__logo {
-  height: 48px;
-  width: auto;
+.login__intro {
+  width: 100%;
+  max-width: var(--auth-width);
+}
+
+/* ── 소개: 모바일은 다섯 점을 잇는 가로 길, 데스크톱은 이름·뜻까지 세로로 ── */
+.login__trail {
+  position: relative;
+  display: flex;
+  gap: var(--space-6);
+  width: fit-content;
+  list-style: none;
+}
+
+/* 다섯 갈래를 잇는 레일 — 목록 화면 레일과 같은 굵기 */
+.login__trail::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--node-size) / 2 - var(--rail-w) / 2);
+  left: var(--space-2);
+  right: var(--space-2);
+  height: var(--rail-w);
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+}
+
+.login__trail-step {
+  position: relative;
+  display: flex;
+}
+
+.login__trail-name,
+.login__trail-hint {
+  display: none;
+}
+
+.login__trail-dot {
+  align-self: center;
+  width: var(--node-size);
+  height: var(--node-size);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 3px var(--color-bg);
+}
+
+.login__trail-name {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+}
+
+.login__trail-hint {
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
+}
+
+/* ── 폼 ── */
+.login__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--auth-width);
+}
+
+.login__title {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
 }
 
 .login__desc {
+  margin-top: calc(var(--space-2) * -1);
+  margin-bottom: var(--space-2);
   font-size: var(--text-md);
   color: var(--color-text-sub);
-  text-align: center;
-  line-height: 1.5;
 }
 
 .login__form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  width: 100%;
+  gap: var(--space-4);
+}
+
+.login__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.login__label {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
 }
 
 .login__input {
@@ -209,17 +296,16 @@ function toggleMode() {
   border-radius: var(--control-radius);
   background: var(--color-surface);
   font-size: var(--text-md);
-  color: var(--ink-1000);
-  outline: none;
-  box-sizing: border-box;
+  color: var(--color-text);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .login__input::placeholder {
-  color: var(--ink-400);
+  color: var(--color-text-muted);
 }
 
 .login__input:focus {
+  outline: none;
   border-color: var(--brand-500);
   box-shadow: var(--control-focus-ring);
 }
@@ -227,66 +313,60 @@ function toggleMode() {
 .login__error {
   font-size: var(--text-sm);
   color: var(--color-error);
-  margin: 0;
 }
 
 .login__consent {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
 }
 
 .login__consent-row {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  font-size: var(--text-md);
   color: var(--color-text-sub);
-  line-height: 1.4;
   cursor: pointer;
 }
 
 .login__consent-row input {
-  margin-top: 2px;
-  width: 16px;
-  height: 16px;
   flex-shrink: 0;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   accent-color: var(--brand-500);
 }
 
 .login__policy-link {
-  color: var(--brand-500);
-  text-decoration: underline;
-}
-
-.login__policy-link:hover {
+  font-weight: var(--weight-semibold);
   color: var(--brand-600);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-
-
-
 
 .login__link-btn {
-  background: none;
+  align-self: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-2);
   border: none;
-  color: var(--brand-500);
+  background: none;
   font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--brand-600);
   cursor: pointer;
-  padding: 0;
 }
 
 .login__link-btn:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .login__divider {
-  width: 100%;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  color: var(--color-text-muted);
   font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .login__divider::before,
@@ -297,31 +377,68 @@ function toggleMode() {
   background: var(--color-border);
 }
 
-
-
 .login__google-icon {
-  width: 20px;
-  height: 20px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
 .login__notice {
-  text-align: center;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.login__notice p {
-  margin: 0;
-  font-weight: 600;
-  font-size: var(--text-base);
+  gap: var(--space-4);
 }
 
 .login__notice-sub {
   font-size: var(--text-md);
+  line-height: var(--leading-normal);
   color: var(--color-text-sub);
-  line-height: 1.5;
-  font-weight: 400 !important;
+}
+
+/* ── 데스크톱: 왼쪽 길 소개 + 오른쪽 폼 ── */
+@media (min-width: 1024px) {
+  .login {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-16);
+    padding: var(--space-16) 0;
+  }
+
+  .login__intro {
+    flex: 1;
+    max-width: var(--auth-width);
+  }
+
+  .login__trail {
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .login__trail::before {
+    top: var(--space-2);
+    bottom: var(--space-2);
+    left: calc(var(--node-size) / 2 - var(--rail-w) / 2);
+    right: auto;
+    width: var(--rail-w);
+    height: auto;
+  }
+
+  .login__trail-step {
+    display: grid;
+    grid-template-columns: var(--node-size) auto 1fr;
+    align-items: baseline;
+    column-gap: var(--space-4);
+  }
+
+  .login__trail-name,
+  .login__trail-hint {
+    display: inline;
+  }
+
+  .login__panel {
+    padding: var(--space-8);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+  }
 }
 </style>
