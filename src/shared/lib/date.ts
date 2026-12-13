@@ -19,7 +19,11 @@ export function formatVisitedDate(dateStr: string): string {
  * 리뷰 상세 푸터 작성일용 (긴 형식).
  */
 export function formatFullDate(iso: string): string {
-  return new Date(iso).toISOString().slice(0, 10).replace(/-/g, '.')
+  // 빈 값·잘못된 값이면 toISOString()이 RangeError를 던져 컴포넌트 렌더 전체가 깨진다
+  // (공유 RPC는 작성일을 주지 않음) → 빈 문자열로 폴백
+  const date = new Date(iso)
+  if (!iso || Number.isNaN(date.getTime())) return ''
+  return date.toISOString().slice(0, 10).replace(/-/g, '.')
 }
 
 /**
