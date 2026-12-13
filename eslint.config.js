@@ -14,6 +14,13 @@ export default [
     },
   },
   {
+    // 로컬 개발 도구(UI 캡처 하네스) — Node 런타임
+    files: ['tools/**/*.mjs'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
     files: ['**/*.vue'],
     languageOptions: {
       parserOptions: {
