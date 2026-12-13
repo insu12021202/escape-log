@@ -185,7 +185,8 @@ const accountLetter = computed(() => accountName.value.charAt(0).toUpperCase() |
 
 /* 몰입형(작성/수정): 탭바가 없으므로 과도한 하단 여백 제거 → sticky 저장 버튼이 화면 끝에 붙음 */
 .app-main--immersive {
-  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  /* 몰입 화면은 하단 바가 safe-area까지 스스로 채운다 */
+  padding-bottom: 0;
 }
 
 /* ── 하단 탭바 ── */

@@ -14,6 +14,9 @@ import PosterPicker from '@/shared/ui/PosterPicker.vue'
 import AppChip from '@/shared/ui/AppChip.vue'
 import AppStepper from '@/shared/ui/AppStepper.vue'
 import BigToggle from '@/shared/ui/BigToggle.vue'
+import AppButton from '@/shared/ui/AppButton.vue'
+import IconButton from '@/shared/ui/IconButton.vue'
+import { XMarkIcon } from '@heroicons/vue/24/outline'
 import SubMetricsSection from './SubMetricsSection.vue'
 import GenreTagSelector from './GenreTagSelector.vue'
 import PhotoUploader from './PhotoUploader.vue'
@@ -474,53 +477,49 @@ function navigateAfterSave(reviewId: string) {
   <!-- 임시 저장 복원 다이얼로그 -->
   <Teleport to="body">
     <div v-if="showRestoreDialog" class="draft-overlay">
-      <div class="draft-dialog">
-        <p class="draft-dialog__title">이전에 작성하던 리뷰가 있어요</p>
+      <div class="draft-dialog" role="dialog" aria-modal="true" aria-labelledby="draft-dialog-title">
+        <p id="draft-dialog-title" class="draft-dialog__title">이전에 작성하던 리뷰가 있어요</p>
         <p class="draft-dialog__desc">이어서 작성하시겠어요?</p>
         <div class="draft-dialog__actions">
-          <button
-            type="button"
-            class="draft-dialog__btn draft-dialog__btn--secondary"
-            @click="clearDraft(); showRestoreDialog = false"
-          >새로 쓰기</button>
-          <button
-            type="button"
-            class="draft-dialog__btn draft-dialog__btn--primary"
-            @click="loadDraft(); showRestoreDialog = false"
-          >이어서 쓰기</button>
+          <AppButton variant="secondary" block @click="clearDraft(); showRestoreDialog = false">
+            새로 쓰기
+          </AppButton>
+          <AppButton block @click="loadDraft(); showRestoreDialog = false">이어서 쓰기</AppButton>
         </div>
       </div>
     </div>
   </Teleport>
 
-  <form class="review-form" @submit.prevent="handleSubmit">
+  <form class="review-form" :class="{ 'review-form--edit': mode === 'edit' }" @submit.prevent="handleSubmit">
 
-    <!-- 위자드 헤더 카드: create 모드만 -->
-    <div v-if="mode === 'create'" class="wizard-head dot-bg">
-      <div class="wizard-head__top">
-        <span class="wizard-head__step">{{ currentStep }}단계</span>
-        <span class="wizard-head__count mono">{{ String(currentStep).padStart(2, '0') }} / 04</span>
-      </div>
-      <h2 class="wizard-head__title">{{ wizardTitle }}</h2>
-      <div class="wizard-head__dots">
-        <span
-          v-for="i in TOTAL_STEPS"
-          :key="i"
-          class="wizard-head__dot"
-          :class="{ 'wizard-head__dot--filled': i <= currentStep }"
-        />
-      </div>
-      <div v-if="currentStep > 1" class="wizard-head__nav">
-        <button type="button" class="wizard-head__back" @click="goPrev">← 이전 단계</button>
-      </div>
+    <!-- 위자드: 닫기 + 진행 수 / 진행 길(데스크톱은 단계 목록) / 질문 -->
+    <div v-if="mode === 'create'" class="wizard-bar">
+      <IconButton label="닫고 내 기록으로" to="/">
+        <XMarkIcon />
+      </IconButton>
+      <span class="wizard-bar__count tnum" aria-hidden="true">{{ currentStep }} / {{ TOTAL_STEPS }}</span>
     </div>
+    <ol v-if="mode === 'create'" class="wizard-steps" aria-label="진행 단계">
+      <li
+        v-for="i in TOTAL_STEPS"
+        :key="i"
+        class="wizard-steps__item"
+        :class="{ 'is-done': i < currentStep, 'is-current': i === currentStep }"
+        :aria-current="i === currentStep ? 'step' : undefined"
+      >
+        <span class="wizard-steps__bar" aria-hidden="true" />
+        <span class="wizard-steps__label">
+          <span class="wizard-steps__num tnum">{{ i }}</span>{{ sectionShortTitles[i] }}
+        </span>
+      </li>
+    </ol>
+
+    <div class="review-form__main">
+    <h1 v-if="mode === 'create'" class="wizard-title">{{ wizardTitle }}</h1>
 
     <!-- 섹션 1: 어디서 -->
     <section v-if="mode === 'edit' || currentStep === 1" class="review-form__section">
-      <header v-if="mode === 'edit'" class="section-head">
-        <span class="section-head__eyebrow">1단계</span>
-        <h3 class="section-head__title">{{ sectionShortTitles[1] }}</h3>
-      </header>
+      <h2 v-if="mode === 'edit'" class="section-head">{{ sectionShortTitles[1] }}</h2>
 
       <div class="review-form__field">
         <label class="review-form__label">지점 선택 *</label>
@@ -575,9 +574,9 @@ function navigateAfterSave(reviewId: string) {
                 <PosterPicker v-model="roomPosterFile" :disabled="roomFormSubmitting" />
               </div>
               <p v-if="roomFormError" class="review-form__field-error" role="alert">{{ roomFormError }}</p>
-              <button type="button" class="review-form__room-submit" :disabled="roomFormSubmitting" @click="handleCreateRoom">
-                {{ roomFormSubmitting ? '등록 중…' : isNewVendor ? '지점 + 테마 등록' : '테마 추가' }}
-              </button>
+              <AppButton variant="secondary" block :loading="roomFormSubmitting" @click="handleCreateRoom">
+                {{ isNewVendor ? '지점 + 테마 등록' : '테마 추가' }}
+              </AppButton>
             </div>
           </Transition>
       </div>
@@ -595,10 +594,7 @@ function navigateAfterSave(reviewId: string) {
 
     <!-- 섹션 2: 어땠나 -->
     <section v-if="mode === 'edit' || currentStep === 2" class="review-form__section">
-      <header v-if="mode === 'edit'" class="section-head">
-        <span class="section-head__eyebrow">2단계</span>
-        <h3 class="section-head__title">{{ sectionShortTitles[2] }}</h3>
-      </header>
+      <h2 v-if="mode === 'edit'" class="section-head">{{ sectionShortTitles[2] }}</h2>
 
       <div class="review-form__field">
         <label class="review-form__label">오늘의 길 *</label>
@@ -620,7 +616,7 @@ function navigateAfterSave(reviewId: string) {
           :aria-invalid="!!errors.summary"
           :aria-describedby="errors.summary ? 'summary-error' : undefined"
         />
-        <span class="review-form__counter mono tnum">{{ form.summary.length }}/100</span>
+        <span class="review-form__counter tnum">{{ form.summary.length }}/100</span>
         <p
           v-if="errors.summary"
           id="summary-error"
@@ -635,10 +631,7 @@ function navigateAfterSave(reviewId: string) {
 
     <!-- 섹션 3: 어떻게 -->
     <section v-if="mode === 'edit' || currentStep === 3" class="review-form__section">
-      <header v-if="mode === 'edit'" class="section-head">
-        <span class="section-head__eyebrow">3단계</span>
-        <h3 class="section-head__title">{{ sectionShortTitles[3] }}</h3>
-      </header>
+      <h2 v-if="mode === 'edit'" class="section-head">{{ sectionShortTitles[3] }}</h2>
 
       <div class="review-form__field">
         <label class="review-form__label">결과 *</label>
@@ -691,10 +684,7 @@ function navigateAfterSave(reviewId: string) {
 
     <!-- 섹션 4: 더 남길 것 -->
     <section v-if="mode === 'edit' || currentStep === 4" class="review-form__section">
-      <header v-if="mode === 'edit'" class="section-head">
-        <span class="section-head__eyebrow">4단계</span>
-        <h3 class="section-head__title">{{ sectionShortTitles[4] }}</h3>
-      </header>
+      <h2 v-if="mode === 'edit'" class="section-head">{{ sectionShortTitles[4] }}</h2>
 
       <div class="review-form__field">
         <label class="review-form__label" for="body-input">본문</label>
@@ -708,7 +698,7 @@ function navigateAfterSave(reviewId: string) {
           :aria-invalid="!!errors.general"
           :aria-describedby="errors.general ? 'body-error' : undefined"
         />
-        <span class="review-form__counter mono tnum">{{ form.body.length }}/3000</span>
+        <span class="review-form__counter tnum">{{ form.body.length }}/3000</span>
       </div>
 
       <div
@@ -750,27 +740,34 @@ function navigateAfterSave(reviewId: string) {
 
     <!-- 사진 업로드 실패 시 retry / skip 버튼 -->
     <div v-if="pendingReviewId && photoUploadState.some((s) => s === 'error')" class="review-form__photo-actions">
-      <button type="button" class="review-form__retry-btn" :disabled="submitting" @click="retryPhotoUpload">
-        {{ submitting ? '올리는 중…' : '사진 다시 올리기' }}
-      </button>
-      <button type="button" class="review-form__skip-btn" :disabled="submitting" @click="skipPhotosAndNavigate">
+      <AppButton size="lg" block :loading="submitting" @click="retryPhotoUpload">사진 다시 올리기</AppButton>
+      <AppButton variant="secondary" size="lg" block :disabled="submitting" @click="skipPhotosAndNavigate">
         사진 없이 넘어가기
-      </button>
+      </AppButton>
     </div>
 
     <div v-if="!pendingReviewId" class="review-form__footer">
-      <!-- create 모드: 마지막 스텝 전까지 "다음 →", 마지막은 "리뷰 저장" -->
-      <button
+      <AppButton
+        v-if="mode === 'create' && currentStep > 1"
+        variant="secondary"
+        size="lg"
+        class="review-form__prev"
+        @click="goPrev"
+      >
+        이전
+      </AppButton>
+      <AppButton
         v-if="mode === 'create' && currentStep < TOTAL_STEPS"
-        type="button"
-        class="review-form__submit"
+        size="lg"
+        class="review-form__next"
         @click="goNext"
       >
-        다음<span class="review-form__submit-arrow">→</span>
-      </button>
-      <button v-else type="submit" class="review-form__submit" :disabled="submitting">
-        {{ submitting ? '저장 중…' : mode === 'edit' ? '수정 완료' : '리뷰 저장하기' }}
-      </button>
+        다음
+      </AppButton>
+      <AppButton v-else type="submit" size="lg" class="review-form__next" :loading="submitting">
+        {{ mode === 'edit' ? '수정 완료' : '리뷰 저장하기' }}
+      </AppButton>
+    </div>
     </div>
   </form>
 </template>
@@ -780,115 +777,91 @@ function navigateAfterSave(reviewId: string) {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding-bottom: var(--space-16);
+  /* 내용이 짧아도 하단 바가 화면 아래에 붙도록 화면 높이를 채운다 */
+  min-height: calc(100dvh - var(--shell-offset-top) - var(--space-2));
 }
 
-/* ── 위자드 헤더 카드 ── */
-.wizard-head {
-  padding: var(--space-5) var(--space-5) var(--space-4);
-  margin-bottom: 0;
-  background-color: var(--hero-bg);
-  color: var(--hero-text);
-  border: 1px solid var(--hero-line);
-  border-radius: var(--radius-md);
+.review-form--edit {
+  min-height: 0;
 }
 
-.wizard-head__top {
+/* ── 위자드 ── */
+.wizard-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  margin: 0 calc(var(--space-2) * -1);
 }
 
-.wizard-head__top-right {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
+.wizard-bar__count {
+  padding-right: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
 }
 
-.wizard-head__step {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--hero-text-mute);
+/* 진행 길 — 모바일은 4칸 막대, 데스크톱은 단계 목록 */
+.wizard-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+  list-style: none;
 }
 
-.wizard-head__count {
-  font-size: var(--text-xs);
-  color: var(--hero-text-dim);
-  letter-spacing: 0.04em;
-}
-
-.wizard-head__title {
-  margin-top: var(--space-2);
-  font-size: var(--text-xl);
-  font-weight: 700;
-  color: var(--hero-text);
-  letter-spacing: -0.005em;
-}
-
-.wizard-head__dots {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-
-.wizard-head__dot {
-  flex: 1;
-  height: 4px;
-  border-radius: var(--radius-xs);
-  background: var(--hero-chip-bg);
+.wizard-steps__bar {
+  display: block;
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
   transition: background var(--transition-base);
 }
 
-.wizard-head__dot--filled {
+.wizard-steps__item.is-done .wizard-steps__bar,
+.wizard-steps__item.is-current .wizard-steps__bar {
   background: var(--brand-500);
 }
 
-.wizard-head__nav {
-  margin-top: var(--space-3);
+.wizard-steps__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-.wizard-head__back {
-  background: none;
-  border: none;
-  padding: var(--space-1) 0;
-  font-size: var(--text-xs);
-  color: var(--hero-text-dim);
-  cursor: pointer;
-  transition: color var(--transition-fast);
+.wizard-title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
 }
 
-.wizard-head__back:hover {
-  color: var(--hero-text);
+.review-form__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
 }
 
-/* ── 섹션 헤더 ── */
+/* ── 섹션 — 카드 대신 여백. 수정 모드는 섹션 사이 선 ── */
 .section-head {
-  margin-bottom: var(--space-4);
-}
-
-.section-head__eyebrow {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--ink-500);
-}
-
-.section-head__title {
-  margin-top: var(--space-1);
   font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--ink-1000);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
 }
 
-/* ── 섹션 카드 ── */
 .review-form__section {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-6) var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
+}
+
+.review-form__section + .review-form__section {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
 }
 
 /* ── 필드 ── */
@@ -919,9 +892,9 @@ function navigateAfterSave(reviewId: string) {
 }
 
 .review-form__label {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink-700);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
 }
 
 /* ── 입력 ── */
@@ -1048,8 +1021,11 @@ function navigateAfterSave(reviewId: string) {
 
 /* ── 인라인 방 등록 ── */
 .review-form__add-room-toggle {
-  font-size: var(--text-sm);
-  color: var(--brand-500);
+  align-self: flex-start;
+  min-height: var(--touch-min);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--brand-600);
   background: none;
   border: none;
   padding: 0;
@@ -1072,65 +1048,27 @@ function navigateAfterSave(reviewId: string) {
   border-radius: var(--radius-md);
 }
 
-.review-form__room-submit {
-  padding: var(--space-3);
-  background: var(--brand-500);
-  color: var(--paper);
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: var(--text-md);
-  font-weight: 600;
-  cursor: pointer;
-  min-height: 44px;
-  transition: background var(--transition-fast);
-}
-
-.review-form__room-submit:hover:not(:disabled) {
-  background: var(--brand-600);
-}
-
-.review-form__room-submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* ── 제출 푸터 ── */
+/* ── 하단 바 — 이전(보조) + 다음/저장(주) ── */
 .review-form__footer {
   position: sticky;
   bottom: 0;
-  background: var(--color-bg);
-  margin: 0 calc(var(--page-gutter) * -1);
+  z-index: 5;
+  display: flex;
+  gap: var(--space-2);
+  margin: auto calc(var(--page-gutter) * -1) 0;
   /* 탭바가 없는 몰입형 화면에서 저장 버튼이 홈 인디케이터에 가리지 않도록 safe-area 반영 */
   padding: var(--space-3) var(--page-gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-bg);
+  box-shadow: 0 -1px 0 var(--color-border);
 }
 
-.review-form__submit {
-  width: 100%;
-  padding: var(--space-4);
-  background: var(--brand-500);
-  color: var(--paper);
-  border: none;
-  border-radius: var(--control-radius);
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-  transition: background var(--transition-fast);
-  min-height: var(--control-height-lg);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.review-form__prev {
+  flex: 0 0 auto;
+  min-width: var(--footer-prev-width);
 }
 
-.review-form__submit:hover:not(:disabled) {
-  background: var(--brand-600);
-}
-
-.review-form__submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.review-form__submit-arrow {
-  margin-left: var(--space-3);
+.review-form__next {
+  flex: 1;
 }
 
 /* ── expand 애니메이션 ── */
@@ -1155,117 +1093,140 @@ function navigateAfterSave(reviewId: string) {
 /* ── 사진 재시도 ── */
 .review-form__photo-actions {
   display: flex;
+  flex-direction: column;
   gap: var(--space-2);
 }
 
-.review-form__retry-btn {
-  flex: 1;
-  padding: var(--space-3);
-  background: var(--brand-500);
-  color: var(--paper);
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: var(--text-md);
-  font-weight: 600;
-  min-height: 48px;
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-
-.review-form__retry-btn:hover:not(:disabled) {
-  background: var(--brand-600);
-}
-
-.review-form__skip-btn {
-  padding: var(--space-3) var(--space-4);
-  background: transparent;
-  color: var(--ink-700);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  font-size: var(--text-md);
-  font-weight: 500;
-  min-height: 48px;
-  cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.review-form__skip-btn:hover:not(:disabled) {
-  background: var(--ink-100);
-}
-
-.review-form__retry-btn:disabled,
-.review-form__skip-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* ── 임시 저장 복원 다이얼로그 ── */
+/* ── 임시 저장 복원 — 모바일 하단 시트, 데스크톱 중앙 ── */
 .draft-overlay {
   position: fixed;
   inset: 0;
-  background: var(--color-overlay);
+  z-index: 200;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  z-index: 200;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--color-overlay);
 }
 
 .draft-dialog {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  padding: var(--space-6);
   width: 100%;
-  max-width: 640px;
-  box-shadow: var(--shadow-modal);
+  padding: var(--space-6) var(--page-gutter) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-surface);
 }
 
 .draft-dialog__title {
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--ink-1000);
-  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
 }
 
 .draft-dialog__desc {
-  font-size: var(--text-sm);
-  color: var(--ink-500);
-  margin-bottom: var(--space-5);
+  margin-top: var(--space-1);
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
 }
 
 .draft-dialog__actions {
   display: flex;
   gap: var(--space-2);
+  margin-top: var(--space-6);
 }
 
-.draft-dialog__btn {
-  flex: 1;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  font-size: var(--text-md);
-  font-weight: 600;
-  min-height: 48px;
-  cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
+@media (min-width: 640px) {
+  .draft-overlay {
+    align-items: center;
+  }
+
+  .draft-dialog {
+    max-width: var(--dialog-width);
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+  }
 }
 
-.draft-dialog__btn--secondary {
-  background: transparent;
-  color: var(--ink-700);
-  border: 1px solid var(--color-border);
-}
+/* ── 데스크톱: 왼쪽 단계 목록 + 오른쪽 질문·입력 ── */
+@media (min-width: 1024px) {
+  .review-form {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: var(--wizard-steps-width) minmax(0, var(--form-max));
+    grid-template-areas:
+      'bar bar'
+      'steps main';
+    column-gap: var(--space-12);
+    row-gap: var(--space-6);
+    align-items: start;
+  }
 
-.draft-dialog__btn--secondary:hover {
-  background: var(--ink-100);
-}
+  .review-form--edit {
+    display: block;
+    max-width: var(--form-max);
+  }
 
-.draft-dialog__btn--primary {
-  background: var(--brand-500);
-  color: var(--paper);
-  border: none;
-}
+  .wizard-bar {
+    grid-area: bar;
+  }
 
-.draft-dialog__btn--primary:hover {
-  background: var(--brand-600);
+  .wizard-steps {
+    grid-area: steps;
+    position: sticky;
+    top: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .wizard-steps__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--touch-min);
+  }
+
+  .wizard-steps__bar {
+    width: var(--space-1);
+    height: var(--space-6);
+  }
+
+  .wizard-steps__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-md);
+    color: var(--color-text-muted);
+  }
+
+  .wizard-steps__item.is-done .wizard-steps__label {
+    color: var(--color-text-sub);
+  }
+
+  .wizard-steps__item.is-current .wizard-steps__label {
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+  }
+
+  .wizard-steps__num {
+    font-size: var(--text-sm);
+    color: inherit;
+  }
+
+  .review-form__main {
+    grid-area: main;
+  }
+
+  .wizard-title {
+    font-size: var(--text-3xl);
+  }
+
+  .review-form__footer {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
 }
 </style>
