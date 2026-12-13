@@ -1,86 +1,100 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { fetchReviewsByUser } from '@/entities/review/api'
-import { fetchAllRooms } from '@/entities/room/api'
-import type { Review } from '@/entities/review/types'
-import type { Room } from '@/entities/room/types'
-import ReviewCard from '@/features/review-list/ui/ReviewCard.vue'
-import { getTrailStepLabel } from '@/entities/review/lib/trail-grade'
-import ReviewCardSkeleton from '@/features/review-list/ui/ReviewCardSkeleton.vue'
-import { getRoomPosterUrl } from '@/shared/api/storage'
-import { ERRORS } from '@/shared/lib/messages'
-import { ArrowLeftIcon } from '@heroicons/vue/24/outline'
-import AppButton from '@/shared/ui/AppButton.vue'
-import StateBlock from '@/shared/ui/StateBlock.vue'
+import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { fetchReviewsByUser } from "@/entities/review/api";
+import { fetchAllRooms } from "@/entities/room/api";
+import type { Review } from "@/entities/review/types";
+import type { Room } from "@/entities/room/types";
+import ReviewCard from "@/features/review-list/ui/ReviewCard.vue";
+import { getTrailStepLabel } from "@/entities/review/lib/trail-grade";
+import ReviewCardSkeleton from "@/features/review-list/ui/ReviewCardSkeleton.vue";
+import { getRoomPosterUrl } from "@/shared/api/storage";
+import { ERRORS } from "@/shared/lib/messages";
+import { ArrowLeftIcon } from "@heroicons/vue/24/outline";
+import AppButton from "@/shared/ui/AppButton.vue";
+import StateBlock from "@/shared/ui/StateBlock.vue";
 
-const route = useRoute()
-const router = useRouter()
-const userId = computed(() => route.params.id as string)
+const route = useRoute();
+const router = useRouter();
+const userId = computed(() => route.params.id as string);
 
-const reviews = ref<Review[]>([])
-const rooms = ref<Record<string, Room>>({})
-const loading = ref(true)
-const error = ref<string | null>(null)
+const reviews = ref<Review[]>([]);
+const rooms = ref<Record<string, Room>>({});
+const loading = ref(true);
+const error = ref<string | null>(null);
 
-const authorName = computed(
-  () => reviews.value[0]?.authorName ?? '익명',
-)
+const authorName = computed(() => reviews.value[0]?.authorName ?? "익명");
 
-const totalCount = computed(() => reviews.value.length)
+const totalCount = computed(() => reviews.value.length);
 const successRate = computed(() => {
-  if (!totalCount.value) return null
-  const ok = reviews.value.filter((r) => r.visitMeta.isSuccess).length
-  return Math.round((ok / totalCount.value) * 100)
-})
+  if (!totalCount.value) return null;
+  const ok = reviews.value.filter((r) => r.visitMeta.isSuccess).length;
+  return Math.round((ok / totalCount.value) * 100);
+});
 
 /** 평균 rating을 가장 가까운 길 단계 라벨로 */
 const avgTrailLabel = computed(() => {
-  if (!totalCount.value) return null
-  const sum = reviews.value.reduce((s, r) => s + r.rating, 0)
-  const rounded = Math.min(5, Math.max(1, Math.round(sum / totalCount.value)))
-  return getTrailStepLabel(rounded)
-})
+  if (!totalCount.value) return null;
+  const sum = reviews.value.reduce((s, r) => s + r.rating, 0);
+  const rounded = Math.min(5, Math.max(1, Math.round(sum / totalCount.value)));
+  return getTrailStepLabel(rounded);
+});
 
 async function load() {
-  loading.value = true
-  error.value = null
+  loading.value = true;
+  error.value = null;
   try {
     const [data, allRooms] = await Promise.all([
       fetchReviewsByUser(userId.value),
       fetchAllRooms(),
-    ])
-    reviews.value = data
-    rooms.value = Object.fromEntries(allRooms.map((r) => [r.id, r]))
+    ]);
+    reviews.value = data;
+    rooms.value = Object.fromEntries(allRooms.map((r) => [r.id, r]));
   } catch (e) {
-    error.value = ERRORS.loadReviews
-    console.error(e)
+    error.value = ERRORS.loadReviews;
+    console.error(e);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
-onMounted(load)
+onMounted(load);
 </script>
 
 <template>
   <div class="author-page">
     <button type="button" class="author-page__back" @click="router.back()">
-      <ArrowLeftIcon class="author-page__back-icon" aria-hidden="true" /> 돌아가기
+      <ArrowLeftIcon class="author-page__back-icon" aria-hidden="true" />
+      돌아가기
     </button>
 
     <header class="author-page__head">
-      <h1 class="page-title">{{ authorName }}의 기록</h1>
-      <p v-if="!loading && !error && totalCount" class="author-page__stats tnum">
-        리뷰 {{ totalCount }}개<template v-if="successRate !== null"> · 성공률 {{ successRate }}%</template><template v-if="avgTrailLabel"> · 평균 {{ avgTrailLabel }}</template>
-      </p>
+      <div class="author-page__avatar" aria-hidden="true">
+        {{ authorName.charAt(0).toUpperCase() || "?" }}
+      </div>
+      <div class="author-page__who">
+        <h1 class="page-title">{{ authorName }}의 기록</h1>
+        <p
+          v-if="!loading && !error && totalCount"
+          class="author-page__stats tnum"
+        >
+          리뷰 {{ totalCount }}개<template v-if="successRate !== null">
+            · 성공률 {{ successRate }}%</template
+          ><template v-if="avgTrailLabel"> · 평균 {{ avgTrailLabel }}</template>
+        </p>
+      </div>
     </header>
 
     <div v-if="loading" class="author-page__grid" aria-busy="true">
       <ReviewCardSkeleton v-for="i in 4" :key="i" />
     </div>
 
-    <StateBlock v-else-if="error" kind="error" :title="error" description="잠시 후 다시 시도해 주세요.">
+    <StateBlock
+      v-else-if="error"
+      kind="error"
+      :title="error"
+      description="잠시 후 다시 시도해 주세요."
+    >
       <AppButton @click="load">다시 시도</AppButton>
     </StateBlock>
 
@@ -109,7 +123,11 @@ onMounted(load)
       />
     </div>
 
-    <StateBlock v-else title="아직 작성한 리뷰가 없어요" description="이 회원이 리뷰를 남기면 여기에 모여요." />
+    <StateBlock
+      v-else
+      title="아직 작성한 리뷰가 없어요"
+      description="이 회원이 리뷰를 남기면 여기에 모여요."
+    />
   </div>
 </template>
 
@@ -135,7 +153,9 @@ onMounted(load)
   font-weight: var(--weight-semibold);
   color: var(--color-text-sub);
   cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .author-page__back:hover {
@@ -150,9 +170,30 @@ onMounted(load)
 
 .author-page__head {
   display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+/* 프로필 머리와 같은 문법 — 아바타 + 이름 h1 + 한 줄 요약 */
+.author-page__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--avatar-lg);
+  height: var(--avatar-lg);
+  border-radius: var(--radius-pill);
+  background: var(--brand-50);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+  color: var(--brand-600);
+}
+
+.author-page__who {
+  display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  margin-bottom: var(--space-2);
+  min-width: 0;
 }
 
 .author-page__head .page-title {

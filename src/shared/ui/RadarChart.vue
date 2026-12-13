@@ -133,7 +133,7 @@ const labelPositions = computed(() =>
 <style scoped>
 .radar-chart {
   width: 100%;
-  max-width: 280px;
+  max-width: var(--radar-max);
   margin: 0 auto;
 }
 

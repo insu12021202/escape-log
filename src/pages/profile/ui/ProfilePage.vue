@@ -22,22 +22,28 @@ const showLogoutDialog = ref(false)
 const reviews = ref<Review[]>([])
 const rooms = ref<Record<string, Room>>({})
 const statsLoading = ref(true)
+const statsError = ref(false)
 
 const myReviews = computed(() =>
   reviews.value.filter((r) => r.userId === session.user?.id),
 )
 
-onMounted(async () => {
+async function load() {
+  statsLoading.value = true
+  statsError.value = false
   try {
     const [allReviews, allRooms] = await Promise.all([fetchReviews(), fetchAllRooms()])
     reviews.value = allReviews
     rooms.value = Object.fromEntries(allRooms.map((r) => [r.id, r]))
   } catch (e) {
     console.error('통계 데이터 로드 실패', e)
+    statsError.value = true
   } finally {
     statsLoading.value = false
   }
-})
+}
+
+onMounted(load)
 
 const displayName = computed(() => {
   const user = session.user
@@ -61,15 +67,18 @@ async function handleSignOut() {
       <div class="profile-page__avatar" aria-hidden="true">{{ avatarLetter }}</div>
       <div class="profile-page__who">
         <h1 class="page-title profile-page__name">{{ displayName }}</h1>
-        <p v-if="!statsLoading" class="profile-page__sub tnum">기록 {{ myReviews.length }}개</p>
+        <p v-if="!statsLoading && !statsError" class="profile-page__sub tnum">리뷰 {{ myReviews.length }}개</p>
       </div>
     </header>
 
     <!-- 통계 -->
     <div v-if="statsLoading" class="profile-page__skeleton" aria-busy="true">
-      <SkeletonBlock height="96px" border-radius="var(--radius-lg)" />
-      <SkeletonBlock height="200px" border-radius="var(--radius-lg)" />
+      <SkeletonBlock height="var(--skeleton-facts)" border-radius="var(--radius-lg)" />
+      <SkeletonBlock height="var(--chart-height)" border-radius="var(--radius-lg)" />
     </div>
+    <StateBlock v-else-if="statsError" kind="error" title="통계를 불러오지 못했어요" description="잠시 후 다시 시도해 주세요.">
+      <AppButton @click="load">다시 시도</AppButton>
+    </StateBlock>
     <StatsDashboard v-else-if="myReviews.length" :reviews="myReviews" :rooms="rooms" />
     <StateBlock
       v-else
@@ -135,7 +144,6 @@ async function handleSignOut() {
 }
 
 .profile-page__name {
-  font-size: var(--text-2xl);
   overflow-wrap: anywhere;
 }
 
@@ -205,13 +213,4 @@ async function handleSignOut() {
   color: var(--color-text-muted);
 }
 
-@media (min-width: 1024px) {
-  .profile-page__name {
-    font-size: var(--text-3xl);
-  }
-
-  .profile-page__menu {
-    max-width: var(--form-max);
-  }
-}
 </style>

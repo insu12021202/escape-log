@@ -148,6 +148,9 @@ const ratingDistribution = computed(() => {
     label: TRAIL_STEPS[i]!.label,
     value: value ?? 0,
     color: getTrailStepColor(i + 1),
+    // 목록의 기존 등급 필터(?grade=)로 이어진다 — 단계가 속한 등급(꽃·풀·흙)
+    to: `/?grade=${TRAIL_STEPS[i]!.grade}`,
+    linkLabel: `${TRAIL_STEPS[i]!.label} ${value ?? 0}개 — ${TRAIL_STEPS[i]!.grade === 'flower' ? '꽃길' : TRAIL_STEPS[i]!.grade === 'grass' ? '풀길' : '흙길'} 기록 보기`,
   }))
 })
 </script>
@@ -164,7 +167,7 @@ const ratingDistribution = computed(() => {
       </div>
       <div class="dashboard__fact">
         <dt>탈출 성공률</dt>
-        <dd class="tnum">{{ successRate }}<span class="dashboard__unit">%</span></dd>
+        <dd class="tnum">{{ successRate }}<span class="dashboard__unit dashboard__unit--tight">%</span></dd>
       </div>
       <div class="dashboard__fact">
         <dt>평균 길</dt>
@@ -279,8 +282,12 @@ const ratingDistribution = computed(() => {
   color: var(--color-text);
 }
 
+.dashboard__unit--tight {
+  margin-left: 0;
+}
+
 .dashboard__empty {
-  padding: var(--space-6) 0;
+  padding: var(--space-2) 0;
   font-size: var(--text-md);
   text-align: center;
   color: var(--color-text-muted);
@@ -344,10 +351,16 @@ const ratingDistribution = computed(() => {
 }
 
 @media (min-width: 1024px) {
+  /* 패널 2열 — 열 흐름이라 높이가 달라도 빈 틈이 생기지 않는다 */
   .dashboard__grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
+    display: block;
+    columns: 2;
+    column-gap: var(--space-4);
+  }
+
+  .dashboard__grid > * {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
   }
 
   .dashboard__panel {
