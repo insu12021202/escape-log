@@ -24,6 +24,7 @@ import { uploadRoomPoster } from '@/shared/api/storage'
 import { useToastStore } from '@/shared/model/toast'
 import { REVIEW_DRAFT_KEY } from '@/shared/lib/storage-keys'
 import { TOAST } from '@/shared/lib/messages'
+import { getTrailStepLabel, getTrailStepColor } from '@/entities/review/lib/trail-grade'
 
 const props = withDefaults(
   defineProps<{
@@ -173,6 +174,24 @@ const sectionShortTitles: Record<number, string> = {
   2: '테마 평가',
   3: '방문 정보',
   4: '추가 기록',
+}
+
+// 고른 테마·지금까지 답한 값 — 단계를 넘겨도 무엇을 기록 중인지 보이게 (direction §4)
+const selectedRoom = computed(
+  () =>
+    vendorRooms.value.find((r) => r.id === form.roomId) ??
+    rooms.value.find((r) => r.id === form.roomId) ??
+    null,
+)
+const selectedRoomLabel = computed(() =>
+  selectedRoom.value ? `${selectedRoom.value.vendorName} · ${selectedRoom.value.themeName}` : '',
+)
+
+function stepValue(step: number): string {
+  if (step === 1) return selectedRoom.value?.themeName ?? ''
+  if (step === 2) return form.rating ? getTrailStepLabel(form.rating) : ''
+  if (step === 3) return form.isSuccess === null ? '' : form.isSuccess ? '성공' : '실패'
+  return ''
 }
 
 const successToggleValue = computed(() =>
@@ -510,12 +529,23 @@ function navigateAfterSave(reviewId: string) {
         <span class="wizard-steps__bar" aria-hidden="true" />
         <span class="wizard-steps__label">
           <span class="wizard-steps__num tnum">{{ i }}</span>{{ sectionShortTitles[i] }}
+          <span v-if="i < currentStep && stepValue(i)" class="wizard-steps__value">
+            <span
+              v-if="i === 2 && form.rating"
+              class="wizard-steps__dot"
+              :style="{ background: getTrailStepColor(form.rating) }"
+              aria-hidden="true"
+            />{{ stepValue(i) }}
+          </span>
         </span>
       </li>
     </ol>
 
     <div class="review-form__main">
-    <h1 v-if="mode === 'create'" class="wizard-title">{{ wizardTitle }}</h1>
+    <div v-if="mode === 'create'" class="wizard-head">
+      <p v-if="currentStep > 1 && selectedRoomLabel" class="wizard-head__room">{{ selectedRoomLabel }}</p>
+      <h1 class="wizard-title">{{ wizardTitle }}</h1>
+    </div>
 
     <!-- 섹션 1: 어디서 -->
     <section v-if="mode === 'edit' || currentStep === 1" class="review-form__section">
@@ -529,8 +559,12 @@ function navigateAfterSave(reviewId: string) {
             {{ rooms.find((r) => r.id === form.roomId)?.themeName }}
           </p>
         </template>
+        <div v-else-if="!isNewVendor && vendors.length === 0" class="review-form__empty">
+          <p class="review-form__empty-text">아직 등록된 지점이 없어요. 다녀온 지점을 직접 등록해 주세요.</p>
+          <AppButton variant="secondary" @click="isNewVendor = true; showRoomForm = true">지점 직접 등록</AppButton>
+        </div>
         <template v-else-if="!isNewVendor">
-          <BaseSelect v-model="selectedVendorId" :options="vendorOptions" variant="input" />
+          <BaseSelect v-model="selectedVendorId" :options="vendorOptions" variant="input" aria-label="지점" />
           <button type="button" class="review-form__add-room-toggle" @click="isNewVendor = true; showRoomForm = true">
             + 지점이 없어요? 직접 등록
           </button>
@@ -552,7 +586,7 @@ function navigateAfterSave(reviewId: string) {
 
       <div v-if="mode !== 'edit'" class="review-form__field">
         <label class="review-form__label">테마 선택 *</label>
-        <BaseSelect v-if="!isNewVendor" v-model="form.roomId" :options="roomOptions" variant="input" :disabled="!selectedVendorId" />
+        <BaseSelect v-if="!isNewVendor" v-model="form.roomId" :options="roomOptions" variant="input" aria-label="테마" :disabled="!selectedVendorId" />
         <p v-if="errors.room" class="review-form__field-error" role="alert">{{ errors.room }}</p>
 
           <!-- 인라인 테마 추가 -->
@@ -654,16 +688,20 @@ function navigateAfterSave(reviewId: string) {
         </div>
 
         <div class="review-form__field review-form__field--inline">
-          <label class="review-form__label" for="remaining-input">남은 시간(분)</label>
-          <input
-            id="remaining-input"
-            v-model.number="form.remainingMinutes"
-            class="review-form__input review-form__input--short"
-            type="number"
-            min="0"
-            max="120"
-            placeholder="선택"
-          />
+          <label class="review-form__label" for="remaining-input">남은 시간</label>
+          <div class="review-form__suffix-wrap">
+            <input
+              id="remaining-input"
+              v-model.number="form.remainingMinutes"
+              class="review-form__input review-form__input--suffix"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="120"
+              placeholder="선택"
+            />
+            <span class="review-form__suffix" aria-hidden="true">분</span>
+          </div>
         </div>
       </div>
 
@@ -881,8 +919,8 @@ function navigateAfterSave(reviewId: string) {
 }
 
 .review-form__field--stepper {
-  flex: 0 0 180px;
-  max-width: 180px;
+  flex: 1;
+  min-width: 0;
 }
 
 .review-form__row {
@@ -907,7 +945,7 @@ function navigateAfterSave(reviewId: string) {
   border: 1px solid var(--color-control-border);
   border-radius: var(--control-radius);
   font-size: var(--text-md);
-  color: var(--ink-1000);
+  color: var(--color-text);
   background: var(--color-surface);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   min-height: var(--control-height);
@@ -916,14 +954,56 @@ function navigateAfterSave(reviewId: string) {
 
 .review-form__input::placeholder,
 .review-form__textarea::placeholder {
-  color: var(--ink-400);
+  color: var(--color-text-muted);
 }
 
-.review-form__input--short {
-  max-width: 120px;
-  height: var(--control-height);
-  min-height: 0;
-  line-height: 1.2;
+.review-form__suffix-wrap {
+  position: relative;
+}
+
+.review-form__input--suffix {
+  padding-right: var(--space-10);
+}
+
+.review-form__suffix {
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  transform: translateY(-50%);
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
+  pointer-events: none;
+}
+
+.review-form__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.review-form__empty-text {
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
+}
+
+.wizard-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wizard-head__room {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
+}
+
+.wizard-steps__value {
+  display: none;
 }
 
 .review-form__input:focus,
@@ -948,7 +1028,7 @@ function navigateAfterSave(reviewId: string) {
 
 .review-form__counter {
   font-size: var(--text-xs);
-  color: var(--ink-400);
+  color: var(--color-text-muted);
   text-align: right;
 }
 
@@ -962,7 +1042,7 @@ function navigateAfterSave(reviewId: string) {
 .review-form__spoiler-card {
   position: relative;
   padding: var(--space-3) var(--space-4);
-  background: var(--ink-100);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -974,7 +1054,7 @@ function navigateAfterSave(reviewId: string) {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 3px;
+  width: var(--space-1);
   background: var(--brand-500);
 }
 
@@ -983,21 +1063,21 @@ function navigateAfterSave(reviewId: string) {
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--ink-1000);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
   cursor: pointer;
 }
 
 .review-form__checkbox {
-  width: 18px;
-  height: 18px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   accent-color: var(--brand-500);
 }
 
 .review-form__spoiler-hint {
   padding-top: var(--space-2);
   font-size: var(--text-xs);
-  color: var(--ink-500);
+  color: var(--color-text-muted);
 }
 
 /* ── 에러 ── */
@@ -1009,12 +1089,12 @@ function navigateAfterSave(reviewId: string) {
 /* ── 고정 방 표시 ── */
 .review-form__room-fixed {
   font-size: var(--text-md);
-  color: var(--ink-700);
+  color: var(--color-text-sub);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--ink-50);
-  min-height: 44px;
+  background: var(--color-sunken);
+  min-height: var(--touch-min);
   display: flex;
   align-items: center;
 }
@@ -1043,7 +1123,7 @@ function navigateAfterSave(reviewId: string) {
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--ink-50);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }
@@ -1074,7 +1154,7 @@ function navigateAfterSave(reviewId: string) {
 /* ── expand 애니메이션 ── */
 .expand-enter-active,
 .expand-leave-active {
-  transition: max-height 0.28s ease, opacity 0.22s ease;
+  transition: max-height var(--transition-base), opacity var(--transition-base);
   overflow: hidden;
 }
 
@@ -1086,8 +1166,15 @@ function navigateAfterSave(reviewId: string) {
 
 .expand-enter-to,
 .expand-leave-from {
-  max-height: 400px;
+  max-height: var(--expand-max);
   opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expand-enter-active,
+  .expand-leave-active {
+    transition: none;
+  }
 }
 
 /* ── 사진 재시도 ── */
@@ -1209,6 +1296,31 @@ function navigateAfterSave(reviewId: string) {
   .wizard-steps__item.is-current .wizard-steps__label {
     font-weight: var(--weight-bold);
     color: var(--color-text);
+  }
+
+  .wizard-steps__label {
+    flex-wrap: wrap;
+  }
+
+  .wizard-steps__value {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-basis: 100%;
+    padding-left: var(--space-5);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+    color: var(--color-text-sub);
+  }
+
+  .wizard-steps__dot {
+    width: var(--dot-sm);
+    height: var(--dot-sm);
+    border-radius: var(--radius-pill);
+  }
+
+  .wizard-steps__item {
+    min-height: var(--control-height-lg);
   }
 
   .wizard-steps__num {

@@ -197,7 +197,7 @@ function onStoneKey(e: KeyboardEvent) {
 
 .trail-rating__label-hint {
   font-size: var(--text-sm);
-  color: var(--ink-400);
+  color: var(--color-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

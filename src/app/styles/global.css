@@ -154,6 +154,9 @@
   --wizard-steps-width: 220px;
   --footer-prev-width: 96px;
   --dialog-width: 400px;
+  --expand-max: 400px;
+  --region-input-width: 120px;
+  --thumb-width-sm: 40px;
   /* 목록 타임라인 레일 — 중심 x와 굵기 */
   --rail-x: 11px;
   --rail-w: 3px;

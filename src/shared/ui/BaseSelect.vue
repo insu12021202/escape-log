@@ -8,6 +8,7 @@ const props = defineProps<{
   variant?: "pill" | "input";
   /** pill 높이 — md는 터치 기준(44px)과 같은 높이 */
   size?: "sm" | "md";
+  disabled?: boolean;
   /** 스크린리더용 접근명 (combobox label) */
   ariaLabel?: string;
 }>();
@@ -112,6 +113,7 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
         'base-select__trigger--input': variant === 'input',
         'base-select__trigger--md': size === 'md',
       }"
+      :disabled="disabled"
       role="combobox"
       aria-haspopup="listbox"
       :aria-expanded="isOpen"
@@ -179,6 +181,13 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
   outline: none;
   white-space: nowrap;
   user-select: none;
+}
+
+.base-select__trigger:disabled {
+  border-color: var(--color-border);
+  background: var(--color-sunken);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }
 
 .base-select__trigger--md {
