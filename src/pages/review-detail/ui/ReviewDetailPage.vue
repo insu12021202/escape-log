@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { fetchReviewById, enableSharing, deleteReview } from '@/entities/review/api'
 import { searchRooms } from '@/entities/room/api'
@@ -12,10 +12,19 @@ import {
 } from '@/entities/review/lib/trail-grade'
 import type { Review } from '@/entities/review/types'
 import type { Room } from '@/entities/room/types'
-import { ArrowLeftIcon, PencilSquareIcon, ShareIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import {
+  ArrowLeftIcon,
+  EllipsisHorizontalIcon,
+  PencilSquareIcon,
+  ShareIcon,
+  TrashIcon,
+} from '@heroicons/vue/24/outline'
 import ReviewDetail from '@/features/review-detail/ui/ReviewDetail.vue'
 import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
 import ConfirmDialog from '@/shared/ui/ConfirmDialog.vue'
+import AppButton from '@/shared/ui/AppButton.vue'
+import IconButton from '@/shared/ui/IconButton.vue'
+import StateBlock from '@/shared/ui/StateBlock.vue'
 import { useToastStore } from '@/shared/model/toast'
 import { COMMON, CONFIRM, ERRORS, TOAST } from '@/shared/lib/messages'
 
@@ -33,6 +42,25 @@ const sharing = ref(false)
 
 const showDeleteDialog = ref(false)
 const deleting = ref(false)
+
+// 더보기 메뉴 — 파괴적 행동(삭제)을 주 행동 줄에서 내린다
+const moreOpen = ref(false)
+const moreRef = ref<HTMLElement | null>(null)
+
+function onDocClick(e: MouseEvent) {
+  if (moreOpen.value && moreRef.value && !moreRef.value.contains(e.target as Node)) {
+    moreOpen.value = false
+  }
+}
+
+function onDocKey(e: KeyboardEvent) {
+  if (e.key === 'Escape') moreOpen.value = false
+}
+
+function openDelete() {
+  moreOpen.value = false
+  showDeleteDialog.value = true
+}
 
 async function handleShare() {
   if (!review.value || !room.value || sharing.value) return
@@ -80,7 +108,9 @@ async function handleDelete() {
 const isOwner = () =>
   review.value && currentUserId.value && review.value.userId === currentUserId.value
 
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  fetchError.value = false
   try {
     const id = route.params.id as string
     const [data, { data: { user } }] = await Promise.all([
@@ -99,6 +129,17 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
+}
+
+onMounted(() => {
+  document.addEventListener('click', onDocClick)
+  document.addEventListener('keydown', onDocKey)
+  load()
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', onDocClick)
+  document.removeEventListener('keydown', onDocKey)
 })
 </script>
 
@@ -106,69 +147,72 @@ onMounted(async () => {
   <div class="review-detail-page">
     <div class="review-detail-page__nav">
       <RouterLink to="/" class="review-detail-page__back">
-        <ArrowLeftIcon class="review-detail-page__back-icon" /> 홈으로
+        <ArrowLeftIcon class="review-detail-page__back-icon" aria-hidden="true" /> 내 기록
       </RouterLink>
-      <div class="review-detail-page__actions">
-        <button
-          v-if="isOwner()"
-          class="review-detail-page__action-btn"
-          :disabled="sharing"
-          title="공유하기"
-          aria-label="공유하기"
-          @click="handleShare"
+      <div v-if="isOwner()" ref="moreRef" class="review-detail-page__more">
+        <IconButton
+          label="더보기"
+          :aria-expanded="moreOpen"
+          aria-haspopup="menu"
+          @click="moreOpen = !moreOpen"
         >
-          <ShareIcon class="review-detail-page__action-icon" />
-        </button>
-        <RouterLink
-          v-if="isOwner()"
-          :to="`/review/${review!.id}/edit`"
-          class="review-detail-page__action-btn"
-          title="수정하기"
-          aria-label="수정하기"
-        >
-          <PencilSquareIcon class="review-detail-page__action-icon" />
-        </RouterLink>
-        <button
-          v-if="isOwner()"
-          class="review-detail-page__action-btn review-detail-page__action-btn--danger"
-          title="삭제하기"
-          aria-label="삭제하기"
-          @click="showDeleteDialog = true"
-        >
-          <TrashIcon class="review-detail-page__action-icon" />
-        </button>
+          <EllipsisHorizontalIcon />
+        </IconButton>
+        <div v-if="moreOpen" class="review-detail-page__menu" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            class="review-detail-page__menu-item review-detail-page__menu-item--danger"
+            @click="openDelete"
+          >
+            <TrashIcon class="review-detail-page__menu-icon" aria-hidden="true" />
+            리뷰 삭제
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- 스켈레톤 로딩 -->
-    <div v-if="loading" class="review-detail-page__skeleton">
-      <div class="review-detail-page__skeleton-room">
-        <SkeletonBlock width="140px" height="18px" />
-        <SkeletonBlock width="100px" height="16px" />
+    <!-- 로딩 — 요약(테마·등급·사실)과 서술 2단 골격 -->
+    <div v-if="loading" class="review-detail-page__skeleton" aria-busy="true">
+      <div class="review-detail-page__skeleton-col">
+        <SkeletonBlock width="40%" height="16px" />
+        <SkeletonBlock width="70%" height="32px" />
+        <SkeletonBlock height="112px" border-radius="var(--radius-lg)" />
+        <SkeletonBlock height="160px" border-radius="var(--radius-lg)" />
       </div>
-      <div class="review-detail-page__skeleton-rating">
-        <SkeletonBlock width="120px" height="20px" />
-        <SkeletonBlock width="48px" height="24px" border-radius="99px" />
-      </div>
-      <SkeletonBlock width="90%" height="16px" />
-      <div class="review-detail-page__skeleton-section">
-        <SkeletonBlock width="80px" height="12px" />
-        <SkeletonBlock height="14px" />
-        <SkeletonBlock height="14px" />
-        <SkeletonBlock height="14px" />
-      </div>
-      <div class="review-detail-page__skeleton-section">
-        <SkeletonBlock width="80px" height="12px" />
-        <SkeletonBlock height="14px" />
-        <SkeletonBlock height="14px" />
+      <div class="review-detail-page__skeleton-col">
+        <SkeletonBlock height="96px" border-radius="var(--radius-lg)" />
+        <SkeletonBlock height="200px" border-radius="var(--radius-lg)" />
       </div>
     </div>
 
-    <p v-else-if="fetchError" class="review-detail-page__status review-detail-page__status--error">
-      {{ ERRORS.loadReview }}
-    </p>
-    <ReviewDetail v-else-if="review && room" :review="review" :room="room" />
-    <p v-else class="review-detail-page__status">{{ ERRORS.reviewNotFound }}</p>
+    <StateBlock
+      v-else-if="fetchError"
+      kind="error"
+      title="리뷰를 불러오지 못했어요"
+      description="잠시 후 다시 시도해 주세요."
+    >
+      <AppButton @click="load">다시 시도</AppButton>
+    </StateBlock>
+    <ReviewDetail v-else-if="review && room" :review="review" :room="room">
+      <template v-if="isOwner()" #actions>
+        <AppButton size="lg" block :loading="sharing" @click="handleShare">
+          <ShareIcon class="review-detail-page__btn-icon" aria-hidden="true" />
+          공유하기
+        </AppButton>
+        <AppButton variant="secondary" block :to="`/review/${review.id}/edit`">
+          <PencilSquareIcon class="review-detail-page__btn-icon" aria-hidden="true" />
+          수정하기
+        </AppButton>
+      </template>
+    </ReviewDetail>
+    <StateBlock
+      v-else
+      :title="ERRORS.reviewNotFound"
+      description="삭제됐거나 볼 수 없는 리뷰예요."
+    >
+      <AppButton variant="secondary" to="/">내 기록으로</AppButton>
+    </StateBlock>
 
     <!-- 삭제 확인 다이얼로그 -->
     <ConfirmDialog
@@ -188,120 +232,96 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
-/* 뒤로가기 — 밑줄 링크가 아니라 중립 고스트 칩 */
 .review-detail-page__back {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-height: var(--touch-min);
   margin-left: calc(var(--space-2) * -1);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink-600);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--control-radius);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
   text-decoration: none;
-  border-radius: var(--radius-pill);
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .review-detail-page__back:hover {
-  background: var(--ink-100);
-  color: var(--ink-900);
+  background: var(--color-sunken);
+  color: var(--color-text);
 }
 
 .review-detail-page__back-icon {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
-.review-detail-page__actions {
+.review-detail-page__more {
+  position: relative;
+}
+
+.review-detail-page__menu {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 20;
+  min-width: 180px;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.review-detail-page__menu-item {
   display: flex;
   align-items: center;
-  gap: 2px;
-}
-
-/* 액션 — 테두리 박스가 아니라 고스트 원형 아이콘 버튼 */
-.review-detail-page__action-btn {
-  width: 38px;
-  height: 38px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-500);
-  background: none;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
   border: none;
-  border-radius: var(--radius-pill);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.review-detail-page__action-btn:hover {
-  background: var(--ink-100);
-  color: var(--ink-900);
-}
-
-.review-detail-page__action-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.review-detail-page__action-btn:disabled:hover {
+  border-radius: var(--radius-sm);
   background: none;
-  color: var(--ink-500);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
 }
 
-.review-detail-page__action-btn--danger:hover {
-  background: var(--color-error-bg);
+.review-detail-page__menu-item:hover {
+  background: var(--color-sunken);
+}
+
+.review-detail-page__menu-item--danger {
   color: var(--color-error);
 }
 
-.review-detail-page__action-icon {
-  width: 19px;
-  height: 19px;
+.review-detail-page__menu-icon,
+.review-detail-page__btn-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
-.review-detail-page__status {
-  color: var(--color-text-muted);
-  text-align: center;
-  padding: var(--space-10) 0;
-}
-
-.review-detail-page__status--error {
-  color: var(--color-error);
-}
-
-/* 스켈레톤 */
 .review-detail-page__skeleton {
-  max-width: var(--content-max);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.review-detail-page__skeleton-room {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.review-detail-page__skeleton-rating {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.review-detail-page__skeleton-section {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
+.review-detail-page__skeleton-col {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
+@media (min-width: 1024px) {
+  .review-detail-page__skeleton {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
 </style>

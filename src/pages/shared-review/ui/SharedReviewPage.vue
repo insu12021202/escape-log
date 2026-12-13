@@ -5,7 +5,9 @@ import { getSharedReview } from '@/entities/review/api'
 import type { Review } from '@/entities/review/types'
 import type { Room } from '@/entities/room/types'
 import ReviewDetail from '@/features/review-detail/ui/ReviewDetail.vue'
-import AppSpinner from '@/shared/ui/AppSpinner.vue'
+import { LinkIcon } from '@heroicons/vue/24/outline'
+import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
+import StateBlock from '@/shared/ui/StateBlock.vue'
 import { ERRORS } from '@/shared/lib/messages'
 
 const props = defineProps<{ token: string }>()
@@ -33,64 +35,78 @@ onMounted(async () => {
 
 <template>
   <div class="shared-review">
-    <AppSpinner v-if="loading" />
-    <p v-else-if="fetchError" class="shared-review__status shared-review__status--error">
-      {{ ERRORS.loadReview }}
-    </p>
+    <div v-if="loading" class="shared-review__skeleton" aria-busy="true">
+      <div class="shared-review__skeleton-col">
+        <SkeletonBlock width="40%" height="16px" />
+        <SkeletonBlock width="70%" height="32px" />
+        <SkeletonBlock height="112px" border-radius="var(--radius-lg)" />
+        <SkeletonBlock height="160px" border-radius="var(--radius-lg)" />
+      </div>
+      <div class="shared-review__skeleton-col">
+        <SkeletonBlock height="96px" border-radius="var(--radius-lg)" />
+        <SkeletonBlock height="200px" border-radius="var(--radius-lg)" />
+      </div>
+    </div>
+    <StateBlock
+      v-else-if="fetchError"
+      kind="error"
+      :title="ERRORS.loadReview"
+      description="잠시 후 다시 열어 주세요."
+    />
     <template v-else-if="review && room">
-      <p class="shared-review__badge">공유된 리뷰</p>
+      <p class="shared-review__label">
+        <LinkIcon class="shared-review__label-icon" aria-hidden="true" />
+        링크로 공유된 기록이에요
+      </p>
       <ReviewDetail :review="review" :room="room" />
     </template>
-    <div v-else class="shared-review__error">
-      <p class="shared-review__error-title">열 수 없는 링크예요</p>
-      <p class="shared-review__error-desc">만료됐거나 삭제된 리뷰예요</p>
-    </div>
+    <StateBlock
+      v-else
+      title="열 수 없는 링크예요"
+      description="만료됐거나 삭제된 리뷰예요."
+    />
   </div>
 </template>
 
 <style scoped>
 .shared-review {
-  max-width: var(--content-max);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.shared-review__status {
-  color: var(--color-text-muted);
-  text-align: center;
-  padding: var(--space-10) 0;
-}
-
-.shared-review__status--error {
-  color: var(--color-error);
-}
-
-.shared-review__badge {
+.shared-review__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-sm);
-  color: var(--brand-500);
-  background: var(--brand-50);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-xs);
-  align-self: flex-start;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
 }
 
-.shared-review__error {
-  padding: var(--space-12) 0;
-  text-align: center;
+.shared-review__label-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--brand-600);
+}
+
+.shared-review__skeleton {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-4);
 }
 
-.shared-review__error-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-error);
+.shared-review__skeleton-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-.shared-review__error-desc {
-  font-size: var(--text-md);
-  color: var(--color-text-muted);
+@media (min-width: 1024px) {
+  .shared-review__skeleton {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: var(--space-8);
+  }
 }
 </style>
