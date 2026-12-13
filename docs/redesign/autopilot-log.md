@@ -13,14 +13,14 @@
 - [x] 1. 진단 — `feature/redesign-plan` · `audit.md` · `.shots/baseline` — 전체 평균 **4.0**, 0/7 통과
 - [x] 2. 방향 — `feature/redesign-plan` · `direction.md` · `.shots/direction/` — "길 위의 기록" 채택
 - [x] 3. 기반 — `feature/redesign-foundation` — 3회차 통과(전 묶음 차단 0 · E 7, 가중 5.7~6.4)
-- [ ] 4. 화면 스프린트
+- [x] 4. 화면 스프린트 — 통과 3 (list·login·policy), 미통과 4 (detail·create·room-search·profile)
   - [x] list — `feature/redesign-list` — 3회차 **통과 8.0** (7.4 → 7.6 → 8.0)
   - [x] detail — `feature/redesign-detail` — 3회차 **미통과 7.9** (7.1 → 7.8 → 7.9), 최고 회차 코드 유지
   - [x] create — `feature/redesign-create` — 3회차 **미통과 7.4** (6.6 → 7.0 → 7.4), 최고 회차 코드 유지
   - [x] room-search — `feature/redesign-room-search` — 3회차 **미통과 7.1** (6.3 → 7.1 → 7.1), 3회차 코드 유지
   - [x] profile — `feature/redesign-profile` — 3회차 **미통과 7.1** (6.8 → 7.0 → 7.1), 최고 회차 코드 유지
   - [x] login — `feature/redesign-login` — 3회차 **통과 8.0** (7.1 → 7.8 → 8.0)
-  - [ ] policy — `feature/redesign-policy`
+  - [x] policy — `feature/redesign-policy` — 3회차 **통과 8.0** (6.6 → 7.3 → 8.0)
 - [ ] 5. 마감 — `feature/redesign-final` · `audit-final.md` · `autopilot-report.md` · PR
 
 ## 결정 기록
@@ -66,3 +66,6 @@
 | 12-14 02:5x | 4·login | 데스크톱 왼쪽에 다섯 갈래 길 소개(제목·사다리), 모바일은 양끝 라벨 붙은 가로 길 | direction §1 정체성. 첫 화면에서 무엇을 기록하는 앱인지 알림. 기능 변화 없음 |
 | 12-14 02:5x | 4·login | 평가자가 제안한 "예시 기록 한 줄 미리보기"는 넣지 않음 | 로그인 화면에 실제가 아닌 기록 내용을 보여 주게 됨 |
 | 12-14 03:0x | 4·login | 3회차 8.0 통과 | — |
+| 12-14 03:1x | 4·policy | 약관·개인정보를 공용 `PolicyDocument`(같은 슬라이스)로 묶고 본문 문구는 그대로 | 법적 문서 문구 변경은 범위 밖. 틀만 바꿈 |
+| 12-14 03:2x | 4·policy | 공개 셸(PublicLayout)에 넓은 변형 추가 — `route.meta.wide`인 약관·개인정보만, 폭은 목차+간격+문서(`--doc-shell`) | 1회차: 760 셸 안에서 본문이 490으로 줄어 퇴행. 로그인은 기존 폭 유지 |
+| 12-14 03:3x | 4·policy | 3회차 8.0 통과 | — |
