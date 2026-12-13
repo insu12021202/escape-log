@@ -69,4 +69,7 @@ export const EMPTY = {
   noSearchMessage: '다른 조건으로 찾아보세요',
   noReviewsTitle: '아직 기록이 없어요',
   noReviewsMessage: '방탈출 다녀오셨어요? 첫 리뷰를 남겨보세요',
+  noRoomsTitle: '아직 등록된 테마가 없어요',
+  noRoomsMessage: '다녀온 테마를 등록하면 리뷰를 쓸 때 고를 수 있어요.',
+  noSearchRoomMessage: '찾는 테마가 없다면 직접 등록할 수 있어요.',
 } as const
