@@ -112,7 +112,7 @@ const sections = computed(() => {
 .review-timeline__month-label {
   display: inline-flex;
   align-items: center;
-  height: 28px;
+  height: var(--marker-height);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);

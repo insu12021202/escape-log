@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, type ComponentPublicInstance } from 'vue'
 import SpeedBadge from '@/entities/review/ui/SpeedBadge.vue'
 import { formatVisitedDate } from '@/shared/lib/date'
+import { hasRevealedSpoiler, markSpoilerRevealed } from '@/shared/lib/spoiler'
 import {
   getTrailMeta,
   getTrailStepColor,
@@ -30,6 +31,12 @@ const props = defineProps<{
 const meta = computed(() => getTrailMeta(props.rating))
 const lifeTheme = computed(() => isLifeTheme(props.rating, props.wouldRevisit))
 const gradeLabel = computed(() => (lifeTheme.value ? LIFE_THEME_LABEL : getTrailStepLabel(props.rating)))
+
+const revealed = ref(hasRevealedSpoiler(props.reviewId))
+function reveal() {
+  revealed.value = true
+  markSpoilerRevealed(props.reviewId)
+}
 
 const place = computed(() => [props.vendorName, props.region].filter(Boolean).join(' · '))
 
@@ -109,9 +116,12 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
         <h3 class="trail-milestone__theme">{{ themeName }}</h3>
         <p v-if="place" class="trail-milestone__place">{{ place }}</p>
 
-        <p v-if="hasSpoiler" class="trail-milestone__spoiler">
-          스포일러가 있어요 · 상세에서 볼 수 있어요
-        </p>
+        <div v-if="hasSpoiler && !revealed" class="trail-milestone__spoiler">
+          <span>스포일러가 있어요</span>
+          <button type="button" class="trail-milestone__spoiler-btn" @click.prevent.stop="reveal">
+            한줄평 보기
+          </button>
+        </div>
         <p v-else-if="summary" class="trail-milestone__summary">{{ summary }}</p>
 
         <p v-if="outcome" class="trail-milestone__outcome tnum">{{ outcome }}</p>
@@ -126,7 +136,6 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 
 <style scoped>
 .trail-milestone {
-  --node-size: 16px;
   --node-top: var(--space-5);
   position: relative;
   display: flex;
@@ -285,9 +294,26 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 }
 
 .trail-milestone__spoiler {
-  margin-top: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+.trail-milestone__spoiler-btn {
+  min-height: var(--touch-min);
+  margin-block: calc((var(--touch-min) - 1.5em) / -2);
+  padding: 0 var(--space-2);
+  border: none;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--brand-600);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .trail-milestone__outcome {
@@ -298,7 +324,7 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 
 .trail-milestone__poster {
   flex: none;
-  width: 56px;
+  width: var(--thumb-width);
   aspect-ratio: 2 / 3;
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -322,7 +348,7 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   }
 
   .trail-milestone__poster {
-    width: 64px;
+    width: var(--thumb-width-lg);
   }
 }
 

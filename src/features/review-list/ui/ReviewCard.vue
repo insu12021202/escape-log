@@ -117,14 +117,15 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   transition: box-shadow var(--transition-fast);
 }
 
-/* 등급 막대 — 경계 단계는 위·아래 반반 */
+/* 등급 막대 — 카드 모서리를 피한 곧은 막대. 경계 단계는 위·아래 반반 */
 .review-card::before {
   content: '';
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
+  top: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-2);
   width: var(--space-1);
+  border-radius: var(--radius-pill);
   background: var(--grade-bar);
 }
 
@@ -253,7 +254,7 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 
 .review-card__poster {
   flex: none;
-  width: 56px;
+  width: var(--thumb-width);
   aspect-ratio: 2 / 3;
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -277,7 +278,7 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   }
 
   .review-card__poster {
-    width: 64px;
+    width: var(--thumb-width-lg);
   }
 }
 </style>

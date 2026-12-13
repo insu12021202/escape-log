@@ -213,7 +213,7 @@ function scrollToId(id: string) {
   position: absolute;
   left: var(--space-2);
   right: var(--space-2);
-  top: 10px;
+  top: calc(var(--space-3) - 2px);
   height: 3px;
   border-radius: var(--radius-pill);
   background: var(--color-border-strong);

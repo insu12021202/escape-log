@@ -9,10 +9,11 @@ import ReviewCard from "@/features/review-list/ui/ReviewCard.vue";
 import ReviewTimeline from "@/features/review-list/ui/ReviewTimeline.vue";
 import ReviewCardSkeleton from "@/features/review-list/ui/ReviewCardSkeleton.vue";
 import TrailPath from "@/features/review-list/ui/TrailPath.vue";
-import { AdjustmentsHorizontalIcon, MagnifyingGlassIcon } from "@heroicons/vue/24/outline";
+import { AdjustmentsHorizontalIcon } from "@heroicons/vue/24/outline";
 import BaseSelect from "@/shared/ui/BaseSelect.vue";
 import AppButton from "@/shared/ui/AppButton.vue";
 import StateBlock from "@/shared/ui/StateBlock.vue";
+import SearchInput from "@/shared/ui/SearchInput.vue";
 import TrailIcon from "@/shared/ui/TrailIcon.vue";
 import { getRoomPosterUrl } from "@/shared/api/storage";
 import { useSessionStore } from "@/app/stores/session";
@@ -277,9 +278,13 @@ onMounted(load);
     <!-- 로딩 — 실제 구조(제목·여정·항목)와 같은 골격 -->
     <div v-if="loading" class="review-list__loading" aria-busy="true">
       <div class="review-list__loading-head">
-        <span class="review-list__skeleton review-list__skeleton--title" />
-        <span class="review-list__skeleton review-list__skeleton--sub" />
+        <div>
+          <span class="review-list__skeleton review-list__skeleton--title" />
+          <span class="review-list__skeleton review-list__skeleton--sub" />
+        </div>
+        <span class="review-list__skeleton review-list__skeleton--segment" />
       </div>
+      <span class="review-list__skeleton review-list__skeleton--search" />
       <div class="review-list__layout">
         <div class="review-list__loading-aside" aria-hidden="true">
           <span class="review-list__skeleton review-list__skeleton--panel" />
@@ -344,18 +349,14 @@ onMounted(load);
             :points="journey"
           />
 
-          <div class="review-list__controls">
+          <div v-if="totalCount > 0" class="review-list__controls">
             <div class="review-list__search-row">
-              <div class="review-list__search">
-                <MagnifyingGlassIcon class="review-list__search-icon" aria-hidden="true" />
-                <input
-                  v-model="searchQuery"
-                  class="review-list__search-input"
-                  type="search"
-                  aria-label="목록에서 검색"
-                  placeholder="지점명, 테마명으로 검색"
-                />
-              </div>
+              <SearchInput
+                v-model="searchQuery"
+                class="review-list__search"
+                label="목록에서 검색"
+                placeholder="지점명, 테마명으로 검색"
+              />
               <button
                 type="button"
                 class="review-list__filter-toggle"
@@ -403,8 +404,8 @@ onMounted(load);
                 </button>
               </div>
               <div class="review-list__selects">
-                <BaseSelect v-model="regionFilter" :options="regionOptions" />
-                <BaseSelect v-model="sortOrder" :options="sortOptions" />
+                <BaseSelect v-model="regionFilter" :options="regionOptions" size="md" aria-label="지역" />
+                <BaseSelect v-model="sortOrder" :options="sortOptions" size="md" aria-label="정렬" />
                 <button
                   v-if="hasActiveFilter"
                   type="button"
@@ -486,7 +487,7 @@ onMounted(load);
             description="가장 먼저 기록을 남겨 보세요"
           >
             <template #icon><TrailIcon /></template>
-            <AppButton to="/review/new">첫 리뷰 남기기</AppButton>
+            <AppButton to="/review/new">첫 리뷰 작성하기</AppButton>
           </StateBlock>
         </section>
       </div>
@@ -584,43 +585,12 @@ onMounted(load);
 }
 
 .review-list__search {
-  position: relative;
   flex: 1;
-  min-width: 0;
 }
 
-.review-list__search-icon {
-  position: absolute;
-  top: 50%;
-  left: var(--space-4);
-  width: var(--icon-sm);
-  height: var(--icon-sm);
-  transform: translateY(-50%);
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
 
-.review-list__search-input {
-  width: 100%;
-  height: var(--control-height);
-  padding: 0 var(--space-4) 0 var(--space-12);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--control-radius);
-  background: var(--color-surface);
-  font-size: var(--text-md);
-  color: var(--color-text);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
 
-.review-list__search-input::placeholder {
-  color: var(--color-text-muted);
-}
 
-.review-list__search-input:focus {
-  outline: none;
-  border-color: var(--brand-500);
-  box-shadow: var(--control-focus-ring);
-}
 
 .review-list__filter-toggle {
   display: inline-flex;
@@ -703,8 +673,8 @@ onMounted(load);
 }
 
 .review-list__grade-dot {
-  width: 8px;
-  height: 8px;
+  width: var(--dot-sm);
+  height: var(--dot-sm);
   border-radius: var(--radius-pill);
   background: var(--grade);
 }
@@ -719,6 +689,7 @@ onMounted(load);
 }
 
 .review-list__grade-hint {
+  display: none;
   font-size: var(--text-xs);
 }
 
@@ -777,9 +748,27 @@ onMounted(load);
 
 .review-list__loading-head {
   display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.review-list__loading-head > div {
+  display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+}
+
+.review-list__skeleton--segment {
+  width: 140px;
+  height: var(--control-height);
+  border-radius: var(--radius-pill);
+}
+
+.review-list__skeleton--search {
+  height: var(--control-height);
+  margin-bottom: var(--space-3);
+  border-radius: var(--control-radius);
 }
 
 .review-list__skeleton {
@@ -866,6 +855,10 @@ onMounted(load);
     box-shadow: none;
   }
 
+  .review-list__skeleton--search {
+    display: none;
+  }
+
   .review-list__loading-aside {
     grid-area: aside;
     display: flex;
@@ -877,8 +870,12 @@ onMounted(load);
     height: var(--control-height-sm);
   }
 
-  .review-list__search-input {
-    background: var(--color-bg);
+  .review-list__grade-hint {
+    display: inline;
+  }
+
+  .review-list__search {
+    --search-input-bg: var(--color-bg);
   }
 
   .review-list__filter-toggle {

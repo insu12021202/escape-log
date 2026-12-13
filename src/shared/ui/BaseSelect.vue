@@ -6,6 +6,8 @@ const props = defineProps<{
   modelValue: string | number;
   options: Array<{ value: string | number; label: string }>;
   variant?: "pill" | "input";
+  /** pill 높이 — md는 터치 기준(44px)과 같은 높이 */
+  size?: "sm" | "md";
   /** 스크린리더용 접근명 (combobox label) */
   ariaLabel?: string;
 }>();
@@ -108,6 +110,7 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
       :class="{
         'base-select__trigger--open': isOpen,
         'base-select__trigger--input': variant === 'input',
+        'base-select__trigger--md': size === 'md',
       }"
       role="combobox"
       aria-haspopup="listbox"
@@ -176,6 +179,10 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
   outline: none;
   white-space: nowrap;
   user-select: none;
+}
+
+.base-select__trigger--md {
+  height: var(--touch-min);
 }
 
 .base-select__trigger::after {
