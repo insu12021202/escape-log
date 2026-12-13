@@ -9,16 +9,16 @@
 
 ## 1. 화면별 결과
 
-| 화면 | Before | After (재진단) | 스프린트 판정 (회차 점수) | 브랜치 |
+| 화면 | Before | After (재진단) | 스프린트 판정 (회차 점수) | PR |
 |---|---|---|---|---|
-| 기반(토큰·공용 UI·셸) | — | — | 통과 (차단 0 · E ≥ 7) | `feature/redesign-foundation` |
-| 목록 `list` | 4.7 | **7.6** | ✅ 통과 8.0 (7.4 → 7.6 → 8.0) | `feature/redesign-list` |
-| 상세·공유 `detail` | 4.5 | **7.7** | ⚠ 미통과 7.9 (7.1 → 7.8 → 7.9) | `feature/redesign-detail` |
-| 리뷰 쓰기·수정 `create` | 4.7 | **6.9** | ⚠ 미통과 7.4 (6.6 → 7.0 → 7.4) | `feature/redesign-create` |
-| 테마 찾기 `room-search` | 2.9 | **6.7** | ⚠ 미통과 7.1 (6.3 → 7.1 → 7.1) | `feature/redesign-room-search` |
-| 프로필·작성자 `profile` | 4.1 | **7.1** | ⚠ 미통과 7.1 (6.8 → 7.0 → 7.1) | `feature/redesign-profile` |
-| 로그인 `login` | 4.0 | **7.9** | ✅ 통과 8.0 (7.1 → 7.8 → 8.0) | `feature/redesign-login` |
-| 약관·개인정보 `policy` | 2.9 | **7.6** | ✅ 통과 8.0 (6.6 → 7.3 → 8.0) | `feature/redesign-policy` |
+| 기반(토큰·공용 UI·셸) | — | — | 통과 (차단 0 · E ≥ 7) | [#85](https://github.com/insu12021202/escape-log/pull/85) |
+| 목록 `list` | 4.7 | **7.6** | ✅ 통과 8.0 (7.4 → 7.6 → 8.0) | [#86](https://github.com/insu12021202/escape-log/pull/86) |
+| 상세·공유 `detail` | 4.5 | **7.7** | ⚠ 미통과 7.9 (7.1 → 7.8 → 7.9) | [#87](https://github.com/insu12021202/escape-log/pull/87) |
+| 리뷰 쓰기·수정 `create` | 4.7 | **6.9** | ⚠ 미통과 7.4 (6.6 → 7.0 → 7.4) | [#88](https://github.com/insu12021202/escape-log/pull/88) |
+| 테마 찾기 `room-search` | 2.9 | **6.7** | ⚠ 미통과 7.1 (6.3 → 7.1 → 7.1) | [#89](https://github.com/insu12021202/escape-log/pull/89) |
+| 프로필·작성자 `profile` | 4.1 | **7.1** | ⚠ 미통과 7.1 (6.8 → 7.0 → 7.1) | [#90](https://github.com/insu12021202/escape-log/pull/90) |
+| 로그인 `login` | 4.0 | **7.9** | ✅ 통과 8.0 (7.1 → 7.8 → 8.0) | [#91](https://github.com/insu12021202/escape-log/pull/91) |
+| 약관·개인정보 `policy` | 2.9 | **7.6** | ✅ 통과 8.0 (6.6 → 7.3 → 8.0) | [#92](https://github.com/insu12021202/escape-log/pull/92) |
 | **평균** | **4.0** | **7.4** | 통과 3 / 7, 건너뜀 0 | |
 
 - 통과 기준: 가중 평균 ≥ 8.0, 모든 기준 ≥ 7, 차단 0. 가중 평균 = (2A + 1.5B + C + 1.5D + E) / 7
@@ -82,15 +82,15 @@
 - **실제 앱**: `http://localhost:5173`. 개발 서버를 켜 둔 상태이고, 작업 트리는 `feature/redesign-final`이에요
   - 실제 Supabase에 연결돼 있어요. 눌러 보는 것은 괜찮지만 쓰기(리뷰 저장 등)는 실제 데이터에 반영돼요
 - **쌓인 PR (머지 순서)**: 각 PR은 앞 브랜치를 base로 해요. 앞 PR을 머지하면 다음 PR의 base가 바뀌어요(GitHub가 자동으로 갱신해요)
-  1. `feature/redesign-autopilot` → `main`
-  2. `feature/redesign-plan` → autopilot
-  3. `feature/redesign-foundation` → plan
-  4. `feature/redesign-list` → foundation
-  5. `feature/redesign-detail` → list
-  6. `feature/redesign-create` → detail
-  7. `feature/redesign-room-search` → create
-  8. `feature/redesign-profile` → room-search
-  9. `feature/redesign-login` → profile
-  10. `feature/redesign-policy` → login
-  11. `feature/redesign-final` → policy
+  1. [#83](https://github.com/insu12021202/escape-log/pull/83) `feature/redesign-autopilot` → `main`
+  2. [#84](https://github.com/insu12021202/escape-log/pull/84) `feature/redesign-plan` → autopilot
+  3. [#85](https://github.com/insu12021202/escape-log/pull/85) `feature/redesign-foundation` → plan
+  4. [#86](https://github.com/insu12021202/escape-log/pull/86) `feature/redesign-list` → foundation
+  5. [#87](https://github.com/insu12021202/escape-log/pull/87) `feature/redesign-detail` → list
+  6. [#88](https://github.com/insu12021202/escape-log/pull/88) `feature/redesign-create` → detail
+  7. [#89](https://github.com/insu12021202/escape-log/pull/89) `feature/redesign-room-search` → create
+  8. [#90](https://github.com/insu12021202/escape-log/pull/90) `feature/redesign-profile` → room-search
+  9. [#91](https://github.com/insu12021202/escape-log/pull/91) `feature/redesign-login` → profile
+  10. [#92](https://github.com/insu12021202/escape-log/pull/92) `feature/redesign-policy` → login
+  11. [#93](https://github.com/insu12021202/escape-log/pull/93) `feature/redesign-final` → policy
 - 계약서와 점수표: `docs/redesign/sprints/*.md`, 화면 상태: `docs/redesign/screens.md`
