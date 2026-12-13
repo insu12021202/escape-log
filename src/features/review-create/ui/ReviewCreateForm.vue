@@ -1280,6 +1280,7 @@ function navigateAfterSave(reviewId: string) {
     display: flex;
     align-items: center;
     min-height: var(--touch-min);
+    margin-left: calc(var(--space-3) * -1);
     padding: 0 var(--space-3);
     border-radius: var(--control-radius);
     font-size: var(--text-md);
@@ -1302,7 +1303,7 @@ function navigateAfterSave(reviewId: string) {
     top: var(--space-8);
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-4);
   }
 
   .wizard-steps__item {
@@ -1310,9 +1311,8 @@ function navigateAfterSave(reviewId: string) {
     grid-template-columns: var(--marker-size) 1fr;
     grid-template-rows: auto auto;
     column-gap: var(--space-3);
-    row-gap: var(--space-1);
+    row-gap: 0;
     align-items: center;
-    min-height: var(--wizard-step-height);
   }
 
   .wizard-steps__bar {

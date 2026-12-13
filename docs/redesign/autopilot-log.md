@@ -16,7 +16,7 @@
 - [ ] 4. 화면 스프린트
   - [x] list — `feature/redesign-list` — 3회차 **통과 8.0** (7.4 → 7.6 → 8.0)
   - [x] detail — `feature/redesign-detail` — 3회차 **미통과 7.9** (7.1 → 7.8 → 7.9), 최고 회차 코드 유지
-  - [ ] create — `feature/redesign-create`
+  - [x] create — `feature/redesign-create` — 3회차 **미통과 7.4** (6.6 → 7.0 → 7.4), 최고 회차 코드 유지
   - [ ] room-search — `feature/redesign-room-search`
   - [ ] profile — `feature/redesign-profile`
   - [ ] login — `feature/redesign-login`
@@ -52,3 +52,7 @@
 | 12-14 00:2x | 4·detail | 더보기를 sticky 요약 안(지점명 줄)으로 — 슬롯 `tools` 추가 | 1회차 D: 스크롤하면 삭제에 닿을 수 없음 |
 | 12-14 00:2x | 4·detail | StateBlock 빈 상태 기본 아이콘을 반짝이 → 길 아이콘으로(전 화면 공통) | list 평가 "반짝이는 AI 기본값 신호" |
 | 12-14 00:4x | 4·detail | 3회차 7.9 미통과 → 3회차 코드 유지(2회차 7.8보다 높음). 3회차에서 생긴 라벨 선택자 실수·4px 어긋남만 고치고 재채점 없이 기록 | 3회차 상한. 고친 것은 내가 낸 회귀이고 범위가 작아 남겨 둘 이유가 없음 |
+| 12-14 01:0x | 4·create | 위자드 헤더 카드·섹션 카드를 걷어 내고 닫기 + 진행 길 + h1 질문, 이전·다음은 하단 바 하나로 | direction §4 "한 번에 한 질문", foundation 이월 "몰입 모드 닫기" |
+| 12-14 01:0x | 4·create | BaseSelect에 `disabled` prop 추가(기존엔 prop이 없어 테마 셀렉트가 실제로 비활성되지 않았음) | 1회차 C: 비활성인데 활성과 똑같이 보임. 표시만 고친 게 아니라 원래 의도(`:disabled` 전달)를 살린 것 |
+| 12-14 01:0x | 4·create | 임시 저장 복원 시 고른 테마가 비는 문제는 고치지 않음 | 임시 저장에 지점 id가 없어 API 호출을 늘려야 함 → 데이터 흐름 변경 금지. 후속 과제 |
+| 12-14 01:1x | 4·create | 3회차 7.4 미통과 → 3회차 코드 유지. 단계 값 줄·바로가기 정렬만 재채점 없이 정리 | 3회차 상한 |
