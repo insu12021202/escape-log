@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|
 | 0 | `foundation` | 전 화면 (회귀 확인) | `app/styles/global.css`, `shared/ui/*`, `widgets/layout/AppLayout.vue` | 🛠 통과(PR 대기) | |
 | 1 | `list` | `list-mine` `list-all` `list-filtered` | `pages/review-list`, `features/review-list/*`, `entities/review/ui/TrailDots·SpeedBadge` | 🛠 통과 8.0 (PR 대기) | `feature/redesign-list` |
-| 2 | `detail` | `detail` `detail-spoiler` `shared` | `pages/review-detail`, `pages/shared-review`, `features/review-detail/ReviewDetail.vue` | 🔍 | |
+| 2 | `detail` | `detail` `detail-spoiler` `shared` | `pages/review-detail`, `pages/shared-review`, `features/review-detail/ReviewDetail.vue` | ⚠ 미통과 7.9 (PR 대기) | `feature/redesign-detail` |
 | 3 | `create` | `create-step1~4` `create-draft-prompt` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | 🔍 | |
 | 4 | `room-search` | `room-search` | `pages/room-search`, `shared/ui/PosterPicker` | 🔍 | |
 | 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `shared/ui/RadarChart·StatCard` | 🔍 | |

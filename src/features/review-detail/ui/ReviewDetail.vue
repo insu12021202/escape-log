@@ -474,7 +474,7 @@ onUnmounted(() => {
 }
 
 .review-detail__step:not(.is-current) .review-detail__step-bar {
-  opacity: 0.3;
+  opacity: var(--trail-dim-opacity);
 }
 
 .review-detail__step-label {
@@ -484,11 +484,7 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-.review-detail__step.is-current .review-detail__step:not(.is-current) .review-detail__step-bar {
-  opacity: 0.3;
-}
-
-.review-detail__step-label {
+.review-detail__step.is-current .review-detail__step-label {
   font-weight: var(--weight-bold);
   color: var(--color-text);
 }
@@ -548,7 +544,7 @@ onUnmounted(() => {
 }
 
 .review-detail__plain {
-  padding: 0 var(--space-1);
+  padding: 0;
 }
 
 .review-detail__heading {
@@ -710,7 +706,6 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  padding: 0 var(--space-1);
 }
 
 .review-detail__tag {
@@ -752,7 +747,7 @@ onUnmounted(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding: 0 var(--space-1);
+  padding: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
