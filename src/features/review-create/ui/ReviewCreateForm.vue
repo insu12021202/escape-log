@@ -16,7 +16,7 @@ import AppStepper from '@/shared/ui/AppStepper.vue'
 import BigToggle from '@/shared/ui/BigToggle.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
 import IconButton from '@/shared/ui/IconButton.vue'
-import { XMarkIcon } from '@heroicons/vue/24/outline'
+import { CheckIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 import SubMetricsSection from './SubMetricsSection.vue'
 import GenreTagSelector from './GenreTagSelector.vue'
 import PhotoUploader from './PhotoUploader.vue'
@@ -527,19 +527,29 @@ function navigateAfterSave(reviewId: string) {
         :aria-current="i === currentStep ? 'step' : undefined"
       >
         <span class="wizard-steps__bar" aria-hidden="true" />
-        <span class="wizard-steps__label">
-          <span class="wizard-steps__num tnum">{{ i }}</span>{{ sectionShortTitles[i] }}
-          <span v-if="i < currentStep && stepValue(i)" class="wizard-steps__value">
+        <span class="wizard-steps__marker tnum" aria-hidden="true">
+          <CheckIcon v-if="i < currentStep" />
+          <template v-else>{{ i }}</template>
+        </span>
+        <span class="wizard-steps__label">{{ sectionShortTitles[i] }}</span>
+        <span class="wizard-steps__value">
+          <template v-if="i < currentStep && stepValue(i)">
             <span
               v-if="i === 2 && form.rating"
               class="wizard-steps__dot"
               :style="{ background: getTrailStepColor(form.rating) }"
               aria-hidden="true"
             />{{ stepValue(i) }}
-          </span>
+          </template>
         </span>
       </li>
     </ol>
+    <!-- 수정 모드 데스크톱: 섹션 바로가기 -->
+    <nav v-if="mode === 'edit'" class="edit-sections" aria-label="수정할 섹션">
+      <a v-for="i in TOTAL_STEPS" :key="i" :href="`#edit-section-${i}`" class="edit-sections__link">
+        {{ sectionShortTitles[i] }}
+      </a>
+    </nav>
 
     <div class="review-form__main">
     <div v-if="mode === 'create'" class="wizard-head">
@@ -548,16 +558,17 @@ function navigateAfterSave(reviewId: string) {
     </div>
 
     <!-- 섹션 1: 어디서 -->
-    <section v-if="mode === 'edit' || currentStep === 1" class="review-form__section">
+    <section v-if="mode === 'edit' || currentStep === 1" :id="mode === 'edit' ? 'edit-section-1' : undefined" class="review-form__section">
       <h2 v-if="mode === 'edit'" class="section-head">{{ sectionShortTitles[1] }}</h2>
 
       <div class="review-form__field">
-        <label class="review-form__label">지점 선택 *</label>
+        <label class="review-form__label">{{ mode === 'edit' ? '지점 · 테마' : '지점 선택 *' }}</label>
         <template v-if="mode === 'edit'">
           <p class="review-form__room-fixed">
             {{ rooms.find((r) => r.id === form.roomId)?.vendorName }} ·
             {{ rooms.find((r) => r.id === form.roomId)?.themeName }}
           </p>
+          <p class="review-form__hint">테마는 바꿀 수 없어요</p>
         </template>
         <div v-else-if="!isNewVendor && vendors.length === 0" class="review-form__empty">
           <p class="review-form__empty-text">아직 등록된 지점이 없어요. 다녀온 지점을 직접 등록해 주세요.</p>
@@ -627,7 +638,7 @@ function navigateAfterSave(reviewId: string) {
     </section>
 
     <!-- 섹션 2: 어땠나 -->
-    <section v-if="mode === 'edit' || currentStep === 2" class="review-form__section">
+    <section v-if="mode === 'edit' || currentStep === 2" :id="mode === 'edit' ? 'edit-section-2' : undefined" class="review-form__section">
       <h2 v-if="mode === 'edit'" class="section-head">{{ sectionShortTitles[2] }}</h2>
 
       <div class="review-form__field">
@@ -664,7 +675,7 @@ function navigateAfterSave(reviewId: string) {
     </section>
 
     <!-- 섹션 3: 어떻게 -->
-    <section v-if="mode === 'edit' || currentStep === 3" class="review-form__section">
+    <section v-if="mode === 'edit' || currentStep === 3" :id="mode === 'edit' ? 'edit-section-3' : undefined" class="review-form__section">
       <h2 v-if="mode === 'edit'" class="section-head">{{ sectionShortTitles[3] }}</h2>
 
       <div class="review-form__field">
@@ -721,7 +732,7 @@ function navigateAfterSave(reviewId: string) {
     </section>
 
     <!-- 섹션 4: 더 남길 것 -->
-    <section v-if="mode === 'edit' || currentStep === 4" class="review-form__section">
+    <section v-if="mode === 'edit' || currentStep === 4" :id="mode === 'edit' ? 'edit-section-4' : undefined" class="review-form__section">
       <h2 v-if="mode === 'edit'" class="section-head">{{ sectionShortTitles[4] }}</h2>
 
       <div class="review-form__field">
@@ -1002,8 +1013,15 @@ function navigateAfterSave(reviewId: string) {
   color: var(--color-text-sub);
 }
 
-.wizard-steps__value {
+.wizard-steps__value,
+.wizard-steps__marker,
+.edit-sections {
   display: none;
+}
+
+.review-form__hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .review-form__input:focus,
@@ -1016,14 +1034,14 @@ function navigateAfterSave(reviewId: string) {
 
 .review-form__textarea {
   resize: vertical;
-  min-height: 120px;
+  min-height: var(--textarea-min);
 }
 
 /* 한줄평: 내용에 맞춰 자동 높이(JS) — 수동 리사이즈·스크롤 없이 전체 문장이 보이게 */
 .review-form__summary {
   resize: none;
   overflow: hidden;
-  line-height: 1.45;
+  line-height: var(--leading-normal);
 }
 
 .review-form__counter {
@@ -1247,8 +1265,31 @@ function navigateAfterSave(reviewId: string) {
   }
 
   .review-form--edit {
-    display: block;
-    max-width: var(--form-max);
+    grid-template-areas: 'steps main';
+  }
+
+  .edit-sections {
+    grid-area: steps;
+    position: sticky;
+    top: var(--space-8);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .edit-sections__link {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    padding: 0 var(--space-3);
+    border-radius: var(--control-radius);
+    font-size: var(--text-md);
+    color: var(--color-text-sub);
+    text-decoration: none;
+  }
+
+  .edit-sections__link:hover {
+    background: var(--color-sunken);
+    color: var(--color-text);
   }
 
   .wizard-bar {
@@ -1265,15 +1306,46 @@ function navigateAfterSave(reviewId: string) {
   }
 
   .wizard-steps__item {
-    display: flex;
+    display: grid;
+    grid-template-columns: var(--marker-size) 1fr;
+    grid-template-rows: auto auto;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
     align-items: center;
-    gap: var(--space-3);
-    min-height: var(--touch-min);
+    min-height: var(--wizard-step-height);
   }
 
   .wizard-steps__bar {
-    width: var(--space-1);
-    height: var(--space-6);
+    display: none;
+  }
+
+  .wizard-steps__marker {
+    display: grid;
+    place-items: center;
+    width: var(--marker-size);
+    height: var(--marker-size);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    color: var(--color-text-muted);
+  }
+
+  .wizard-steps__marker svg {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+
+  .wizard-steps__item.is-done .wizard-steps__marker {
+    border-color: transparent;
+    background: var(--color-selected-bg);
+    color: var(--color-selected-text);
+  }
+
+  .wizard-steps__item.is-current .wizard-steps__marker {
+    border-color: transparent;
+    background: var(--brand-500);
+    color: var(--paper);
   }
 
   .wizard-steps__label {
@@ -1282,9 +1354,6 @@ function navigateAfterSave(reviewId: string) {
     height: auto;
     overflow: visible;
     clip: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
     font-size: var(--text-md);
     color: var(--color-text-muted);
   }
@@ -1298,34 +1367,22 @@ function navigateAfterSave(reviewId: string) {
     color: var(--color-text);
   }
 
-  .wizard-steps__label {
-    flex-wrap: wrap;
-  }
-
+  /* 값 줄은 늘 자리를 잡아 단계 사이 간격을 고르게 */
   .wizard-steps__value {
-    display: inline-flex;
+    grid-column: 2;
+    display: flex;
     align-items: center;
     gap: var(--space-1);
-    flex-basis: 100%;
-    padding-left: var(--space-5);
+    min-height: 1.5em;
     font-size: var(--text-sm);
-    font-weight: var(--weight-regular);
     color: var(--color-text-sub);
   }
 
   .wizard-steps__dot {
-    width: var(--dot-sm);
-    height: var(--dot-sm);
+    flex: none;
+    width: var(--dot-md);
+    height: var(--dot-md);
     border-radius: var(--radius-pill);
-  }
-
-  .wizard-steps__item {
-    min-height: var(--control-height-lg);
-  }
-
-  .wizard-steps__num {
-    font-size: var(--text-sm);
-    color: inherit;
   }
 
   .review-form__main {

@@ -223,8 +223,8 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
 }
 
 .base-select__chevron {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-xs);
+  height: var(--icon-xs);
   color: var(--color-text-muted);
   transition:
     transform var(--duration-base) var(--ease-out),
@@ -247,7 +247,7 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
   left: 0;
   z-index: 100;
   min-width: 100%;
-  max-height: 240px;
+  max-height: var(--listbox-max);
   overflow-y: auto;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
