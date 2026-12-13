@@ -61,7 +61,7 @@ const isWide = computed(() => route.meta.wide === true);
 .public-layout--wide .public-layout__header,
 .public-layout--wide .public-layout__main,
 .public-layout--wide .public-layout__footer {
-  max-width: calc(var(--content-wide) + var(--page-gutter) * 2);
+  max-width: calc(var(--doc-shell) + var(--page-gutter) * 2);
 }
 
 .public-layout__header {
@@ -133,5 +133,8 @@ const isWide = computed(() => route.meta.wide === true);
 
 .public-layout__links a.router-link-exact-active {
   color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-1);
 }
 </style>

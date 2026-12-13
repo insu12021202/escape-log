@@ -164,6 +164,8 @@
   --auth-width: 400px;
   --doc-width: 680px;
   --doc-toc-width: 220px;
+  /* 목차 + 간격 + 문서 — 공개 셸 넓은 변형의 폭 */
+  --doc-shell: calc(var(--doc-toc-width) + var(--space-12) + var(--doc-width));
   --icon-xs: 16px;
   --dot-md: 12px;
   --marker-size: 28px;

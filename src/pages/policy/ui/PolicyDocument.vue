@@ -13,7 +13,6 @@ const router = useRouter();
 const bodyRef = ref<HTMLElement | null>(null);
 const toc = ref<Array<{ id: string; label: string }>>([]);
 const activeId = ref("");
-let observer: IntersectionObserver | null = null;
 
 // 본문의 조항 제목(h2)으로 목차를 만든다 — 데스크톱에서만 보인다
 onMounted(async () => {
@@ -26,19 +25,32 @@ onMounted(async () => {
   });
   activeId.value = toc.value[0]?.id ?? "";
 
-  // 지금 읽는 조항 — 화면 위쪽 띠에 들어온 조항 제목을 현재로 표시한다
-  if (typeof IntersectionObserver === "undefined") return;
-  observer = new IntersectionObserver(
-    (entries) => {
-      const hit = entries.find((e) => e.isIntersecting);
-      if (hit) activeId.value = hit.target.id;
-    },
-    { rootMargin: "0px 0px -70% 0px" },
-  );
-  heads.forEach((h) => observer?.observe(h));
+  window.addEventListener("scroll", updateActive, { passive: true });
+  updateActive();
 });
 
-onBeforeUnmount(() => observer?.disconnect());
+// 지금 읽는 조항 — 화면 위 30% 선을 지난 마지막 조항 제목. 바닥에 닿으면 마지막 조항.
+function updateActive() {
+  const heads = toc.value
+    .map((t) => document.getElementById(t.id))
+    .filter((h): h is HTMLElement => !!h);
+  if (!heads.length) return;
+  const atBottom =
+    window.innerHeight + window.scrollY >=
+    document.documentElement.scrollHeight - 2;
+  if (atBottom) {
+    activeId.value = heads[heads.length - 1]!.id;
+    return;
+  }
+  const line = window.innerHeight * 0.3;
+  let current = heads[0]!.id;
+  for (const h of heads) {
+    if (h.getBoundingClientRect().top <= line) current = h.id;
+  }
+  activeId.value = current;
+}
+
+onBeforeUnmount(() => window.removeEventListener("scroll", updateActive));
 </script>
 
 <template>
@@ -56,6 +68,7 @@ onBeforeUnmount(() => observer?.disconnect());
             class="policy__toc-link"
             :class="{ 'is-current': activeId === t.id }"
             :aria-current="activeId === t.id ? 'location' : undefined"
+            @click="activeId = t.id"
             >{{ t.label }}</a
           >
         </li>
@@ -145,7 +158,7 @@ onBeforeUnmount(() => observer?.disconnect());
 .policy__body :slotted(.policy__note a) {
   color: var(--brand-600);
   text-decoration: underline;
-  text-underline-offset: var(--rail-w);
+  text-underline-offset: var(--space-1);
 }
 
 .policy__body :slotted(.policy__section ul) {
@@ -240,14 +253,24 @@ onBeforeUnmount(() => observer?.disconnect());
     color: var(--color-text);
   }
 
-  .policy__toc-link.is-current::before {
+  /* 조항마다 레일 위 노드 — 목록 타임라인의 레일+노드 문법. 현재 조항만 브랜드로 채운다 */
+  .policy__toc-link::before {
     content: "";
     position: absolute;
-    top: var(--space-2);
-    bottom: var(--space-2);
-    left: 0;
-    width: var(--rail-w);
+    top: 50%;
+    left: calc(var(--rail-w) / 2);
+    width: var(--dot-sm);
+    height: var(--dot-sm);
+    border: 2px solid var(--color-border-strong);
     border-radius: var(--radius-pill);
+    background: var(--color-bg);
+    transform: translate(-50%, -50%);
+  }
+
+  .policy__toc-link.is-current::before {
+    width: var(--dot-md);
+    height: var(--dot-md);
+    border-color: var(--brand-500);
     background: var(--brand-500);
   }
 }
