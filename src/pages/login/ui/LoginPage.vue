@@ -1,92 +1,107 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useSessionStore } from '@/app/stores/session'
-import { ERRORS } from '@/shared/lib/messages'
-import AppButton from '@/shared/ui/AppButton.vue'
-import { ExclamationCircleIcon } from '@heroicons/vue/20/solid'
-import { TRAIL_STEPS, getTrailStepColor } from '@/entities/review/lib/trail-grade'
+import { computed, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useSessionStore } from "@/app/stores/session";
+import { ERRORS } from "@/shared/lib/messages";
+import AppButton from "@/shared/ui/AppButton.vue";
+import { ExclamationCircleIcon } from "@heroicons/vue/20/solid";
+import {
+  TRAIL_STEPS,
+  getTrailStepColor,
+} from "@/entities/review/lib/trail-grade";
 
-const session = useSessionStore()
-const router = useRouter()
-const route = useRoute()
+const session = useSessionStore();
+const router = useRouter();
+const route = useRoute();
 
-const mode = ref<'login' | 'signup'>('login')
-const email = ref('')
-const password = ref('')
-const error = ref('')
-const loading = ref(false)
-const signupDone = ref(false)
-const termsAgreed = ref(false)
-const privacyAgreed = ref(false)
+const mode = ref<"login" | "signup">("login");
+const email = ref("");
+const password = ref("");
+const error = ref("");
+const loading = ref(false);
+const signupDone = ref(false);
+const termsAgreed = ref(false);
+const privacyAgreed = ref(false);
 
 /** 가입 시에만 양쪽 동의 필요. */
 const canSubmit = computed(
-  () => mode.value === 'login' || (termsAgreed.value && privacyAgreed.value),
-)
+  () => mode.value === "login" || (termsAgreed.value && privacyAgreed.value),
+);
 
 /**
  * 로그인 후 복귀할 경로. router 가드에서 ?redirect=/share/abc 식으로 보존.
  * Open redirect 방지: 같은 origin(슬래시로 시작 + 슬래시슬래시 아님)만 허용.
  */
 function safeRedirect(): string {
-  const raw = route.query.redirect
-  if (typeof raw !== 'string') return '/'
-  if (!raw.startsWith('/') || raw.startsWith('//')) return '/'
-  return raw
+  const raw = route.query.redirect;
+  if (typeof raw !== "string") return "/";
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/";
+  return raw;
 }
 
 /** Supabase 인증 에러 원문을 사용자 친화 한국어로 변환. */
 function mapAuthError(message: string): string {
-  const m = message.toLowerCase()
-  if (m.includes('invalid login credentials')) return '이메일 또는 비밀번호가 올바르지 않아요'
-  if (m.includes('already registered') || m.includes('already been registered')) return '이미 가입된 이메일이에요'
-  if (m.includes('email not confirmed')) return '메일 인증 후 로그인해 주세요'
-  if (m.includes('rate limit') || m.includes('too many')) return '잠시 후 다시 시도해 주세요'
-  return ERRORS.generic
+  const m = message.toLowerCase();
+  if (m.includes("invalid login credentials"))
+    return "이메일 또는 비밀번호가 올바르지 않아요";
+  if (m.includes("already registered") || m.includes("already been registered"))
+    return "이미 가입된 이메일이에요";
+  if (m.includes("email not confirmed")) return "메일 인증 후 로그인해 주세요";
+  if (m.includes("rate limit") || m.includes("too many"))
+    return "잠시 후 다시 시도해 주세요";
+  return ERRORS.generic;
 }
 
 async function submit() {
-  error.value = ''
-  loading.value = true
+  error.value = "";
+  loading.value = true;
   try {
-    if (mode.value === 'login') {
-      await session.signInWithEmail(email.value, password.value)
-      router.push(safeRedirect())
+    if (mode.value === "login") {
+      await session.signInWithEmail(email.value, password.value);
+      router.push(safeRedirect());
     } else {
-      await session.signUpWithEmail(email.value, password.value)
+      await session.signUpWithEmail(email.value, password.value);
       try {
         // 이메일 인증 미사용 시 즉시 로그인
-        await session.signInWithEmail(email.value, password.value)
-        router.push(safeRedirect())
+        await session.signInWithEmail(email.value, password.value);
+        router.push(safeRedirect());
       } catch {
         // 이메일 인증 필요 시 확인 안내 화면 표시
-        signupDone.value = true
+        signupDone.value = true;
       }
     }
   } catch (e) {
-    error.value = mapAuthError((e as Error).message)
+    error.value = mapAuthError((e as Error).message);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 function toggleMode() {
-  mode.value = mode.value === 'login' ? 'signup' : 'login'
-  error.value = ''
-  signupDone.value = false
+  mode.value = mode.value === "login" ? "signup" : "login";
+  error.value = "";
+  signupDone.value = false;
 }
 </script>
 
 <template>
   <div class="login">
     <!-- 데스크톱 왼쪽: 무엇을 하는 곳인지 — 다섯 갈래 길 -->
-    <section class="login__intro" aria-labelledby="login-intro-title">
-      <h2 id="login-intro-title" class="login__intro-title">다녀온 방탈출을<br />길로 남겨요</h2>
-      <p class="login__intro-desc">재미는 꽃길부터 흙길까지 다섯 갈래로 기록해요.</p>
+    <section class="login__intro">
+      <p class="login__intro-title">다녀온 방탈출을<br />길로 남겨요</p>
+      <p class="login__intro-desc">
+        재미는 꽃길부터 흙길까지 다섯 갈래로 기록해요.
+      </p>
       <ol class="login__trail" aria-hidden="true">
-        <li v-for="s in [...TRAIL_STEPS].reverse()" :key="s.value" class="login__trail-step">
-          <span class="login__trail-dot" :style="{ background: getTrailStepColor(s.value) }" />
+        <li
+          v-for="s in [...TRAIL_STEPS].reverse()"
+          :key="s.value"
+          class="login__trail-step"
+        >
+          <span
+            class="login__trail-dot"
+            :style="{ background: getTrailStepColor(s.value) }"
+          />
           <span class="login__trail-name">{{ s.label }}</span>
           <span class="login__trail-hint">{{ s.hint }}</span>
         </li>
@@ -95,13 +110,25 @@ function toggleMode() {
 
     <div class="login__panel">
       <header class="login__head">
-        <h1 class="login__title">{{ signupDone ? '메일을 확인해 주세요' : mode === 'login' ? '로그인' : '회원가입' }}</h1>
-        <p v-if="!signupDone" class="login__desc">다녀온 방탈출을 길 등급으로 기록하고 지인과 나눠요</p>
+        <h1 class="login__title">
+          {{
+            signupDone
+              ? "메일을 확인해 주세요"
+              : mode === "login"
+                ? "로그인"
+                : "회원가입"
+          }}
+        </h1>
+        <p v-if="!signupDone" class="login__desc">
+          다녀온 방탈출을 길 등급으로 기록하고 지인과 나눠요
+        </p>
       </header>
 
       <!-- 가입 완료 안내 -->
       <div v-if="signupDone" class="login__notice" role="status">
-        <p class="login__notice-sub">확인 메일을 보냈어요. 메일 인증 후 로그인해 주세요.</p>
+        <p class="login__notice-sub">
+          확인 메일을 보냈어요. 메일 인증 후 로그인해 주세요.
+        </p>
         <AppButton block @click="toggleMode">로그인하기</AppButton>
       </div>
 
@@ -131,13 +158,18 @@ function toggleMode() {
             class="login__input"
             required
             minlength="6"
-:autocomplete="mode === 'signup' ? 'new-password' : 'current-password'"
+            :autocomplete="
+              mode === 'signup' ? 'new-password' : 'current-password'
+            "
             :aria-invalid="!!error"
             :aria-describedby="error ? 'login-error' : undefined"
           />
         </div>
         <p v-if="error" id="login-error" class="login__error" role="alert">
-          <ExclamationCircleIcon class="login__error-icon" aria-hidden="true" />{{ error }}
+          <ExclamationCircleIcon
+            class="login__error-icon"
+            aria-hidden="true"
+          />{{ error }}
         </p>
 
         <!-- 회원가입 시 약관·개인정보 동의 -->
@@ -145,7 +177,12 @@ function toggleMode() {
           <label class="login__consent-row">
             <input v-model="termsAgreed" type="checkbox" />
             <span>
-              <RouterLink to="/terms" target="_blank" rel="noopener" class="login__policy-link">
+              <RouterLink
+                to="/terms"
+                target="_blank"
+                rel="noopener"
+                class="login__policy-link"
+              >
                 이용약관
               </RouterLink>
               에 동의해요 (필수)
@@ -154,7 +191,12 @@ function toggleMode() {
           <label class="login__consent-row">
             <input v-model="privacyAgreed" type="checkbox" />
             <span>
-              <RouterLink to="/privacy" target="_blank" rel="noopener" class="login__policy-link">
+              <RouterLink
+                to="/privacy"
+                target="_blank"
+                rel="noopener"
+                class="login__policy-link"
+              >
                 개인정보 처리방침
               </RouterLink>
               에 동의해요 (필수)
@@ -162,33 +204,73 @@ function toggleMode() {
           </label>
         </div>
 
-        <p v-if="mode === 'signup' && !(termsAgreed && privacyAgreed)" class="login__hint">
+        <p
+          v-if="mode === 'signup' && !(termsAgreed && privacyAgreed)"
+          class="login__hint"
+        >
           필수 항목에 모두 동의하면 가입할 수 있어요
         </p>
 
-        <AppButton type="submit" size="lg" block :loading="loading" :disabled="!canSubmit">
-          {{ mode === 'login' ? '로그인' : '회원가입' }}
+        <AppButton
+          type="submit"
+          size="lg"
+          block
+          :loading="loading"
+          :disabled="!canSubmit"
+        >
+          {{ mode === "login" ? "로그인" : "회원가입" }}
         </AppButton>
       </form>
 
-      <button v-if="!signupDone" type="button" class="login__link-btn" @click="toggleMode">
-        {{ mode === 'login' ? '계정이 없으신가요? 회원가입' : '이미 계정이 있으신가요? 로그인' }}
+      <button
+        v-if="!signupDone"
+        type="button"
+        class="login__link-btn"
+        @click="toggleMode"
+      >
+        {{
+          mode === "login"
+            ? "계정이 없으신가요? 회원가입"
+            : "이미 계정이 있으신가요? 로그인"
+        }}
       </button>
 
       <!-- 구분선 -->
       <div v-if="!signupDone" class="login__divider"><span>또는</span></div>
 
       <!-- Google 로그인 -->
-      <AppButton v-if="!signupDone" variant="secondary" size="lg" block @click="session.signInWithGoogle()">
-        <svg class="login__google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
-          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      <AppButton
+        v-if="!signupDone"
+        variant="secondary"
+        size="lg"
+        block
+        @click="session.signInWithGoogle()"
+      >
+        <svg
+          class="login__google-icon"
+          viewBox="0 0 24 24"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+            fill="#4285F4"
+          />
+          <path
+            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+            fill="#34A853"
+          />
+          <path
+            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+            fill="#FBBC05"
+          />
+          <path
+            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+            fill="#EA4335"
+          />
         </svg>
         Google로 로그인
       </AppButton>
-
     </div>
   </div>
 </template>
@@ -218,19 +300,26 @@ function toggleMode() {
   display: flex;
   gap: var(--space-6);
   width: fit-content;
+  margin-bottom: var(--space-5);
   list-style: none;
 }
 
-/* 다섯 갈래를 잇는 레일 — 목록 화면 레일과 같은 굵기 */
+/* 다섯 갈래를 잇는 길 — 목록 레일과 같은 굵기, 구간마다 등급 색으로 딱 끊어 칠한다
+   (꽃길→풀꽃길 꽃, 풀꽃길→흙풀길 풀, 흙풀길→흙길 흙) */
 .login__trail::before {
-  content: '';
+  content: "";
   position: absolute;
   top: calc(var(--node-size) / 2 - var(--rail-w) / 2);
   left: var(--space-2);
   right: var(--space-2);
   height: var(--rail-w);
   border-radius: var(--radius-pill);
-  background: var(--color-border-strong);
+  background: linear-gradient(
+    var(--trail-direction, to right),
+    var(--trail-flower) 0 25%,
+    var(--trail-grass) 25% 75%,
+    var(--trail-dirt) 75% 100%
+  );
 }
 
 .login__trail-step {
@@ -262,10 +351,6 @@ function toggleMode() {
 .login__trail-step:last-child .login__trail-name {
   left: auto;
   right: 0;
-}
-
-.login__trail {
-  margin-bottom: var(--space-5);
 }
 
 .login__trail-dot {
@@ -345,10 +430,12 @@ function toggleMode() {
   background: var(--color-surface);
   font-size: var(--text-base);
   color: var(--color-text);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
-.login__input[aria-invalid='true'] {
+.login__input[aria-invalid="true"] {
   border-color: var(--color-error);
 }
 
@@ -364,7 +451,7 @@ function toggleMode() {
 
 .login__error {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-2);
   font-size: var(--text-sm);
   color: var(--color-error);
@@ -374,7 +461,6 @@ function toggleMode() {
   flex: none;
   width: var(--icon-xs);
   height: var(--icon-xs);
-  margin-top: 1px;
 }
 
 .login__hint {
@@ -438,7 +524,7 @@ function toggleMode() {
 
 .login__divider::before,
 .login__divider::after {
-  content: '';
+  content: "";
   flex: 1;
   height: 1px;
   background: var(--color-border);
@@ -488,6 +574,7 @@ function toggleMode() {
 
   .login__intro-desc {
     display: block;
+    text-wrap: balance;
     margin-bottom: var(--space-10);
     font-size: var(--text-lg);
     color: var(--color-text-sub);
@@ -503,6 +590,7 @@ function toggleMode() {
   }
 
   .login__trail::before {
+    --trail-direction: to bottom;
     top: var(--space-2);
     bottom: var(--space-2);
     left: calc(var(--node-size) / 2 - var(--rail-w) / 2);
