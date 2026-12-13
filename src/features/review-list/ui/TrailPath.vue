@@ -214,7 +214,7 @@ function scrollToId(id: string) {
   left: var(--space-2);
   right: var(--space-2);
   top: calc(var(--space-3) - 2px);
-  height: 3px;
+  height: var(--rail-w);
   border-radius: var(--radius-pill);
   background: var(--color-border-strong);
 }
@@ -232,14 +232,14 @@ function scrollToId(id: string) {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 24px;
+  min-height: calc(var(--touch-min) - var(--space-5));
 }
 
-/* 점은 16px, 누르는 영역은 ::after로 넓힌다 */
+/* 점은 --node-size, 누르는 영역은 ::after로 넓힌다 */
 .trail-path__dot {
   position: relative;
-  width: 16px;
-  height: 16px;
+  width: var(--node-size);
+  height: var(--node-size);
   padding: 0;
   border-radius: var(--radius-pill);
   border: none;
@@ -251,7 +251,7 @@ function scrollToId(id: string) {
 .trail-path__dot::after {
   content: '';
   position: absolute;
-  inset: -14px;
+  inset: calc((var(--touch-min) - var(--node-size)) / -2);
 }
 
 .trail-path__dot:hover {

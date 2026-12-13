@@ -14,7 +14,7 @@
 - [x] 2. 방향 — `feature/redesign-plan` · `direction.md` · `.shots/direction/` — "길 위의 기록" 채택
 - [x] 3. 기반 — `feature/redesign-foundation` — 3회차 통과(전 묶음 차단 0 · E 7, 가중 5.7~6.4)
 - [ ] 4. 화면 스프린트
-  - [ ] list — `feature/redesign-list`
+  - [x] list — `feature/redesign-list` — 3회차 **통과 8.0** (7.4 → 7.6 → 8.0)
   - [ ] detail — `feature/redesign-detail`
   - [ ] create — `feature/redesign-create`
   - [ ] room-search — `feature/redesign-room-search`
@@ -42,4 +42,9 @@
 | 12-13 23:25 | 3 | 전 화면 원시 font-size·radius·간격을 가장 가까운 토큰으로 기계 치환(12px 미만 글자는 12로 올림) | E 6 원인이 화면 스타일의 원시 값. 화면 스프린트 전에 격자를 맞춰 두면 이후 작업이 토큰 위에서 진행됨 |
 | 12-13 23:25 | 3 | 3회차 통과 → 커밋 2개(layout / shared) | 차단 0 · E 7 기준 충족 |
 | 12-13 23:25 | 3 | 다른 세션의 gitignore된 `scripts/tone-shot.mjs` 린트 오류는 제외하고 확인 | 이 작업과 무관, 커밋 대상 아님 |
-
+| 12-13 23:4x | 4·list | 모바일 컨트롤은 검색 줄만 sticky, 필터 패널은 함께 스크롤 | 1회차 D: 펼친 필터가 화면 32%를 덮음 |
+| 12-13 23:4x | 4·list | 여정 띠는 넘칠 때 월 단위 scroll-snap + 왼쪽 흐림 단서 | 1회차 차단: 쉬는 상태에서 첫 월 라벨이 반쯤 잘림 |
+| 12-13 23:4x | 4·list | 헤더·사이드의 '테마 찾기' 아이콘을 돋보기 → 지도로 | direction §6 "같은 아이콘 두 의미 금지" — 목록 검색 돋보기와 구분 |
+| 12-13 23:4x | 4·list | 공용 `SearchInput`, `TrailIcon`, BaseSelect `size="md"` 추가 | 2회차 E: 페이지 안 자작 컨트롤 · 36px 셀렉트 |
+| 12-13 23:4x | 4·list | 3회차 8.0 통과로 종료. 에러 상태 세그먼트 유지 등 P2·P3 4건은 후속으로 | 통과 기준 충족, 3회차 상한 |
+| 12-13 23:4x | 4·list | 전체 탭에서 내비 '내 기록' 활성 유지 | 탭은 같은 라우트 `/` 안의 전환 — 내비 분리는 IA·라우트 변경이라 범위 밖 |
