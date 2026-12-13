@@ -90,7 +90,7 @@ async function handleSignOut() {
 
     <!-- 메뉴 -->
     <nav class="profile-page__menu" aria-label="프로필 메뉴">
-      <RouterLink to="/room/search" class="profile-page__item">
+      <RouterLink to="/room/search" class="profile-page__item profile-page__item--mobile-only">
         <MapIcon class="profile-page__item-icon" aria-hidden="true" />
         <span class="profile-page__item-label">테마 찾기</span>
         <ChevronRightIcon class="profile-page__item-chevron" aria-hidden="true" />
@@ -204,6 +204,17 @@ async function handleSignOut() {
 
 .profile-page__item-label {
   flex: 1;
+}
+
+/* 데스크톱은 사이드 내비에 테마 찾기가 있으므로 메뉴에서 뺀다 */
+@media (min-width: 1024px) {
+  .profile-page__item--mobile-only {
+    display: none;
+  }
+
+  .profile-page__menu {
+    align-self: flex-start;
+  }
 }
 
 .profile-page__item-chevron {

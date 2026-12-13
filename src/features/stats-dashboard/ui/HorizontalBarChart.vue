@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { ChevronRightIcon } from '@heroicons/vue/24/outline'
 
 const props = withDefaults(
   defineProps<{
@@ -36,6 +37,7 @@ const maxValue = computed(() => Math.max(...props.items.map((i) => i.value), 1))
         />
       </div>
       <span v-if="showCount" class="h-bar-chart__count tnum">{{ item.value }}</span>
+      <ChevronRightIcon v-if="item.to" class="h-bar-chart__chevron" aria-hidden="true" />
     </component>
   </div>
 </template>
@@ -70,6 +72,17 @@ const maxValue = computed(() => Math.max(...props.items.map((i) => i.value), 1))
 
 .h-bar-chart:has(.h-bar-chart__row--link) {
   gap: 0;
+}
+
+.h-bar-chart__chevron {
+  flex: none;
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+  color: var(--color-text-muted);
+}
+
+.h-bar-chart__row--link:hover .h-bar-chart__chevron {
+  color: var(--color-text);
 }
 
 .h-bar-chart__label {
