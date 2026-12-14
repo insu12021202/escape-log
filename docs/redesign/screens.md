@@ -10,13 +10,13 @@
 | # | 스프린트 id | 캡처 id | 주요 코드 | 상태 | PR |
 |---|---|---|---|---|---|
 | 0 | `foundation` | 전 화면 (회귀 확인) | `app/styles/global.css`, `shared/ui/*`, `widgets/layout/AppLayout.vue` | ⬜ | |
-| 1 | `list` | `list-mine` `list-all` `list-filtered` | `pages/review-list`, `features/review-list/*`, `entities/review/ui/TrailDots·SpeedBadge` | ⬜ | |
-| 2 | `detail` | `detail` `detail-spoiler` `shared` | `pages/review-detail`, `pages/shared-review`, `features/review-detail/ReviewDetail.vue` | ⬜ | |
-| 3 | `create` | `create-step1~4` `create-draft-prompt` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | ⬜ | |
-| 4 | `room-search` | `room-search` | `pages/room-search`, `shared/ui/PosterPicker` | ⬜ | |
-| 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `shared/ui/RadarChart·StatCard` | ⬜ | |
-| 6 | `login` | `login` | `pages/login` | ⬜ | |
-| 7 | `policy` | `terms` `privacy` | `pages/policy/*` | ⬜ | |
+| 1 | `list` | `list-mine` `list-all` `list-filtered` | `pages/review-list`, `features/review-list/*`, `entities/review/ui/TrailDots·SpeedBadge` | 🔍 | |
+| 2 | `detail` | `detail` `detail-spoiler` `shared` | `pages/review-detail`, `pages/shared-review`, `features/review-detail/ReviewDetail.vue` | 🔍 | |
+| 3 | `create` | `create-step1~4` `create-draft-prompt` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | 🔍 | |
+| 4 | `room-search` | `room-search` | `pages/room-search`, `shared/ui/PosterPicker` | 🔍 | |
+| 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `shared/ui/RadarChart·StatCard` | 🔍 | |
+| 6 | `login` | `login` | `pages/login` | 🔍 | |
+| 7 | `policy` | `terms` `privacy` | `pages/policy/*` | 🔍 | |
 
 ## 캡처 상태 매트릭스
 
@@ -45,6 +45,6 @@
 
 | Phase | 상태 | 산출물 | 비고 |
 |---|---|---|---|
-| P0 하네스 | 🛠 | 이 폴더, `tools/ui-shots`, `.claude/agents/ui-evaluator.md`, `/redesign-*` 커맨드 | |
-| P1 진단 | ⬜ | `audit.md` | |
-| P2 방향 | ⬜ | `direction.md` | 게이트① |
+| P0 하네스 | ✅ | 이 폴더, `tools/ui-shots`, `.claude/agents/ui-evaluator.md`, `/redesign-*` 커맨드 | |
+| P1 진단 | ✅ | `audit.md` | 전체 평균 4.0 (2026-12-13, 자동 실행) |
+| P2 방향 | ✅ | `direction.md` | 시안 3개 중 "길 위의 기록" 자동 선택(6.70) |
