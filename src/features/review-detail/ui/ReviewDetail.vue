@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from 'vue'
+import { LockClosedIcon, XMarkIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline'
 import type { Review } from '@/entities/review/types'
 import type { Room } from '@/entities/room/types'
-import AppBadge from '@/shared/ui/AppBadge.vue'
-import TrailDots from '@/entities/review/ui/TrailDots.vue'
 import SpeedBadge from '@/entities/review/ui/SpeedBadge.vue'
 import {
+  TRAIL_STEPS,
   getTrailMeta,
-  getTrailStepSoftColor,
-  getTrailStepLabel,
+  getTrailStepColor,
+  normalizeRating,
   isLifeTheme,
   LIFE_THEME_LABEL,
 } from '@/entities/review/lib/trail-grade'
 import { getPhotoPublicUrl, getRoomPosterUrl } from '@/shared/api/storage'
-import { makeSerial } from '@/shared/lib/serial'
 import { formatFullDate, formatVisitedDate } from '@/shared/lib/date'
 import { useFocusTrap } from '@/shared/lib/useFocusTrap'
 import { hasRevealedSpoiler, markSpoilerRevealed } from '@/shared/lib/spoiler'
@@ -21,32 +20,41 @@ import { hasRevealedSpoiler, markSpoilerRevealed } from '@/shared/lib/spoiler'
 const props = defineProps<{
   review: Review
   room: Room
+  /** 공유 링크로 보는 화면 — 공개 범위 표시를 숨긴다 */
+  shared?: boolean
 }>()
 
+const step = computed(() => normalizeRating(props.review.rating))
+const stepInfo = computed(() => TRAIL_STEPS.find((s) => s.value === step.value) ?? TRAIL_STEPS[0]!)
 const trailMeta = computed(() => getTrailMeta(props.review.rating))
-const trailLabel = computed(() =>
-  isLifeTheme(props.review.rating, props.review.visitMeta.wouldRevisit)
-    ? LIFE_THEME_LABEL
-    : getTrailStepLabel(props.review.rating),
-)
 const lifeTheme = computed(() =>
   isLifeTheme(props.review.rating, props.review.visitMeta.wouldRevisit),
 )
 
-const SUB_METRIC_LABELS: Record<string, string> = {
-  puzzleQuality: '퍼즐 퀄리티',
-  storyDirection: '스토리/연출',
-  setQuality: '장치/세트 퀄리티',
-  horror: '공포도',
-  puzzleDifficulty: '퍼즐 난이도',
-  clearDifficulty: '클리어 난이도',
-}
+/** 세부 평가 — 품질은 막대 + 숫자, 성향은 낮음~높음 척도 (direction §6) */
+const QUALITY_METRICS = [
+  { key: 'puzzleQuality', label: '퍼즐' },
+  { key: 'storyDirection', label: '스토리·연출' },
+  { key: 'setQuality', label: '장치·세트' },
+] as const
+
+const TENDENCY_METRICS = [
+  { key: 'horror', label: '공포도' },
+  { key: 'puzzleDifficulty', label: '퍼즐 난이도' },
+  { key: 'clearDifficulty', label: '클리어 난이도' },
+] as const
 
 const VISIBILITY_LABEL: Record<string, string> = {
   group: '회원 공개',
   private: '나만 보기',
   link: '링크 공개',
 }
+
+const place = computed(() =>
+  [props.room.region, props.review.visitedAt ? formatVisitedDate(props.review.visitedAt) : '']
+    .filter(Boolean)
+    .join(' · '),
+)
 
 // 스포일러 — 이전에 펼친 적 있는 리뷰는 자동 노출
 const spoilerRevealed = ref(hasRevealedSpoiler(props.review.id))
@@ -55,8 +63,6 @@ function revealSpoiler() {
   spoilerRevealed.value = true
   markSpoilerRevealed(props.review.id)
 }
-
-const serial = computed(() => makeSerial(props.review.id))
 
 // 포스터 로드 실패 시 깨진 이미지 대신 숨김 (텍스트만 노출)
 const posterFailed = ref(false)
@@ -117,167 +123,199 @@ onUnmounted(() => {
 
 <template>
   <article class="review-detail">
-    <!-- 다크 hero 카드 -->
-    <header class="review-detail__hero dot-bg">
-      <div class="review-detail__hero-top">
-        <span class="review-detail__hero-label">리뷰 기록</span>
-        <span class="review-detail__hero-serial mono">{{ serial }}</span>
-      </div>
-
-      <div class="review-detail__hero-cols">
+    <!-- 왼쪽(데스크톱 sticky): 테마 → 등급 사다리 → 사실 → 행동 -->
+    <div class="review-detail__summary">
+      <header class="review-detail__hero">
         <div class="review-detail__hero-text">
-          <p class="review-detail__hero-vendor">{{ room.vendorName }}</p>
-          <h2 class="review-detail__hero-theme">{{ room.themeName }}</h2>
-          <span class="review-detail__hero-region">{{ room.region }}</span>
+          <div class="review-detail__vendor-row">
+            <p class="review-detail__vendor">{{ room.vendorName }}</p>
+            <slot name="tools" />
+          </div>
+          <h1 class="review-detail__theme">{{ room.themeName }}</h1>
+          <p v-if="place" class="review-detail__place tnum">{{ place }}</p>
         </div>
         <img
           v-if="room.posterPath && !posterFailed"
           :src="getRoomPosterUrl(room.posterPath)"
           :alt="`${room.themeName} 포스터`"
-          class="review-detail__hero-poster"
+          class="review-detail__poster"
           @error="posterFailed = true"
         />
-      </div>
+      </header>
 
-      <div class="review-detail__hero-result">
-        <div class="review-detail__hero-rating">
+      <!-- 등급 사다리: 5단계 길 중 이 기록의 칸만 색으로 -->
+      <section class="review-detail__ladder" aria-label="재미 등급">
+        <div class="review-detail__ladder-head">
           <span
-            class="review-detail__hero-grade"
-            :class="{ 'review-detail__hero-grade--life': lifeTheme }"
-            :style="{
-              color: lifeTheme ? 'var(--paper)' : trailMeta.strongToken,
-              background: lifeTheme
-                ? trailMeta.strongToken
-                : getTrailStepSoftColor(review.rating),
-            }"
-          >{{ trailLabel }}</span>
-          <TrailDots :rating="review.rating" size="md" />
+            v-if="lifeTheme"
+            class="review-detail__life"
+            :style="{ background: trailMeta.strongToken }"
+          >{{ LIFE_THEME_LABEL }}</span>
+          <strong class="review-detail__grade" :style="{ color: trailMeta.strongToken }">
+            {{ stepInfo.label }}
+          </strong>
+          <span class="review-detail__grade-hint">{{ stepInfo.hint }}</span>
         </div>
-        <div class="review-detail__hero-status">
-          <SpeedBadge
-            :remaining-minutes="review.visitMeta.remainingMinutes"
-            :is-success="review.visitMeta.isSuccess"
-          />
-          <AppBadge :kind="review.visitMeta.isSuccess ? 'success' : 'error'" size="md">
-            {{ review.visitMeta.isSuccess ? '성공' : '실패' }}
-          </AppBadge>
-        </div>
-      </div>
-    </header>
+        <ol class="review-detail__steps">
+          <li
+            v-for="s in TRAIL_STEPS"
+            :key="s.value"
+            class="review-detail__step"
+            :class="{ 'is-current': s.value === step }"
+            :aria-current="s.value === step ? 'true' : undefined"
+          >
+            <span
+              class="review-detail__step-bar"
+              :style="{ background: getTrailStepColor(s.value) }"
+            />
+            <span class="review-detail__step-label">{{ s.label }}</span>
+          </li>
+        </ol>
+      </section>
 
-    <!-- 한줄평 카드 -->
-    <div class="review-detail__summary-card">
-      <div v-if="spoilerLocked" class="review-detail__scratch-veil scratch">
-        <div class="review-detail__scratch-label">
-          <span class="review-detail__scratch-eyebrow">스포일러</span>
-          <p>가려진 내용이에요</p>
-          <button type="button" @click="revealSpoiler">내용 보기</button>
+      <!-- 사실 2×2 -->
+      <dl class="review-detail__facts">
+        <div class="review-detail__fact">
+          <dt>결과</dt>
+          <dd>
+            <span
+              class="review-detail__outcome"
+              :class="review.visitMeta.isSuccess ? 'is-success' : 'is-fail'"
+            >{{ review.visitMeta.isSuccess ? '성공' : '실패' }}</span>
+            <SpeedBadge
+              :remaining-minutes="review.visitMeta.remainingMinutes"
+              :is-success="review.visitMeta.isSuccess"
+            />
+          </dd>
         </div>
+        <div class="review-detail__fact">
+          <dt>남은 시간</dt>
+          <dd class="tnum">
+            {{ review.visitMeta.remainingMinutes !== null ? `${review.visitMeta.remainingMinutes}분` : '—' }}
+          </dd>
+        </div>
+        <div class="review-detail__fact">
+          <dt>인원</dt>
+          <dd class="tnum">{{ review.visitMeta.headcount }}명</dd>
+        </div>
+        <div class="review-detail__fact">
+          <dt>재방문</dt>
+          <dd>{{ review.visitMeta.wouldRevisit ? '다시 갈래요' : '안 갈래요' }}</dd>
+        </div>
+      </dl>
+
+      <div v-if="$slots.actions" class="review-detail__actions">
+        <slot name="actions" />
       </div>
-      <p v-else class="review-detail__summary-text">{{ review.summary }}</p>
     </div>
 
-    <!-- 보조 지표 -->
-    <section class="review-detail__section">
-      <span class="review-detail__section-title">세부 평가</span>
-      <div class="review-detail__metrics">
-        <div
-          v-for="(value, key) in review.subMetrics"
-          :key="key"
-          class="review-detail__metric"
-        >
-          <div class="review-detail__metric-row">
-            <span class="review-detail__metric-label">
-              {{ SUB_METRIC_LABELS[key] ?? key }}
-            </span>
-            <span class="review-detail__metric-value mono tnum">
-              {{ value.toFixed(1) }}
-            </span>
+    <!-- 오른쪽: 한줄평 → 후기 → 세부 평가 → 태그 → 사진 → 작성 정보 -->
+    <div class="review-detail__story">
+      <!-- 한줄평 — 오른쪽 열의 정점. 카드 없이 바탕 위 큰 인용 -->
+      <blockquote v-if="!spoilerLocked" class="review-detail__quote">{{ review.summary }}</blockquote>
+
+      <section v-if="spoilerLocked" class="review-detail__plain">
+        <h2 class="review-detail__heading">한줄평 · 후기</h2>
+        <div class="review-detail__spoiler scratch">
+          <LockClosedIcon class="review-detail__spoiler-icon" aria-hidden="true" />
+          <p class="review-detail__spoiler-text">스포일러가 있어 가려 두었어요</p>
+          <button type="button" class="review-detail__spoiler-btn" @click="revealSpoiler">
+            내용 보기
+          </button>
+        </div>
+      </section>
+      <section v-else-if="review.body" class="review-detail__plain">
+        <h2 class="review-detail__heading">후기</h2>
+        <p class="review-detail__body">{{ review.body }}</p>
+      </section>
+
+      <section class="review-detail__block">
+        <h2 class="review-detail__heading">세부 평가</h2>
+        <div class="review-detail__metric-groups">
+          <div>
+            <h3 class="review-detail__subheading">완성도</h3>
+            <ul class="review-detail__quality">
+              <li v-for="m in QUALITY_METRICS" :key="m.key" class="review-detail__quality-row">
+                <span class="review-detail__metric-label">{{ m.label }}</span>
+                <span class="review-detail__quality-track" aria-hidden="true">
+                  <span
+                    class="review-detail__quality-fill"
+                    :style="{ width: (review.subMetrics[m.key] / 5) * 100 + '%' }"
+                  />
+                </span>
+                <span class="review-detail__quality-value tnum">
+                  {{ review.subMetrics[m.key].toFixed(1) }}<span class="sr-only"> / 5</span>
+                </span>
+              </li>
+            </ul>
           </div>
-          <div class="review-detail__metric-track">
-            <div
-              class="review-detail__metric-fill"
-              :style="{ width: (value / 5) * 100 + '%' }"
-            />
+          <div>
+            <div class="review-detail__subheading-row">
+              <h3 class="review-detail__subheading">성향</h3>
+              <span class="review-detail__scale-ends" aria-hidden="true">
+                <span>낮음</span><span>높음</span>
+              </span>
+            </div>
+            <ul class="review-detail__tendency">
+              <li v-for="m in TENDENCY_METRICS" :key="m.key" class="review-detail__tendency-row">
+                <span class="review-detail__metric-label">{{ m.label }}</span>
+                <span
+                  class="review-detail__scale"
+                  role="img"
+                  :aria-label="`${m.label} 5단계 중 ${Math.round(review.subMetrics[m.key])}`"
+                >
+                  <span
+                    v-for="n in 5"
+                    :key="n"
+                    class="review-detail__scale-dot"
+                    :class="{ 'is-on': n <= Math.round(review.subMetrics[m.key]) }"
+                  />
+                </span>
+              </li>
+            </ul>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 방문 정보 -->
-    <section class="review-detail__section">
-      <span class="review-detail__section-title">방문 정보</span>
-      <div class="review-detail__meta-grid">
-        <div class="review-detail__meta-cell">
-          <span class="review-detail__meta-cell-label">인원</span>
-          <span class="review-detail__meta-cell-value">
-            {{ review.visitMeta.headcount }}명
-          </span>
+
+      <section v-if="review.photos.length" class="review-detail__block">
+        <h2 class="review-detail__heading">사진 <span class="tnum">{{ photoCount }}</span></h2>
+        <div class="review-detail__photos">
+          <button
+            v-for="(path, i) in review.photos"
+            :key="i"
+            type="button"
+            class="review-detail__photo-btn"
+            :aria-label="`사진 ${i + 1} 크게 보기`"
+            @click="openLightbox(review.photos, i)"
+          >
+            <img :src="getPhotoPublicUrl(path)" :alt="`사진 ${i + 1}`" class="review-detail__photo" />
+          </button>
         </div>
-        <div
-          v-if="review.visitMeta.remainingMinutes !== null"
-          class="review-detail__meta-cell"
+      </section>
+
+      <div v-if="review.visitMeta.genreTags.length" class="review-detail__tags" aria-label="장르">
+        <span v-for="tag in review.visitMeta.genreTags" :key="tag" class="review-detail__tag">
+          {{ tag }}
+        </span>
+      </div>
+
+      <footer class="review-detail__footer">
+        <RouterLink
+          v-if="review.authorName"
+          :to="`/author/${review.userId}`"
+          class="review-detail__author"
         >
-          <span class="review-detail__meta-cell-label">남은 시간</span>
-          <span class="review-detail__meta-cell-value">
-            {{ review.visitMeta.remainingMinutes }}분
-          </span>
-        </div>
-        <div class="review-detail__meta-cell">
-          <span class="review-detail__meta-cell-label">재방문</span>
-          <span class="review-detail__meta-cell-value">
-            {{ review.visitMeta.wouldRevisit ? '다시 갈래요' : '안 갈래요' }}
-          </span>
-        </div>
-        <div v-if="review.visitedAt" class="review-detail__meta-cell">
-          <span class="review-detail__meta-cell-label">방문일</span>
-          <span class="review-detail__meta-cell-value mono tnum">
-            {{ formatVisitedDate(review.visitedAt) }}
-          </span>
-        </div>
-      </div>
-
-      <div v-if="review.visitMeta.genreTags.length" class="review-detail__tag-block">
-        <span class="review-detail__tag-title">태그</span>
-        <div class="review-detail__tags">
-          <span
-            v-for="tag in review.visitMeta.genreTags"
-            :key="tag"
-            class="review-detail__tag"
-          >{{ tag }}</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 본문 -->
-    <section v-if="review.body" class="review-detail__section">
-      <span class="review-detail__section-title">후기</span>
-      <div v-if="spoilerLocked" class="review-detail__scratch-veil scratch">
-        <div class="review-detail__scratch-label">
-          <span class="review-detail__scratch-eyebrow">스포일러</span>
-          <p>가려진 내용이에요</p>
-          <button type="button" @click="revealSpoiler">내용 보기</button>
-        </div>
-      </div>
-      <p v-else class="review-detail__body">{{ review.body }}</p>
-    </section>
-
-    <!-- 사진 -->
-    <section v-if="review.photos.length" class="review-detail__section">
-      <span class="review-detail__section-title">
-        사진 {{ photoCount }}
-      </span>
-      <div class="review-detail__photos">
-        <img
-          v-for="(path, i) in review.photos"
-          :key="i"
-          :src="getPhotoPublicUrl(path)"
-          :alt="`사진 ${i + 1}`"
-          class="review-detail__photo"
-          @click="openLightbox(review.photos, i)"
-        />
-      </div>
-    </section>
+          {{ review.authorName }}
+        </RouterLink>
+        <span v-if="!shared" class="review-detail__visibility">
+          {{ VISIBILITY_LABEL[review.visibility] ?? review.visibility }}
+        </span>
+        <span v-if="formatFullDate(review.createdAt)" class="review-detail__date tnum">
+          {{ formatFullDate(review.createdAt) }} 작성
+        </span>
+      </footer>
+    </div>
 
     <!-- 라이트박스 -->
     <Teleport to="body">
@@ -290,84 +328,45 @@ onUnmounted(() => {
         aria-label="사진 크게 보기"
         @click="closeLightbox"
       >
-        <img
-          :src="lightboxUrl"
-          class="lightbox__img"
-          alt="사진 크게 보기"
-          @click.stop
-        />
-        <button class="lightbox__close mono" aria-label="닫기" @click="closeLightbox">✕</button>
+        <img :src="lightboxUrl" class="lightbox__img" alt="사진 크게 보기" @click.stop />
+        <button class="lightbox__close" aria-label="닫기" @click="closeLightbox">
+          <XMarkIcon aria-hidden="true" />
+        </button>
         <template v-if="lightboxPhotos.length > 1">
-          <button class="lightbox__nav lightbox__nav--prev" aria-label="이전 사진" @click.stop="prev">‹</button>
-          <button class="lightbox__nav lightbox__nav--next" aria-label="다음 사진" @click.stop="next">›</button>
-          <span class="lightbox__counter mono tnum">
+          <button class="lightbox__nav lightbox__nav--prev" aria-label="이전 사진" @click.stop="prev">
+            <ChevronLeftIcon aria-hidden="true" />
+          </button>
+          <button class="lightbox__nav lightbox__nav--next" aria-label="다음 사진" @click.stop="next">
+            <ChevronRightIcon aria-hidden="true" />
+          </button>
+          <span class="lightbox__counter tnum">
             {{ (lightboxIndex ?? 0) + 1 }} / {{ lightboxPhotos.length }}
           </span>
         </template>
       </div>
     </Teleport>
-
-    <!-- 메타 푸터 -->
-    <footer class="review-detail__footer">
-      <div class="review-detail__footer-left">
-        <RouterLink
-          v-if="review.authorName"
-          :to="`/author/${review.userId}`"
-          class="review-detail__author"
-        >
-          {{ review.authorName }}
-        </RouterLink>
-        <AppBadge kind="soft" size="sm">
-          {{ VISIBILITY_LABEL[review.visibility] ?? review.visibility }}
-        </AppBadge>
-      </div>
-      <span v-if="formatFullDate(review.createdAt)" class="review-detail__date mono tnum">
-        {{ formatFullDate(review.createdAt) }}
-      </span>
-    </footer>
   </article>
 </template>
 
 <style scoped>
 .review-detail {
-  max-width: var(--content-max);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-/* ── 밝은 hero ── */
-.review-detail__hero {
-  position: relative;
-  background-color: var(--hero-bg);
-  color: var(--hero-text);
-  border: 1px solid var(--hero-line);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6) var(--space-5) var(--space-5);
-}
-
-.review-detail__hero-top {
+.review-detail__summary,
+.review-detail__story {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
 }
 
-.review-detail__hero-label {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--hero-text-mute);
-}
-
-.review-detail__hero-serial {
-  font-size: var(--text-xs);
-  color: var(--hero-text-mute);
-  letter-spacing: 0.08em;
-}
-
-.review-detail__hero-cols {
+/* ── 테마 ── */
+.review-detail__hero {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: var(--space-4);
 }
 
@@ -376,251 +375,333 @@ onUnmounted(() => {
   min-width: 0;
 }
 
-.review-detail__hero-poster {
-  flex-shrink: 0;
-  width: 80px;
-  height: 112px;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  margin-top: var(--space-4);
-  background: var(--hero-chip-bg);
-}
-
-.review-detail__hero-vendor {
-  margin-top: var(--space-4);
-  font-size: var(--text-sm);
-  color: var(--hero-text-dim);
-  letter-spacing: 0.02em;
-}
-
-.review-detail__hero-theme {
-  margin-top: 2px;
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--hero-text);
-}
-
-.review-detail__hero-region {
-  display: inline-block;
-  margin-top: var(--space-3);
-  padding: var(--space-1) var(--space-2);
-  background: var(--hero-chip-bg);
-  color: var(--hero-text);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  font-weight: 500;
-}
-
-.review-detail__hero-result {
+.review-detail__vendor-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--hero-line);
-}
-
-.review-detail__hero-status {
-  display: inline-flex;
-  align-items: center;
   gap: var(--space-2);
+  min-height: var(--touch-min);
+  margin-top: calc(var(--space-2) * -1);
 }
 
-.review-detail__hero-rating {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.review-detail__vendor {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
 }
 
-.review-detail__hero-grade {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  letter-spacing: -0.01em;
-}
-
-.review-detail__hero-grade--life {
-}
-
-/* ── 한줄평 카드 ── */
-.review-detail__summary-card {
-  position: relative;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-5) var(--space-5);
-}
-
-.review-detail__summary-card::before {
-  content: '';
-  position: absolute;
-  top: 14px;
-  bottom: 14px;
-  left: 0;
-  width: 4px;
-  background: var(--brand-500);
-  border-radius: 0 2px 2px 0;
-}
-
-.review-detail__summary-text {
-  font-size: var(--text-lg);
-  line-height: 1.55;
-  color: var(--ink-1000);
-  font-weight: 500;
-}
-
-.review-detail__summary-text::before {
-  content: '“';
+.review-detail__theme {
+  margin-top: var(--space-1);
   font-size: var(--text-3xl);
-  color: var(--ink-300);
-  float: left;
-  margin: calc(var(--space-1) * -1) var(--space-2) 0 calc(var(--space-1) * -1);
-  line-height: 1;
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 
-/* ── 스크래치 베일 ── */
-.review-detail__scratch-veil {
-  min-height: 90px;
+.review-detail__place {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.review-detail__poster {
+  flex: none;
+  width: var(--poster-width);
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
   border-radius: var(--radius-sm);
-  padding: var(--space-5) var(--space-5);
+  background: var(--color-sunken);
+}
+
+/* ── 등급 사다리 ── */
+.review-detail__ladder {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.review-detail__ladder-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.review-detail__life {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  height: var(--badge-height-md);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--paper);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.review-detail__grade {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tight);
+}
+
+.review-detail__grade-hint {
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
+}
+
+.review-detail__steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-1);
+  list-style: none;
+}
+
+.review-detail__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.review-detail__step-bar {
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-sunken);
+}
+
+.review-detail__step:not(.is-current) .review-detail__step-bar {
+  opacity: var(--trail-dim-opacity);
+}
+
+.review-detail__step-label {
+  font-size: var(--text-xs);
+  text-align: center;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.review-detail__step.is-current .review-detail__step-label {
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+/* ── 사실 2×2 ── */
+.review-detail__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-border);
+}
+
+.review-detail__fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--color-surface);
+}
+
+.review-detail__fact dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.review-detail__fact dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+.review-detail__outcome.is-success {
+  color: var(--color-success);
+}
+
+.review-detail__outcome.is-fail {
+  color: var(--color-error);
+}
+
+.review-detail__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── 서술 ── */
+.review-detail__block {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.review-detail__plain {
+  padding: 0;
+}
+
+.review-detail__heading {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+.review-detail__subheading {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+/* 한줄평 — 인용 부호는 왼쪽 선으로, 들여쓰기는 블록 전체에 */
+.review-detail__quote {
+  padding: var(--space-2) 0 var(--space-2) var(--space-5);
+  border-left: var(--space-1) solid var(--brand-500);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug, 1.4);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+  white-space: pre-line;
+}
+
+/* 스포일러 — 어두운 면은 유지하되 한 줄 높이로 낮춘다 */
+.review-detail__spoiler {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
 }
 
-.review-detail__scratch-label {
-  text-align: center;
+.review-detail__spoiler-icon {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: color-mix(in srgb, var(--paper) 80%, transparent);
 }
 
-.review-detail__scratch-eyebrow {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: color-mix(in srgb, var(--paper) 60%, transparent);
-}
-
-.review-detail__scratch-label p {
-  margin-top: var(--space-1);
+.review-detail__spoiler-text {
+  flex: 1;
   font-size: var(--text-sm);
   color: var(--paper);
 }
 
-.review-detail__scratch-label button {
-  margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-4);
-  background: var(--paper);
-  color: var(--ink-1000);
+.review-detail__spoiler-btn {
+  flex: none;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--control-radius);
+  background: var(--paper);
+  color: var(--color-text);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   cursor: pointer;
-  transition: opacity var(--transition-fast);
 }
 
-.review-detail__scratch-label button:hover {
-  opacity: 0.9;
+.review-detail__body {
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed, 1.7);
+  color: var(--color-text);
+  white-space: pre-line;
 }
 
-/* ── 섹션 ── */
-.review-detail__section {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-5) var(--space-5) var(--space-5);
+/* ── 세부 평가 ── */
+.review-detail__metric-groups {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
-.review-detail__section-title {
-  margin-bottom: var(--space-1);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink-600);
-}
-
-/* ── 보조 지표 (horizontal bars) ── */
-.review-detail__metrics {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-}
-
-.review-detail__metric-row {
+.review-detail__quality,
+.review-detail__tendency {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.review-detail__quality-row {
+  display: grid;
+  grid-template-columns: var(--metric-label-width) 1fr var(--space-10);
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .review-detail__metric-label {
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--ink-600);
+  font-size: var(--text-md);
+  color: var(--color-text);
 }
 
-.review-detail__metric-value {
-  font-size: var(--text-xs);
-  color: var(--ink-900);
-}
-
-.review-detail__metric-track {
-  margin-top: var(--space-2);
-  height: 4px;
-  background: var(--ink-150);
-  border-radius: var(--radius-xs);
+.review-detail__quality-track {
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-sunken);
   overflow: hidden;
 }
 
-.review-detail__metric-fill {
+.review-detail__quality-fill {
+  display: block;
   height: 100%;
+  border-radius: inherit;
   background: var(--brand-500);
-  border-radius: var(--radius-xs);
-  transition: width var(--transition-base);
 }
 
-/* ── 방문 메타 그리드 ── */
-.review-detail__meta-grid {
+.review-detail__quality-value {
+  text-align: right;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+.review-detail__tendency-row {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: var(--metric-label-width) 1fr;
+  align-items: center;
   gap: var(--space-3);
 }
 
-.review-detail__meta-cell {
-  background: var(--ink-50);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3) var(--space-4);
+.review-detail__subheading-row {
+  display: grid;
+  grid-template-columns: var(--metric-label-width) 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.review-detail__scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-1);
+}
+
+.review-detail__scale-dot {
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-sunken);
+}
+
+.review-detail__scale-dot.is-on {
+  background: var(--ink-700);
+}
+
+.review-detail__scale-ends {
+  grid-column: 2;
   display: flex;
-  flex-direction: column;
-}
-
-.review-detail__meta-cell-label {
+  justify-content: space-between;
   font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--ink-500);
+  color: var(--color-text-muted);
 }
 
-.review-detail__meta-cell-value {
-  margin-top: var(--space-1);
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: var(--ink-1000);
-}
-
-.review-detail__tag-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.review-detail__tag-title {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--ink-500);
-}
-
+/* ── 장르·사진 ── */
 .review-detail__tags {
   display: flex;
   flex-wrap: wrap;
@@ -628,151 +709,158 @@ onUnmounted(() => {
 }
 
 .review-detail__tag {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border);
+  display: inline-flex;
+  align-items: center;
+  height: var(--badge-height-md);
+  padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ink-700);
-  font-size: var(--text-xs);
-  white-space: nowrap;
+  background: var(--color-sunken);
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
 }
 
-/* ── 본문 ── */
-.review-detail__body {
-  font-size: var(--text-md);
-  line-height: 1.75;
-  color: var(--ink-800);
-  white-space: pre-wrap;
-  padding: 0 2px;
-}
-
-/* ── 사진 ── */
 .review-detail__photos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-2);
 }
 
+.review-detail__photo-btn {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-sunken);
+  cursor: zoom-in;
+}
+
 .review-detail__photo {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: transform 0.18s, opacity 0.18s;
 }
 
-.review-detail__photo:hover {
-  opacity: 1;
-  transform: scale(1.01);
+/* ── 작성 정보 ── */
+.review-detail__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.review-detail__author {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.review-detail__date {
+  margin-left: auto;
 }
 
 /* ── 라이트박스 ── */
 .lightbox {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--ink-1000) 94%, transparent);
+  z-index: 300;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  background: color-mix(in srgb, var(--ink-1000) 94%, transparent);
 }
 
 .lightbox__img {
-  max-width: 90vw;
-  max-height: 90vh;
+  max-width: 92vw;
+  max-height: 84vh;
   object-fit: contain;
-  border-radius: var(--radius-xs);
-}
-
-.lightbox__close {
-  position: fixed;
-  top: calc(16px + env(safe-area-inset-top, 0px));
-  right: calc(20px + env(safe-area-inset-right, 0px));
-  background: none;
-  border: none;
-  color: var(--paper);
-  font-size: var(--text-2xl);
-  cursor: pointer;
-  line-height: 1;
-  padding: var(--space-1) var(--space-2);
-  opacity: 0.85;
-}
-
-.lightbox__close:hover {
-  opacity: 1;
-}
-
-.lightbox__nav {
-  position: fixed;
-  top: 50%;
-  transform: translateY(-50%);
-  background: color-mix(in srgb, var(--paper) 12%, transparent);
-  border: none;
-  color: var(--paper);
-  font-size: var(--text-4xl);
-  line-height: 1;
-  padding: var(--space-3) var(--space-4);
-  cursor: pointer;
   border-radius: var(--radius-sm);
-  transition: background var(--transition-fast);
 }
 
+.lightbox__close,
+.lightbox__nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: var(--space-2);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--paper) 12%, transparent);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.lightbox__close:hover,
 .lightbox__nav:hover {
   background: color-mix(in srgb, var(--paper) 22%, transparent);
 }
 
+.lightbox__close {
+  top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
+  right: var(--space-4);
+}
+
+.lightbox__nav {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
 .lightbox__nav--prev {
-  left: 12px;
+  left: var(--space-4);
 }
 
 .lightbox__nav--next {
-  right: 12px;
+  right: var(--space-4);
 }
 
 .lightbox__counter {
-  position: fixed;
-  bottom: 20px;
+  position: absolute;
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
+  font-size: var(--text-sm);
   color: color-mix(in srgb, var(--paper) 75%, transparent);
-  font-size: var(--text-sm);
-  letter-spacing: 0.04em;
 }
 
-/* ── 푸터 ── */
-.review-detail__footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
-  background: transparent;
-}
+/* ── 데스크톱: 좌 sticky 요약 + 우 서술 ── */
+@media (min-width: 1024px) {
+  .review-detail {
+    display: grid;
+    grid-template-columns: var(--detail-aside-width) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
 
-.review-detail__footer-left {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
+  .review-detail__summary {
+    position: sticky;
+    top: var(--space-8);
+  }
 
-.review-detail__author {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink-700);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
+  .review-detail__theme {
+    font-size: var(--text-4xl);
+  }
 
-.review-detail__author:hover {
-  color: var(--brand-500);
-  text-decoration: underline;
-}
+  .review-detail__block {
+    padding: var(--space-6);
+  }
 
-.review-detail__date {
-  font-size: var(--text-xs);
-  color: var(--ink-500);
-  letter-spacing: 0.02em;
+  .review-detail__quote {
+    font-size: var(--text-2xl);
+  }
+
+  .review-detail__metric-groups {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-12);
+  }
 }
 </style>

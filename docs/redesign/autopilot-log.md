@@ -15,7 +15,7 @@
 - [x] 3. 기반 — `feature/redesign-foundation` — 3회차 통과(전 묶음 차단 0 · E 7, 가중 5.7~6.4)
 - [ ] 4. 화면 스프린트
   - [x] list — `feature/redesign-list` — 3회차 **통과 8.0** (7.4 → 7.6 → 8.0)
-  - [ ] detail — `feature/redesign-detail`
+  - [x] detail — `feature/redesign-detail` — 3회차 **미통과 7.9** (7.1 → 7.8 → 7.9), 최고 회차 코드 유지
   - [ ] create — `feature/redesign-create`
   - [ ] room-search — `feature/redesign-room-search`
   - [ ] profile — `feature/redesign-profile`
@@ -48,3 +48,7 @@
 | 12-13 23:4x | 4·list | 공용 `SearchInput`, `TrailIcon`, BaseSelect `size="md"` 추가 | 2회차 E: 페이지 안 자작 컨트롤 · 36px 셀렉트 |
 | 12-13 23:4x | 4·list | 3회차 8.0 통과로 종료. 에러 상태 세그먼트 유지 등 P2·P3 4건은 후속으로 | 통과 기준 충족, 3회차 상한 |
 | 12-13 23:4x | 4·list | 전체 탭에서 내비 '내 기록' 활성 유지 | 탭은 같은 라우트 `/` 안의 전환 — 내비 분리는 IA·라우트 변경이라 범위 밖 |
+| 12-14 00:2x | 4·detail | 데스크톱 2단(왼쪽 sticky 요약 400px + 오른쪽 서술), 삭제는 더보기 메뉴로 | foundation 평가 이월 항목 + direction §4 "파괴적 행동은 주 행동 줄에서 내림" |
+| 12-14 00:2x | 4·detail | 더보기를 sticky 요약 안(지점명 줄)으로 — 슬롯 `tools` 추가 | 1회차 D: 스크롤하면 삭제에 닿을 수 없음 |
+| 12-14 00:2x | 4·detail | StateBlock 빈 상태 기본 아이콘을 반짝이 → 길 아이콘으로(전 화면 공통) | list 평가 "반짝이는 AI 기본값 신호" |
+| 12-14 00:4x | 4·detail | 3회차 7.9 미통과 → 3회차 코드 유지(2회차 7.8보다 높음). 3회차에서 생긴 라벨 선택자 실수·4px 어긋남만 고치고 재채점 없이 기록 | 3회차 상한. 고친 것은 내가 낸 회귀이고 범위가 작아 남겨 둘 이유가 없음 |

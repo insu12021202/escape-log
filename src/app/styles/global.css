@@ -143,6 +143,12 @@
   --tabbar-height: 64px;
   --sidebar-width: 248px;
   --aside-width: 320px;
+  --detail-aside-width: 400px;
+  --metric-label-width: 96px;
+  --menu-min-width: 180px;
+  --poster-width: 80px;
+  /* 지금이 아닌 등급 칸을 옅게 */
+  --trail-dim-opacity: 0.3;
   /* 목록 타임라인 레일 — 중심 x와 굵기 */
   --rail-x: 11px;
   --rail-w: 3px;

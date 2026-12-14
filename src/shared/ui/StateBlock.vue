@@ -3,7 +3,8 @@
  * 빈 상태·에러 상태 공용 블록 — "공감 한 줄 + 다음 행동"(ux-writing-guide §3).
  * 행동 버튼은 기본 slot(actions)에 AppButton으로 넣는다.
  */
-import { ExclamationCircleIcon, SparklesIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
+import { ExclamationCircleIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
+import TrailIcon from './TrailIcon.vue'
 import { computed } from 'vue'
 
 const props = withDefaults(
@@ -18,7 +19,7 @@ const props = withDefaults(
 )
 
 const icon = computed(() =>
-  props.kind === 'error' ? ExclamationCircleIcon : props.kind === 'search' ? MagnifyingGlassIcon : SparklesIcon,
+  props.kind === 'error' ? ExclamationCircleIcon : props.kind === 'search' ? MagnifyingGlassIcon : TrailIcon,
 )
 </script>
 

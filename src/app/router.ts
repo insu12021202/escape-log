@@ -25,6 +25,7 @@ const routes: RouteRecordRaw[] = [
     name: 'review-detail',
     component: () => import('@/pages/review-detail/ui/ReviewDetailPage.vue'),
     props: true,
+    meta: { wide: true },
   },
   {
     path: '/review/:id/edit',
@@ -42,6 +43,7 @@ const routes: RouteRecordRaw[] = [
     name: 'shared-review',
     component: () => import('@/pages/shared-review/ui/SharedReviewPage.vue'),
     props: true,
+    meta: { wide: true },
   },
   {
     path: '/profile',
