@@ -5,6 +5,7 @@ import type { Review } from '@/entities/review/types'
 import type { Room } from '@/entities/room/types'
 import SpeedBadge from '@/entities/review/ui/SpeedBadge.vue'
 import RoomPoster from '@/entities/room/ui/RoomPoster.vue'
+import SubMetricSummary from '@/entities/review/ui/SubMetricSummary.vue'
 import {
   TRAIL_STEPS,
   getTrailMeta,
@@ -31,19 +32,6 @@ const trailMeta = computed(() => getTrailMeta(props.review.rating))
 const lifeTheme = computed(() =>
   isLifeTheme(props.review.rating, props.review.visitMeta.wouldRevisit),
 )
-
-/** 세부 평가 — 품질은 막대 + 숫자, 성향은 낮음~높음 척도 (direction §6) */
-const QUALITY_METRICS = [
-  { key: 'puzzleQuality', label: '퍼즐' },
-  { key: 'storyDirection', label: '스토리·연출' },
-  { key: 'setQuality', label: '장치·세트' },
-] as const
-
-const TENDENCY_METRICS = [
-  { key: 'horror', label: '공포도' },
-  { key: 'puzzleDifficulty', label: '퍼즐 난이도' },
-  { key: 'clearDifficulty', label: '클리어 난이도' },
-] as const
 
 const VISIBILITY_LABEL: Record<string, string> = {
   group: '회원 공개',
@@ -229,50 +217,7 @@ onUnmounted(() => {
 
       <section class="review-detail__block">
         <h2 class="review-detail__heading">세부 평가</h2>
-        <div class="review-detail__metric-groups">
-          <div>
-            <h3 class="review-detail__subheading">완성도</h3>
-            <ul class="review-detail__quality">
-              <li v-for="m in QUALITY_METRICS" :key="m.key" class="review-detail__quality-row">
-                <span class="review-detail__metric-label">{{ m.label }}</span>
-                <span class="review-detail__quality-track" aria-hidden="true">
-                  <span
-                    class="review-detail__quality-fill"
-                    :style="{ width: (review.subMetrics[m.key] / 5) * 100 + '%' }"
-                  />
-                </span>
-                <span class="review-detail__quality-value tnum">
-                  {{ review.subMetrics[m.key].toFixed(1) }}<span class="sr-only"> / 5</span>
-                </span>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <div class="review-detail__subheading-row">
-              <h3 class="review-detail__subheading">성향</h3>
-              <span class="review-detail__scale-ends" aria-hidden="true">
-                <span>낮음</span><span>높음</span>
-              </span>
-            </div>
-            <ul class="review-detail__tendency">
-              <li v-for="m in TENDENCY_METRICS" :key="m.key" class="review-detail__tendency-row">
-                <span class="review-detail__metric-label">{{ m.label }}</span>
-                <span
-                  class="review-detail__scale"
-                  role="img"
-                  :aria-label="`${m.label} 5단계 중 ${Math.round(review.subMetrics[m.key])}`"
-                >
-                  <span
-                    v-for="n in 5"
-                    :key="n"
-                    class="review-detail__scale-dot"
-                    :class="{ 'is-on': n <= Math.round(review.subMetrics[m.key]) }"
-                  />
-                </span>
-              </li>
-            </ul>
-          </div>
-        </div>
+        <SubMetricSummary :values="review.subMetrics" show-tendency-value />
       </section>
 
 
@@ -578,13 +523,6 @@ onUnmounted(() => {
   color: var(--color-text);
 }
 
-.review-detail__subheading {
-  margin-bottom: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-muted);
-}
-
 /* 한줄평 — 인용 부호는 왼쪽 선으로, 들여쓰기는 블록 전체에 */
 .review-detail__quote {
   padding: var(--space-2) 0 var(--space-2) var(--space-5);
@@ -637,92 +575,6 @@ onUnmounted(() => {
   line-height: var(--leading-relaxed, 1.7);
   color: var(--color-text);
   white-space: pre-line;
-}
-
-/* ── 세부 평가 ── */
-.review-detail__metric-groups {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-.review-detail__quality,
-.review-detail__tendency {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  list-style: none;
-}
-
-.review-detail__quality-row {
-  display: grid;
-  grid-template-columns: var(--metric-label-width) 1fr var(--space-10);
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.review-detail__metric-label {
-  font-size: var(--text-md);
-  color: var(--color-text);
-}
-
-.review-detail__quality-track {
-  height: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-sunken);
-  overflow: hidden;
-}
-
-.review-detail__quality-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--brand-500);
-}
-
-.review-detail__quality-value {
-  text-align: right;
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-  color: var(--color-text);
-}
-
-.review-detail__tendency-row {
-  display: grid;
-  grid-template-columns: var(--metric-label-width) 1fr;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.review-detail__subheading-row {
-  display: grid;
-  grid-template-columns: var(--metric-label-width) 1fr;
-  gap: var(--space-3);
-  align-items: baseline;
-}
-
-.review-detail__scale {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--space-1);
-}
-
-.review-detail__scale-dot {
-  height: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-sunken);
-}
-
-.review-detail__scale-dot.is-on {
-  background: var(--ink-700);
-}
-
-.review-detail__scale-ends {
-  grid-column: 2;
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
 }
 
 /* ── 장르·사진 ── */
@@ -783,7 +635,7 @@ onUnmounted(() => {
   font-weight: var(--weight-semibold);
   color: var(--color-text);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--underline-offset);
 }
 
 .review-detail__date {
@@ -881,10 +733,5 @@ onUnmounted(() => {
     font-size: var(--text-2xl);
   }
 
-  .review-detail__metric-groups {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-12);
-  }
 }
 </style>
