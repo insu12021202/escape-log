@@ -79,39 +79,38 @@ export function getTrailStepLabel(rating: number): string {
 }
 
 /**
- * 단계 색 (CSS background 값) — 경계 단계는 두 버킷의 부드러운 그라데이션.
- * 흙풀길(2)=갈색→초록, 풀꽃길(4)=초록→핑크. 나머지는 단색.
+ * 단계 색 (CSS background 값) — 경계 단계는 두 버킷 색의 반반 분할.
+ * 흙풀길(2)=흙|풀, 풀꽃길(4)=풀|꽃. 나머지는 단색.
  *
- * OKLCH 색공간에서 보간한다(`in oklch`). sRGB로 섞으면 초록↔핑크의
- * 중간이 탁한 올리브/회색으로 죽지만, OKLCH는 채도를 유지한 채 색상환을
- * 따라 이어져 경계 없이 부드럽고 생생하게 전환된다.
+ * 섞지 않고 딱 끊는다(direction §2.2). 혼색은 토큰에 없는 주황·올리브를
+ * 만들어 등급 색 체계를 흐린다. 대각선 분할이라 작은 점에서도 두 색이 보인다.
  */
 export function getTrailStepColor(rating: number): string {
   switch (normalizeRating(rating)) {
     case 1:
       return 'var(--trail-dirt)'
     case 2:
-      return 'linear-gradient(135deg in oklch, var(--trail-dirt), var(--trail-grass))'
+      return 'linear-gradient(135deg, var(--trail-dirt) 50%, var(--trail-grass) 50%)'
     case 3:
       return 'var(--trail-grass)'
     case 4:
-      return 'linear-gradient(135deg in oklch, var(--trail-grass), var(--trail-flower))'
+      return 'linear-gradient(135deg, var(--trail-grass) 50%, var(--trail-flower) 50%)'
     default:
       return 'var(--trail-flower)'
   }
 }
 
-/** 단계 연한 색 (칩 배경용) — 경계 단계는 soft 톤 그라데이션 */
+/** 단계 연한 색 (칩 배경용) — 경계 단계는 soft 톤 반반 분할 */
 export function getTrailStepSoftColor(rating: number): string {
   switch (normalizeRating(rating)) {
     case 1:
       return 'var(--trail-dirt-soft)'
     case 2:
-      return 'linear-gradient(135deg, var(--trail-dirt-soft) 20%, var(--trail-grass-soft) 80%)'
+      return 'linear-gradient(90deg, var(--trail-dirt-soft) 50%, var(--trail-grass-soft) 50%)'
     case 3:
       return 'var(--trail-grass-soft)'
     case 4:
-      return 'linear-gradient(135deg, var(--trail-grass-soft) 20%, var(--trail-flower-soft) 80%)'
+      return 'linear-gradient(90deg, var(--trail-grass-soft) 50%, var(--trail-flower-soft) 50%)'
     default:
       return 'var(--trail-flower-soft)'
   }

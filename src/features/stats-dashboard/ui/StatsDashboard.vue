@@ -204,27 +204,27 @@ const ratingDistribution = computed(() => {
 
 <style scoped>
 .dashboard {
-  margin-bottom: 28px;
-  padding-bottom: 20px;
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-5);
   border-bottom: 1.5px solid var(--color-border);
 }
 
 .dashboard__title {
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--color-text);
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 .dashboard__cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 24px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
 }
 
 .dashboard__section {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-6);
 }
 
 .dashboard__section:last-child {
@@ -232,19 +232,19 @@ const ratingDistribution = computed(() => {
 }
 
 .dashboard__section-title {
-  font-size: 0.9375rem;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--color-text);
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 /* 월별 수직 바 차트 */
 .monthly-chart {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
+  gap: var(--space-2);
   height: 120px;
-  padding-top: 20px;
+  padding-top: var(--space-5);
 }
 
 .monthly-chart__col {
@@ -257,10 +257,10 @@ const ratingDistribution = computed(() => {
 }
 
 .monthly-chart__value {
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--color-text-sub);
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   min-height: 16px;
 }
 
@@ -274,9 +274,9 @@ const ratingDistribution = computed(() => {
 }
 
 .monthly-chart__label {
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
-  margin-top: 6px;
+  margin-top: var(--space-2);
   white-space: nowrap;
 }
 </style>

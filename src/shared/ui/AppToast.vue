@@ -32,35 +32,36 @@ const toast = useToastStore()
 <style scoped>
 .app-toast {
   position: fixed;
-  bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 16px);
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--space-4));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border-radius: 99px;
-  font-size: 0.875rem;
-  font-weight: 500;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
   pointer-events: none;
   z-index: 1000;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-pop);
 }
 
 .app-toast--success {
   background: var(--color-success);
-  color: #fff;
+  color: var(--paper);
 }
 
 .app-toast--error {
   background: var(--color-error);
-  color: #fff;
+  color: var(--paper);
 }
 
 .app-toast--info {
-  background: rgba(0, 0, 0, 0.78);
-  color: #fff;
+  background: var(--ink-1000);
+  color: var(--paper);
 }
 
 .app-toast__icon {
@@ -75,7 +76,7 @@ const toast = useToastStore()
 
 .app-toast-enter-active,
 .app-toast-leave-active {
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
 }
 
 .app-toast-enter-from,
@@ -84,9 +85,9 @@ const toast = useToastStore()
   transform: translateX(-50%) translateY(12px);
 }
 
-@media (min-width: 640px) {
+@media (min-width: 1024px) {
   .app-toast {
-    bottom: 32px;
+    bottom: var(--space-8);
   }
 }
 </style>

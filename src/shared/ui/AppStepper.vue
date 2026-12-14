@@ -61,29 +61,29 @@ function inc() {
   display: inline-flex;
   align-items: stretch;
   height: var(--control-height);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--control-radius);
   background: var(--color-surface);
   overflow: hidden;
 }
 
 .app-stepper__btn {
-  width: 46px;
+  width: var(--control-height);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: none;
   background: transparent;
-  color: var(--ink-800);
-  font-size: 18px;
-  font-weight: 600;
+  color: var(--color-text);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
   line-height: 1;
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .app-stepper__btn:hover:not(:disabled) {
-  background: var(--ink-100);
+  background: var(--color-sunken);
 }
 
 .app-stepper__btn:disabled {
@@ -96,20 +96,21 @@ function inc() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 12px;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
   min-width: 64px;
   line-height: 1;
 }
 
 .app-stepper__num {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink-1000);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
 }
 
 .app-stepper__unit {
-  font-size: 11px;
-  color: var(--ink-500);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 </style>

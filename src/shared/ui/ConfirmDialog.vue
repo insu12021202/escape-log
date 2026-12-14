@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, toRef, watch } from 'vue'
+import { onMounted, onUnmounted, ref, toRef, useId, watch } from 'vue'
 import { useFocusTrap } from '@/shared/lib/useFocusTrap'
 import { COMMON } from '@/shared/lib/messages'
+import AppButton from '@/shared/ui/AppButton.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -26,6 +27,9 @@ const emit = defineEmits<{
 }>()
 
 const cardRef = ref<HTMLElement | null>(null)
+const baseId = useId()
+const titleId = `${baseId}-title`
+const messageId = `${baseId}-message`
 useFocusTrap(cardRef, toRef(props, 'visible'))
 
 function onKeydown(e: KeyboardEvent) {
@@ -58,21 +62,19 @@ onUnmounted(() => {
           class="confirm-card"
           role="dialog"
           aria-modal="true"
+          :aria-labelledby="titleId"
+          :aria-describedby="message ? messageId : undefined"
           @click.stop
         >
-          <h3 class="confirm-card__title">{{ title }}</h3>
-          <p v-if="message" class="confirm-card__message">{{ message }}</p>
+          <h3 :id="titleId" class="confirm-card__title">{{ title }}</h3>
+          <p v-if="message" :id="messageId" class="confirm-card__message">{{ message }}</p>
           <div class="confirm-card__actions">
-            <button class="confirm-card__btn confirm-card__btn--cancel" @click="emit('cancel')">
+            <AppButton variant="secondary" block @click="emit('cancel')">
               {{ cancelLabel }}
-            </button>
-            <button
-              class="confirm-card__btn"
-              :class="variant === 'danger' ? 'confirm-card__btn--danger' : 'confirm-card__btn--primary'"
-              @click="emit('confirm')"
-            >
+            </AppButton>
+            <AppButton :variant="variant === 'danger' ? 'danger' : 'primary'" block @click="emit('confirm')">
               {{ confirmLabel }}
-            </button>
+            </AppButton>
           </div>
         </div>
       </div>
@@ -84,89 +86,61 @@ onUnmounted(() => {
 .confirm-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  z-index: 500;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 500;
-  padding: 20px;
+  padding: var(--space-5);
+  background: var(--color-overlay);
 }
 
 .confirm-card {
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-  padding: 28px 24px 20px;
-  max-width: 320px;
   width: 100%;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+  max-width: 360px;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-modal);
 }
 
 .confirm-card__title {
-  font-size: 1.0625rem;
-  font-weight: 700;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
   color: var(--color-text);
-  margin: 0 0 8px;
 }
 
 .confirm-card__message {
-  font-size: 0.875rem;
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
   color: var(--color-text-sub);
-  line-height: 1.5;
-  margin: 0 0 20px;
 }
 
 .confirm-card__actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
 }
 
-.confirm-card__btn {
-  padding: 10px 20px;
-  border: none;
-  border-radius: var(--radius-sm);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--transition-fast), opacity var(--transition-fast);
-}
 
-.confirm-card__btn--cancel {
-  background: var(--color-bg);
-  color: var(--color-text-sub);
-}
 
-.confirm-card__btn--cancel:hover {
-  background: var(--color-bg-subtle);
-}
 
-.confirm-card__btn--primary {
-  background: var(--color-primary);
-  color: #fff;
-}
 
-.confirm-card__btn--primary:hover {
-  background: var(--color-primary-dark);
-}
 
-.confirm-card__btn--danger {
-  background: var(--color-error);
-  color: #fff;
-}
 
-.confirm-card__btn--danger:hover {
-  opacity: 0.9;
-}
 
 /* Transition */
 .confirm-dialog-enter-active,
 .confirm-dialog-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity var(--duration-base) var(--ease-out);
 }
 
 .confirm-dialog-enter-active .confirm-card,
 .confirm-dialog-leave-active .confirm-card {
-  transition: transform 0.2s ease;
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
 .confirm-dialog-enter-from,
@@ -174,11 +148,8 @@ onUnmounted(() => {
   opacity: 0;
 }
 
-.confirm-dialog-enter-from .confirm-card {
-  transform: scale(0.95);
-}
-
+.confirm-dialog-enter-from .confirm-card,
 .confirm-dialog-leave-to .confirm-card {
-  transform: scale(0.95);
+  transform: translateY(8px) scale(0.98);
 }
 </style>

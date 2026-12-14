@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/app/stores/session'
 import { ERRORS } from '@/shared/lib/messages'
+import AppButton from '@/shared/ui/AppButton.vue'
 
 const session = useSessionStore()
 const router = useRouter()
@@ -135,9 +136,9 @@ function toggleMode() {
           </label>
         </div>
 
-        <button type="submit" class="login__submit-btn" :disabled="loading || !canSubmit">
+        <AppButton type="submit" block :disabled="loading || !canSubmit">
           {{ loading ? '처리 중…' : mode === 'login' ? '로그인' : '회원가입' }}
-        </button>
+        </AppButton>
       </form>
 
       <button v-if="!signupDone" class="login__link-btn" @click="toggleMode">
@@ -148,7 +149,7 @@ function toggleMode() {
       <div v-if="!signupDone" class="login__divider"><span>또는</span></div>
 
       <!-- Google 로그인 -->
-      <button v-if="!signupDone" class="login__google-btn" @click="session.signInWithGoogle()">
+      <AppButton v-if="!signupDone" variant="secondary" block @click="session.signInWithGoogle()">
         <svg class="login__google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
           <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
@@ -156,29 +157,27 @@ function toggleMode() {
           <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
         </svg>
         Google로 로그인
-      </button>
+      </AppButton>
     </div>
   </div>
 </template>
 
 <style scoped>
 .login {
-  min-height: 100vh;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f5f5f5;
 }
 
 .login__card {
-  background: #fff;
-  border-radius: 16px;
-  padding: 48px 40px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-12) var(--space-10);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+  gap: var(--space-4);
   width: 100%;
   max-width: 360px;
 }
@@ -189,8 +188,8 @@ function toggleMode() {
 }
 
 .login__desc {
-  font-size: 0.9375rem;
-  color: #666;
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
   text-align: center;
   line-height: 1.5;
 }
@@ -198,18 +197,18 @@ function toggleMode() {
 .login__form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
   width: 100%;
 }
 
 .login__input {
   width: 100%;
   height: var(--control-height);
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--control-radius);
   background: var(--color-surface);
-  font-size: 15px;
+  font-size: var(--text-md);
   color: var(--ink-1000);
   outline: none;
   box-sizing: border-box;
@@ -226,24 +225,24 @@ function toggleMode() {
 }
 
 .login__error {
-  font-size: 0.8125rem;
-  color: #e53935;
+  font-size: var(--text-sm);
+  color: var(--color-error);
   margin: 0;
 }
 
 .login__consent {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 4px;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 .login__consent-row {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  font-size: 0.8125rem;
-  color: #555;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
   line-height: 1.4;
   cursor: pointer;
 }
@@ -265,33 +264,14 @@ function toggleMode() {
   color: var(--brand-600);
 }
 
-.login__submit-btn {
-  height: var(--control-height);
-  padding: 0 12px;
-  border: none;
-  border-radius: var(--control-radius);
-  background: var(--brand-500);
-  color: var(--paper);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  width: 100%;
-}
 
-.login__submit-btn:hover:not(:disabled) {
-  background: var(--brand-600);
-}
 
-.login__submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 
 .login__link-btn {
   background: none;
   border: none;
   color: var(--brand-500);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   cursor: pointer;
   padding: 0;
 }
@@ -304,9 +284,9 @@ function toggleMode() {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: #ccc;
-  font-size: 0.8125rem;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .login__divider::before,
@@ -314,28 +294,10 @@ function toggleMode() {
   content: '';
   flex: 1;
   height: 1px;
-  background: #eee;
+  background: var(--color-border);
 }
 
-.login__google-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 24px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #fff;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: #333;
-  cursor: pointer;
-  width: 100%;
-  justify-content: center;
-}
 
-.login__google-btn:hover {
-  background: #f8f8f8;
-}
 
 .login__google-icon {
   width: 20px;
@@ -347,18 +309,18 @@ function toggleMode() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .login__notice p {
   margin: 0;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .login__notice-sub {
-  font-size: 0.875rem;
-  color: #666;
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
   line-height: 1.5;
   font-weight: 400 !important;
 }

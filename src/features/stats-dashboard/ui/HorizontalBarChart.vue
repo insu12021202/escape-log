@@ -35,19 +35,19 @@ const maxValue = computed(() => Math.max(...props.items.map((i) => i.value), 1))
 .h-bar-chart {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .h-bar-chart__row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .h-bar-chart__label {
   flex-shrink: 0;
   width: 72px;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: var(--color-text-sub);
   text-align: right;
   overflow: hidden;
@@ -73,7 +73,7 @@ const maxValue = computed(() => Math.max(...props.items.map((i) => i.value), 1))
 .h-bar-chart__count {
   flex-shrink: 0;
   width: 28px;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text);
   text-align: right;

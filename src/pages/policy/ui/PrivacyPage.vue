@@ -6,7 +6,7 @@ const router = useRouter()
 <template>
   <div class="policy">
     <button class="policy__back" @click="router.back()">← 돌아가기</button>
-    <h1 class="policy__title">개인정보 처리방침</h1>
+    <h1 class="page-title policy__title">개인정보 처리방침</h1>
     <p class="policy__updated">최종 개정일: 2026년 6월 7일</p>
 
     <section class="policy__section">
@@ -66,67 +66,62 @@ const router = useRouter()
 
 <style scoped>
 .policy {
-  max-width: 640px;
-  margin: 0 auto;
+  max-width: 680px;
 }
 
 .policy__back {
   background: none;
   border: none;
   color: var(--ink-500);
-  padding: 4px 0;
-  font-size: 14px;
+  padding: var(--space-1) 0;
+  font-size: var(--text-md);
   cursor: pointer;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 .policy__back:hover {
   color: var(--ink-1000);
 }
 
-.policy__title {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--ink-1000);
-}
+
 
 .policy__updated {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--ink-500);
   letter-spacing: 0.04em;
 }
 
 .policy__section {
-  margin-top: 28px;
+  margin-top: var(--space-8);
 }
 
 .policy__section h2 {
-  font-size: 15px;
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--ink-1000);
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .policy__section p,
 .policy__section li {
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.6;
   color: var(--ink-700);
 }
 
 .policy__section ul {
-  padding-left: 20px;
+  padding-left: var(--space-5);
 }
 
 .policy__note {
-  margin-top: 32px;
-  padding: 12px 14px;
+  margin-top: var(--space-8);
+  padding: var(--space-3) var(--space-4);
   background: var(--ink-50);
   border: 1px solid var(--color-border-light);
-  border-radius: 8px;
-  font-size: 12.5px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   color: var(--ink-500);
 }
 </style>

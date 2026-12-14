@@ -122,10 +122,10 @@ onMounted(async () => {
   background: none;
   border: none;
   color: var(--ink-500);
-  font-size: 14px;
-  padding: 4px 0;
+  font-size: var(--text-md);
+  padding: var(--space-1) 0;
   cursor: pointer;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 .author-page__back:hover {
@@ -133,34 +133,34 @@ onMounted(async () => {
 }
 
 .author-page__hero {
-  margin: 0 -16px 16px;
-  padding: 22px 20px 18px;
+  margin: 0 calc(var(--page-gutter) * -1) var(--space-4);
+  padding: var(--space-6) var(--page-gutter) var(--space-5);
   background-color: var(--hero-bg);
   color: var(--hero-text);
   border: 1px solid var(--hero-line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .author-page__hero-label {
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--hero-text-mute);
 }
 
 .author-page__hero-name {
-  margin-top: 6px;
-  font-size: 22px;
+  margin-top: var(--space-2);
+  font-size: var(--text-2xl);
   font-weight: 700;
   letter-spacing: -0.005em;
   color: var(--hero-text);
 }
 
 .author-page__hero-stats {
-  margin-top: 14px;
+  margin-top: var(--space-4);
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 12px;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
   color: var(--hero-text-dim);
 }
 
@@ -176,12 +176,12 @@ onMounted(async () => {
 .author-page__grid {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .author-page__status {
   text-align: center;
-  padding: 60px 0;
+  padding: var(--space-16) 0;
   color: var(--ink-500);
 }
 
@@ -191,8 +191,8 @@ onMounted(async () => {
 
 @media (min-width: 640px) {
   .author-page__hero {
-    margin: 0 -24px 20px;
-    padding: 28px 28px 22px;
+    margin: 0 calc(var(--page-gutter) * -1) var(--space-5);
+    padding: var(--space-8) var(--page-gutter) var(--space-6);
   }
 }
 </style>

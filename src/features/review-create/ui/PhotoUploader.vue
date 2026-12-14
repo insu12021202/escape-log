@@ -145,7 +145,7 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
 <style scoped>
 .photo-uploader__grid {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
@@ -153,9 +153,9 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
   position: relative;
   width: 88px;
   height: 88px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-control-border);
 }
 
 .photo-uploader__thumb--existing {
@@ -175,8 +175,8 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  background: color-mix(in srgb, var(--ink-1000) 60%, transparent);
+  color: var(--paper);
   border: none;
   cursor: pointer;
   display: flex;
@@ -198,17 +198,17 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
 .photo-uploader__add {
   width: 88px;
   height: 88px;
-  border: 1.5px dashed #ccc;
-  border-radius: 8px;
-  background: #fafafa;
+  border: 1.5px dashed var(--color-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  color: #888;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 
 .photo-uploader__add:hover {
@@ -226,14 +226,14 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
 }
 
 .photo-uploader__error {
-  font-size: 0.8125rem;
-  color: #e53935;
-  margin-top: 4px;
+  font-size: var(--text-sm);
+  color: var(--color-error);
+  margin-top: var(--space-1);
 }
 
 .photo-uploader__hint {
-  font-size: 0.75rem;
-  color: #bbb;
-  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
 }
 </style>

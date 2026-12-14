@@ -188,21 +188,21 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 /* 뒤로가기 — 밑줄 링크가 아니라 중립 고스트 칩 */
 .review-detail-page__back {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-left: -6px;
-  padding: 7px 13px 7px 9px;
-  font-size: 13.5px;
+  gap: var(--space-1);
+  margin-left: calc(var(--space-2) * -1);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink-600);
   text-decoration: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 
@@ -233,7 +233,7 @@ onMounted(async () => {
   color: var(--ink-500);
   background: none;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   text-decoration: none;
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast);
@@ -267,7 +267,7 @@ onMounted(async () => {
 .review-detail-page__status {
   color: var(--color-text-muted);
   text-align: center;
-  padding: 40px 0;
+  padding: var(--space-10) 0;
 }
 
 .review-detail-page__status--error {
@@ -276,32 +276,32 @@ onMounted(async () => {
 
 /* 스켈레톤 */
 .review-detail-page__skeleton {
-  max-width: 560px;
+  max-width: var(--content-max);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .review-detail-page__skeleton-room {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .review-detail-page__skeleton-rating {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .review-detail-page__skeleton-section {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 16px;
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 </style>

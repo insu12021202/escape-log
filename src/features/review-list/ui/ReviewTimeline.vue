@@ -90,8 +90,8 @@ const sections = computed(() => {
 .review-timeline {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-top: 14px;
+  gap: var(--space-5);
+  padding-top: var(--space-4);
 }
 
 .review-timeline__body {
@@ -103,16 +103,16 @@ const sections = computed(() => {
 .review-timeline__month {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 2px 0 12px;
+  gap: var(--space-3);
+  margin: 2px 0 var(--space-3);
 }
 
 .review-timeline__body > .review-timeline__month:not(:first-child) {
-  margin-top: 10px;
+  margin-top: var(--space-3);
 }
 
 .review-timeline__month-label {
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--ink-500);
   letter-spacing: 0.05em;

@@ -13,14 +13,14 @@ defineProps<{ overlay?: boolean }>()
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 40px 0;
+  padding: var(--space-10) 0;
 }
 
 .spinner--overlay {
   position: fixed;
   inset: 0;
   padding: 0;
-  background: rgba(255, 255, 255, 0.82);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
   backdrop-filter: blur(2px);
   z-index: 200;
 }

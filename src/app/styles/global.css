@@ -1,126 +1,199 @@
-/* Escape-Log v2 design tokens
- * 톤: 노트앱 정돈감 + 방탈출 미스터리 살짝
- * - ink scale: 다크 헤더/뱃지/스포일러 영역
- * - paper:     ink 위 텍스트
- * - brand:     primary accent (data-theme로 스왑)
- * - mono:      시리얼 넘버, 메타, 숫자 전용
+/* Escape-Log design tokens — v4 "길 위의 기록"
+ * SSOT: docs/redesign/direction.md §3
+ * - 바탕은 세이지 화이트, 면 구분은 흰 표면과 여백. 카드 그림자 없음
+ * - 등급 색(꽃·풀·흙)은 등급에만 쓴다. 브랜드는 진한 틸 한 가지
+ * - 텍스트 최저선은 --color-text-muted (바탕 위 5.1:1)
+ * - v2/v3 토큰 이름(--ink-*, --color-*, --hero-*)은 별칭으로 유지하고 값만 v4로 바꾼다
  */
 
 :root {
-  /* Brand — v3 (딥 틸). 미스터리·세련. 등급 트리오(핑크/초록/갈색)와
-   * 안 겹치는 주조색. 바탕은 거의 흰색으로 비우고 색은 포인트에만. */
-  --brand-500: #11867a;
-  --brand-600: #0c6b61;
-  --brand-50: #e9f5f3;
-
-  /* Ink scale — v3 클린 뉴트럴 (아주 옅은 웜 캐스트만).
-   * 누런 베이지를 걷어내고 깨끗한 화이트 베이스로. */
-  --ink-1000: #1c1719;
-  --ink-900: #292325;
-  --ink-800: #3a3335;
-  --ink-700: #4f4749;
-  --ink-600: #6b6264;
-  --ink-500: #877e80;
-  --ink-400: #a59c9e;
-  --ink-300: #c9c2c4;
-  --ink-200: #e6e1e2;
-  --ink-150: #eeeaeb;
-  --ink-100: #f4f1f2;
-  --ink-50: #f9f7f8;
+  /* ── Neutral (세이지 뉴트럴) ── */
+  --ink-1000: #18201c;
+  --ink-900: #222b26;
+  --ink-800: #333c37;
+  --ink-700: #47524c;
+  --ink-600: #56615b;
+  --ink-500: #5f6a64; /* 텍스트 최저선 */
+  --ink-400: #6b756f; /* 흰 표면 위 보조 텍스트 하한(4.8:1). 바탕 위 텍스트에는 500 이상 */
+  --ink-300: #b3bab5; /* 장식 전용 (텍스트 금지) */
+  --ink-200: #cfd4cb;
+  --ink-150: #e1e4dd;
+  --ink-100: #eceee8;
+  --ink-50: #f4f5f1;
   --ink-0: #ffffff;
+  --paper: #ffffff; /* 어두운·브랜드 면 위 글자 */
 
-  /* Paper — 어두운/브랜드 배경 위 텍스트 (살짝 따뜻한 화이트) */
-  --paper: #fdf7f4;
+  /* ── Brand (진한 틸) — 흰 글자 6.7:1 ── */
+  --brand-700: #0c3d38;
+  --brand-600: #11504a;
+  --brand-500: #17675a;
+  --brand-100: #cfe3dd;
+  --brand-50: #e6f0ed;
 
-  /* Semantic (legacy 호환 alias — 기존 컴포넌트 그대로 동작) */
+  /* ── Semantic surface / text ── */
+  --color-bg: #f4f5f1;
+  --color-surface: #ffffff;
+  --color-sunken: #eceee8;
+  --color-bg-subtle: var(--color-sunken);
+  --color-overlay: rgba(24, 32, 28, 0.48);
+
+  --color-text: var(--ink-1000);
+  --color-text-sub: var(--ink-700);
+  --color-text-muted: var(--ink-500);
+  --color-text-on-brand: var(--paper);
+
+  --color-border: #e1e4dd;
+  --color-border-light: #eceee8;
+  --color-border-strong: #cfd4cb;
+  --color-control-border: #8d978f; /* 입력 테두리 — 흰 위 3:1 */
+  /* 선택 상태 — 한 가지 문법(칩·토글·세그먼트·내비). 채운 브랜드는 주요 행동 전용 */
+  --color-selected-bg: var(--brand-50);
+  --color-selected-border: var(--brand-500);
+  --color-selected-text: var(--brand-700);
+
   --color-primary: var(--brand-500);
   --color-primary-dark: var(--brand-600);
   --color-primary-bg: var(--brand-50);
 
-  --color-bg: #faf8f8;
-  --color-bg-subtle: #f1eeee;
-  --color-surface: #ffffff;
+  --color-success: #1d7a3e;
+  --color-success-bg: #e8f4ec;
+  --color-error: #a8302a;
+  --color-error-bg: #fbeceb;
+  --color-warning: #8a5a00;
+  --color-warning-bg: #fbf1dc;
 
-  --color-border: #eae5e6;
-  --color-border-light: #f2eeef;
+  /* ── Trail grade — 꽃길/풀길/흙길. 기본(노드·막대) · strong(글자) · soft(칩 바탕)
+   * strong on soft ≥ 4.9:1. rating 매핑은 entities/review/lib/trail-grade.ts 가 SSOT */
+  --trail-flower: #e2638f;
+  --trail-flower-strong: #b0335f;
+  --trail-flower-soft: #fce9f0;
+  --trail-grass: #6fa64f;
+  --trail-grass-strong: #46742b;
+  --trail-grass-soft: #ecf4e5;
+  --trail-dirt: #a97c52;
+  --trail-dirt-strong: #7a5533;
+  --trail-dirt-soft: #f4ece2;
+  --trail-on: var(--ink-1000); /* 등급 기본색 위 글자(4.5:1 이상) */
 
-  --color-text: var(--ink-1000);
-  --color-text-sub: #57504e;
-  --color-text-muted: #968d8f;
-
-  --color-success: #16a34a;
-  --color-success-bg: #ecfdf3;
-  --color-error: #dc2626;
-  --color-error-bg: #fef2f2;
-
-  /* Trail grade — 재미 등급(꽃길/풀길/흙길). 글자 그대로 핑크/초록/갈색.
-   * 단계별 3톤: 기본(노드/바) · strong(칩 텍스트) · soft(칩 배경).
-   * rating 매핑은 entities/review/lib/trail-grade.ts 가 SSOT. */
-  --trail-flower: #ec6f9b; /* 꽃길 — 맑은 핑크 */
-  --trail-flower-strong: #c54375;
-  --trail-flower-soft: #fdebf2;
-  --trail-grass: #7cb15c; /* 풀길 — 프레시 그린 */
-  --trail-grass-strong: #557e39;
-  --trail-grass-soft: #eef6e6;
-  --trail-dirt: #b3865c; /* 흙길 — 라이트 탄 */
-  --trail-dirt-strong: #8a6240;
-  --trail-dirt-soft: #f6eee5;
-
-  /* Hero — v3 bright (무채색 뉴트럴 헤더).
-   * 색 면을 깔지 않는다 — 색은 브랜드 틸(컨트롤)과 등급 칩에만.
-   * 두 hero(목록/상세)가 이 토큰을 공유. 다크로 되돌리려면 값만 교체. */
-  --hero-bg: #f6f4f5;
+  /* ── Hero (목록·상세 머리 영역) — v4는 흰 표면 위 ── */
+  --hero-bg: var(--color-surface);
   --hero-text: var(--ink-1000);
-  --hero-text-dim: var(--ink-600);
-  --hero-text-mute: var(--ink-400);
-  --hero-line: rgba(28, 23, 25, 0.08);
-  --hero-chip-bg: rgba(28, 23, 25, 0.05);
+  --hero-text-dim: var(--ink-700);
+  --hero-text-mute: var(--ink-500);
+  --hero-line: var(--color-border);
+  --hero-chip-bg: var(--color-sunken);
 
-  /* Radius */
-  --radius-sm: 4px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  /* ── Type (Pretendard 단일) ── */
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans KR', sans-serif;
+  /* v4: 모노 라벨 폐기 — 숫자는 sans + tabular-nums. 이름은 호환용으로 남긴다 */
+  --font-mono: var(--font-sans);
+
+  --text-xs: 0.75rem; /* 12 */
+  --text-sm: 0.8125rem; /* 13 */
+  --text-md: 0.9375rem; /* 15 */
+  --text-base: 1rem; /* 16 */
+  --text-lg: 1.125rem; /* 18 */
+  --text-xl: 1.25rem; /* 20 */
+  --text-2xl: 1.5rem; /* 24 */
+  --text-3xl: 1.75rem; /* 28 */
+  --text-4xl: 2.125rem; /* 34 */
+
+  --leading-tight: 1.25;
+  --leading-snug: 1.4;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.75;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  --tracking-tight: -0.02em;
+  --tracking-tighter: -0.03em;
+
+  /* ── Space (4의 배수) ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ── Radius ── */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
-  /* Form controls — 입력 일관성 단일 소스 (토스풍 에어리·소프트).
-   * 전 입력/검색/셀렉트/텍스트영역이 이 값을 공유한다. */
+  /* ── Size ── */
   --control-height: 48px;
-  --control-radius: 12px;
-  --control-focus-ring: 0 0 0 3px var(--brand-50);
+  --control-height-sm: 40px;
+  --control-radius: var(--radius-md);
+  --control-focus-ring: 0 0 0 3px var(--brand-100);
+  --touch-min: 44px;
+  --header-height: 56px;
+  --tabbar-height: 64px;
+  --sidebar-width: 248px;
+  --content-max: 760px;
+  --content-wide: 1200px;
+  --control-height-lg: 56px;
+  --badge-height-sm: 22px;
+  --badge-height-md: 26px;
+  --avatar-sm: 32px;
+  --logo-height: 22px;
+  --chip-height: 36px;
+  --icon-sm: 20px;
+  --icon-md: 24px;
+  --page-gutter: var(--space-5);
+  /* sticky 요소가 붙을 위치 — 모바일은 헤더 아래, 데스크톱(헤더 없음)은 맨 위 */
+  --shell-offset-top: calc(var(--header-height) + env(safe-area-inset-top, 0px));
 
-  /* Shadow */
-  --shadow-xs: 0 1px 2px rgba(35, 26, 30, 0.04);
-  --shadow-card: 0 1px 3px rgba(35, 26, 30, 0.06), 0 4px 12px rgba(35, 26, 30, 0.04);
-  --shadow-card-hover: 0 8px 28px rgba(35, 26, 30, 0.1), 0 2px 6px rgba(35, 26, 30, 0.04);
-  --shadow-modal: 0 16px 48px rgba(35, 26, 30, 0.18);
-  --shadow-ink: 0 4px 18px rgba(35, 26, 30, 0.22);
+  /* ── Elevation — 카드는 그림자 없음. 떠 있는 것만 ── */
+  --shadow-xs: 0 1px 2px rgba(24, 32, 28, 0.06);
+  --shadow-raised: 0 6px 16px rgba(23, 103, 90, 0.24);
+  --shadow-pop: 0 8px 24px rgba(24, 32, 28, 0.12), 0 1px 3px rgba(24, 32, 28, 0.08);
+  --shadow-modal: 0 20px 56px rgba(24, 32, 28, 0.2);
+  /* 호환 별칭 */
+  --shadow-card: none;
+  --shadow-card-hover: 0 0 0 1px var(--color-border-strong);
+  --shadow-ink: var(--shadow-pop);
 
-  /* Transition */
-  --transition-fast: 0.12s ease;
-  --transition-base: 0.18s ease;
-
-  /* Type */
-  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
-    'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', 'IBM Plex Mono', ui-monospace, monospace;
+  /* ── Motion ── */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --transition-fast: var(--duration-fast) var(--ease-out);
+  --transition-base: var(--duration-base) var(--ease-out);
 }
 
-/* Accent themes — html[data-theme] 로 토글. v3 natural 팔레트로 재튜닝 */
-html[data-theme='ink'] {
-  --brand-500: #4a3b30;
-  --brand-600: #34281f;
-  --brand-50: #efe8dd;
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: var(--space-10);
+    --shell-offset-top: 0px;
+  }
 }
-html[data-theme='forest'] {
-  --brand-500: #4f7038;
-  --brand-600: #3b5429;
-  --brand-50: #e8f0e0;
-}
-html[data-theme='clay'] {
-  --brand-500: #a8623f;
-  --brand-600: #8a4d30;
-  --brand-50: #f6e7dd;
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Reset */
@@ -148,16 +221,28 @@ html {
 
 body {
   font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: var(--color-text);
   background-color: var(--color-bg);
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
   /* 스크롤 끝 고무줄·당겨서 새로고침 차단 — 설치형 앱 동작 */
   overscroll-behavior-y: none;
   /* 더블탭 줌·300ms 탭 지연 제거 (핀치줌은 viewport에서 차단) */
   touch-action: manipulation;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 button {
@@ -169,7 +254,13 @@ input,
 textarea,
 select {
   font-family: inherit;
-  font-size: 1rem;
+  font-size: var(--text-base);
+  color: var(--color-text);
+}
+
+::placeholder {
+  color: var(--ink-400);
+  opacity: 1;
 }
 
 /* 키보드 포커스 표시 — 마우스 클릭엔 안 나오고 키보드 이동 시에만 (a11y 기본선).
@@ -201,45 +292,44 @@ textarea,
  * Utilities — 글로벌 공용 클래스
  * ───────────────────────────────────────────── */
 
-/* 모노스페이스 (숫자/메타/시리얼) */
-.mono {
-  font-family: var(--font-mono);
-  font-feature-settings: 'tnum', 'zero';
-  letter-spacing: -0.01em;
-}
+/* 숫자 정렬 (v4: 모노 서체 대신 sans + 고정폭 숫자) */
+.mono,
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* SECTION LABEL — STEP, LOG, META 표기 */
+/* 작은 섹션 라벨 — v4: 대문자·모노 없이 한글 라벨 */
 .label {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-500);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
 }
 
-/* 도트 패턴 (light) */
-.dot-bg {
-  background-image: radial-gradient(rgba(35, 26, 30, 0.06) 1px, transparent 1.2px);
-  background-size: 14px 14px;
-  background-position: 0 0;
+/* 스크린리더 전용 텍스트 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-/* 도트 패턴 (dark — paper on ink 영역) */
+/* v3 도트 패턴 — v4에서는 쓰지 않는다(호환용 빈 규칙) */
+.dot-bg,
 .dot-bg-dark {
-  background-image: radial-gradient(rgba(244, 237, 224, 0.08) 1px, transparent 1.2px);
-  background-size: 14px 14px;
+  background-image: none;
 }
 
-/* 스포일러 — 스크래치 + 도트 텍스처 */
+/* 스포일러 — 스크래치 질감 (어두운 면은 이 제품의 고유 장치라 유지) */
 .scratch {
-  background-color: var(--ink-1000);
-  background-image: radial-gradient(rgba(244, 237, 224, 0.16) 1px, transparent 1.4px),
-    repeating-linear-gradient(28deg, transparent 0 6px, rgba(244, 237, 224, 0.05) 6px 7px),
-    repeating-linear-gradient(118deg, transparent 0 9px, rgba(244, 237, 224, 0.04) 9px 10px);
+  background-color: var(--ink-900);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1.4px),
+    repeating-linear-gradient(28deg, transparent 0 6px, rgba(255, 255, 255, 0.04) 6px 7px),
+    repeating-linear-gradient(118deg, transparent 0 9px, rgba(255, 255, 255, 0.03) 9px 10px);
   background-size: 8px 8px, auto, auto;
   color: var(--paper);
 }
@@ -253,10 +343,8 @@ textarea,
 }
 
 /* ── 전역 스크롤바: 얇게 + 위·아래 화살표 버튼 제거 ── */
-/* Chromium·Edge·Safari: ::-webkit-scrollbar 커스텀으로 화살표 없는 얇은 막대.
-   주의(Chromium 121+): 표준 scrollbar-width/scrollbar-color를 함께 선언하면
-   이 webkit 규칙이 통째로 무시되어 OS 화살표 스크롤바가 되살아난다.
-   그래서 표준 속성은 webkit 미지원 브라우저(Firefox)에만 적용한다. */
+/* 주의(Chromium 121+): 표준 scrollbar-width/scrollbar-color를 함께 선언하면
+   webkit 규칙이 통째로 무시된다. 표준 속성은 webkit 미지원 브라우저에만 적용한다. */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -267,15 +355,14 @@ textarea,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--ink-300);
-  border-radius: 8px;
+  background: var(--ink-200);
+  border-radius: var(--radius-sm);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-400);
+  background: var(--ink-300);
 }
 
-/* 위·아래(좌·우) 화살표 버튼 숨김 */
 ::-webkit-scrollbar-button {
   display: none;
   width: 0;
@@ -286,10 +373,24 @@ textarea,
   background: transparent;
 }
 
-/* Firefox 등 webkit 미지원 브라우저 전용 (Chromium엔 적용되지 않음) */
 @supports not selector(::-webkit-scrollbar) {
   html {
     scrollbar-width: thin;
-    scrollbar-color: var(--ink-300) transparent;
+    scrollbar-color: var(--ink-200) transparent;
+  }
+}
+
+/* 페이지 제목 — 화면마다 h1 하나. 모바일 28 / 데스크톱 34 */
+.page-title {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+}
+
+@media (min-width: 1024px) {
+  .page-title {
+    font-size: var(--text-4xl);
   }
 }

@@ -1,95 +1,135 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { RouterView, useRoute, useRouter } from 'vue-router'
+/**
+ * 앱 셸 — direction.md §4·§5
+ * - ≥1024px: 좌측 사이드 내비(내 기록·테마 찾기·프로필) + 채운 '리뷰 쓰기' + 하단 계정
+ * - <1024px: 상단 헤더(로고 + 테마 찾기) + 하단 탭(내 기록 · 리뷰 쓰기 · 프로필)
+ * - 로그아웃은 프로필의 계정 묶음에만 둔다(헤더 주요 자리에서 제거)
+ * - 화면이 넓은 본문을 원하면 route.meta.wide = true (기본은 --content-max)
+ */
+import { computed } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 import {
-  ArrowRightOnRectangleIcon,
-  ListBulletIcon,
-  PlusIcon,
+  MagnifyingGlassIcon,
+  PencilSquareIcon,
   UserCircleIcon,
 } from '@heroicons/vue/24/outline'
-import {
-  ListBulletIcon as ListBulletSolidIcon,
-  UserCircleIcon as UserCircleSolidIcon,
-} from '@heroicons/vue/24/solid'
+import { UserCircleIcon as UserCircleSolidIcon } from '@heroicons/vue/24/solid'
 import logoUrl from '@/app/assets/logo.png'
 import { useSessionStore } from '@/app/stores/session'
-import ConfirmDialog from '@/shared/ui/ConfirmDialog.vue'
-import { CONFIRM } from '@/shared/lib/messages'
 import AppToast from '@/shared/ui/AppToast.vue'
+import AppButton from '@/shared/ui/AppButton.vue'
+import IconButton from '@/shared/ui/IconButton.vue'
 import PwaUpdatePrompt from '@/shared/ui/PwaUpdatePrompt.vue'
 
-const session = useSessionStore()
 const route = useRoute()
-const router = useRouter()
-
-const showLogoutDialog = ref(false)
+const session = useSessionStore()
 
 /**
  * 몰입형 작성/수정 화면: 하단 글로벌 탭바를 숨긴다.
- * 작성 중에는 ＋FAB(=리뷰 작성)가 중복이고, 폼의 sticky 저장 버튼과 하단을 두고 겹치기 때문.
+ * 작성 중에는 '리뷰 쓰기' 탭이 중복이고, 폼의 sticky 저장 버튼과 하단을 두고 겹치기 때문.
  */
 const isImmersive = computed(
   () => route.name === 'review-create' || route.name === 'review-edit',
 )
+const isWide = computed(() => route.meta.wide === true)
 
-async function handleSignOut() {
-  showLogoutDialog.value = false
-  await session.signOut()
-  router.push({ name: 'login' })
-}
+const isHome = computed(() => route.name === 'review-list' || route.name === 'review-detail')
+const isSearch = computed(() => route.name === 'room-search')
+const isProfile = computed(() => route.name === 'profile')
+
+const accountName = computed(() => {
+  const user = session.user
+  if (!user) return ''
+  return user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.email ?? ''
+})
+const accountLetter = computed(() => accountName.value.charAt(0).toUpperCase() || '?')
 </script>
 
 <template>
   <div class="app-layout">
-    <header class="app-header">
-      <RouterLink to="/" class="app-logo-link">
+    <!-- 데스크톱 사이드 내비 -->
+    <aside class="app-side" aria-label="주 메뉴">
+      <RouterLink to="/" class="app-side__logo" aria-label="내 기록으로">
         <img :src="logoUrl" alt="방탈출 리뷰 로고" class="app-logo" />
       </RouterLink>
-      <nav class="app-header__nav">
-        <RouterLink to="/">홈</RouterLink>
-        <RouterLink to="/review/new">리뷰 작성</RouterLink>
-        <RouterLink to="/room/search">테마 검색</RouterLink>
-        <RouterLink to="/profile">프로필</RouterLink>
+
+      <nav class="app-side__nav">
+        <RouterLink to="/" class="app-side__link" :class="{ 'is-active': isHome }" :aria-current="isHome ? 'page' : undefined">
+          <svg class="app-side__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M8 21c0-3.5 9-3.5 9-7.5S8 9 8 6" />
+            <circle cx="8" cy="3.8" r="1.8" />
+          </svg>
+          내 기록
+        </RouterLink>
+        <RouterLink to="/room/search" class="app-side__link" :class="{ 'is-active': isSearch }" :aria-current="isSearch ? 'page' : undefined">
+          <MagnifyingGlassIcon class="app-side__icon" aria-hidden="true" />
+          테마 찾기
+        </RouterLink>
+        <RouterLink to="/profile" class="app-side__link" :class="{ 'is-active': isProfile }" :aria-current="isProfile ? 'page' : undefined">
+          <UserCircleIcon class="app-side__icon" aria-hidden="true" />
+          프로필
+        </RouterLink>
       </nav>
-      <button class="app-header__signout" @click="showLogoutDialog = true" title="로그아웃" aria-label="로그아웃">
-        <ArrowRightOnRectangleIcon class="app-header__signout-icon" />
-      </button>
-    </header>
 
-    <main class="app-main" :class="{ 'app-main--immersive': isImmersive }">
-      <RouterView v-slot="{ Component }">
-        <Transition name="page" mode="out-in">
-          <component :is="Component" />
-        </Transition>
-      </RouterView>
-    </main>
+      <AppButton v-if="!isImmersive" to="/review/new" block class="app-side__write">
+        <PencilSquareIcon class="app-side__write-icon" aria-hidden="true" />
+        리뷰 쓰기
+      </AppButton>
 
-    <nav v-if="!isImmersive" class="app-tab-bar">
-      <RouterLink to="/" class="app-tab" exact-active-class="app-tab--active">
-        <ListBulletSolidIcon v-if="route.name === 'review-list'" class="app-tab__icon" />
-        <ListBulletIcon v-else class="app-tab__icon" />
-        <span class="app-tab__label">홈</span>
+      <RouterLink v-if="accountName" to="/profile" class="app-side__account">
+        <span class="app-side__avatar" aria-hidden="true">{{ accountLetter }}</span>
+        <span class="app-side__account-name">{{ accountName }}</span>
       </RouterLink>
-      <RouterLink to="/review/new" class="app-tab app-tab--fab" active-class="app-tab--fab-active">
-        <div class="app-tab__fab">
-          <PlusIcon class="app-tab__fab-icon" />
-        </div>
+    </aside>
+
+    <div class="app-body">
+      <!-- 모바일 헤더 -->
+      <header class="app-header">
+        <RouterLink to="/" class="app-header__logo" aria-label="내 기록으로">
+          <img :src="logoUrl" alt="방탈출 리뷰 로고" class="app-logo" />
+        </RouterLink>
+        <IconButton
+          v-if="!isImmersive"
+          label="테마 찾기"
+          to="/room/search"
+          :tone="isSearch ? 'brand' : 'default'"
+          :aria-current="isSearch ? 'page' : undefined"
+        >
+          <MagnifyingGlassIcon />
+        </IconButton>
+      </header>
+
+      <main
+        class="app-main"
+        :class="{ 'app-main--immersive': isImmersive, 'app-main--wide': isWide }"
+      >
+        <RouterView v-slot="{ Component }">
+          <Transition name="page" mode="out-in">
+            <component :is="Component" />
+          </Transition>
+        </RouterView>
+      </main>
+    </div>
+
+    <!-- 모바일 하단 탭 -->
+    <nav v-if="!isImmersive" class="app-tab-bar" aria-label="하단 메뉴">
+      <RouterLink to="/" class="app-tab" :class="{ 'is-active': isHome }" :aria-current="isHome ? 'page' : undefined">
+        <svg class="app-tab__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M8 21c0-3.5 9-3.5 9-7.5S8 9 8 6" />
+          <circle cx="8" cy="3.8" r="1.8" :fill="isHome ? 'currentColor' : 'none'" />
+        </svg>
+        <span class="app-tab__label">내 기록</span>
       </RouterLink>
-      <RouterLink to="/profile" class="app-tab" active-class="app-tab--active">
-        <UserCircleSolidIcon v-if="route.name === 'profile'" class="app-tab__icon" />
-        <UserCircleIcon v-else class="app-tab__icon" />
+      <RouterLink to="/review/new" class="app-tab-write">
+        <PencilSquareIcon class="app-tab-write__icon" aria-hidden="true" />
+        리뷰 쓰기
+      </RouterLink>
+      <RouterLink to="/profile" class="app-tab" :class="{ 'is-active': isProfile }" :aria-current="isProfile ? 'page' : undefined">
+        <UserCircleSolidIcon v-if="isProfile" class="app-tab__icon" aria-hidden="true" />
+        <UserCircleIcon v-else class="app-tab__icon" aria-hidden="true" />
         <span class="app-tab__label">프로필</span>
       </RouterLink>
     </nav>
-
-    <!-- 로그아웃 확인 -->
-    <ConfirmDialog
-      :visible="showLogoutDialog"
-      :title="CONFIRM.logoutTitle"
-      confirm-label="로그아웃"
-      @confirm="handleSignOut"
-      @cancel="showLogoutDialog = false"
-    />
 
     <!-- 전역 토스트 -->
     <AppToast />
@@ -102,81 +142,55 @@ async function handleSignOut() {
 <style scoped>
 .app-layout {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* ── 헤더 ── */
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  /* 노치/다이내믹 아일랜드 + 가로 노치 대응 (env=0이면 기존값과 동일) */
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-left: calc(20px + env(safe-area-inset-left, 0px));
-  padding-right: calc(20px + env(safe-area-inset-right, 0px));
-  height: calc(52px + env(safe-area-inset-top, 0px));
-  border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-surface);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-}
-
-.app-logo-link {
-  display: flex;
-  align-items: center;
 }
 
 .app-logo {
-  height: 28px;
+  display: block;
+  height: var(--logo-height);
   width: auto;
 }
 
-.app-header__signout {
-  background: none;
-  border: none;
-  color: var(--color-text-muted);
-  padding: 6px;
+/* ── 사이드 내비 (데스크톱 전용) ── */
+.app-side {
+  display: none;
+}
+
+/* ── 모바일 헤더 ── */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   display: flex;
   align-items: center;
-  border-radius: var(--radius-sm);
-  transition: color var(--transition-fast), background var(--transition-fast);
-  cursor: pointer;
+  justify-content: space-between;
+  height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: calc(var(--page-gutter) + env(safe-area-inset-left, 0px));
+  padding-right: calc(var(--space-2) + env(safe-area-inset-right, 0px));
+  background: var(--color-bg);
 }
 
-.app-header__signout:hover {
-  color: var(--color-error);
-  background: var(--color-error-bg);
-}
-
-.app-header__signout-icon {
-  width: 20px;
-  height: 20px;
-}
-
-/* ── 헤더 데스크톱 nav (모바일에서는 숨김) ── */
-.app-header__nav {
-  display: none;
+.app-header__logo {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
 }
 
 /* ── 메인 ── */
 .app-main {
-  flex: 1;
-  padding: 20px 16px;
-  /* 가로 노치 대응 좌우 inset (세로에선 0 → 기존값 유지) */
-  padding-left: calc(16px + env(safe-area-inset-left, 0px));
-  padding-right: calc(16px + env(safe-area-inset-right, 0px));
-  /* 하단 탭바 높이(56px) + safe-area 만큼 여백 확보 */
-  padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 20px);
-  max-width: 640px;
   width: 100%;
+  max-width: calc(var(--content-max) + var(--page-gutter) * 2);
   margin: 0 auto;
+  padding: var(--space-2) var(--page-gutter);
+  padding-left: calc(var(--page-gutter) + env(safe-area-inset-left, 0px));
+  padding-right: calc(var(--page-gutter) + env(safe-area-inset-right, 0px));
+  /* 하단 탭바 높이 + safe-area 만큼 여백 확보 */
+  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + var(--space-8));
 }
 
 /* 몰입형(작성/수정): 탭바가 없으므로 과도한 하단 여백 제거 → sticky 저장 버튼이 화면 끝에 붙음 */
 .app-main--immersive {
-  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
 }
 
 /* ── 하단 탭바 ── */
@@ -185,161 +199,212 @@ async function handleSignOut() {
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(56px + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
-  display: flex;
-  align-items: stretch;
-  background: rgba(255, 255, 255, 0.94);
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+  padding: 0 var(--space-4) env(safe-area-inset-bottom, 0px);
+  padding-left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
+  padding-right: calc(var(--space-4) + env(safe-area-inset-right, 0px));
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--color-border);
-  z-index: 50;
 }
 
 .app-tab {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
+  min-height: var(--touch-min);
   text-decoration: none;
   color: var(--color-text-muted);
   transition: color var(--transition-fast);
-  -webkit-tap-highlight-color: transparent;
 }
 
 .app-tab:hover {
   color: var(--color-text-sub);
 }
 
-.app-tab--active {
-  color: var(--brand-500);
+.app-tab.is-active {
+  color: var(--color-text);
 }
 
 .app-tab__icon {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
 }
 
 .app-tab__label {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
 }
 
-/* FAB (중앙 + 버튼) */
-.app-tab--fab {
-  flex: 1;
-  display: flex;
+.app-tab-write {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.app-tab__fab {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  margin-top: -10px;
-  border-radius: 50%;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
   background: var(--brand-500);
-  color: var(--paper);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    0 6px 16px rgba(35, 26, 30, 0.28),
-    inset 0 0 0 1px rgba(244, 237, 224, 0.06);
+  color: var(--color-text-on-brand);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+  box-shadow: var(--shadow-raised);
   transition: background var(--transition-fast), transform var(--transition-fast);
 }
 
-.app-tab__fab::before {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  border-radius: 999px;
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-.app-tab--fab:hover .app-tab__fab,
-.app-tab--fab-active .app-tab__fab {
+.app-tab-write:hover {
   background: var(--brand-600);
 }
 
-.app-tab--fab:active .app-tab__fab {
-  transform: scale(0.93);
+.app-tab-write:active {
+  transform: scale(0.97);
 }
 
-.app-tab__fab-icon {
-  width: 24px;
-  height: 24px;
-  color: var(--paper);
-  stroke-width: 2.4;
+.app-tab-write__icon {
+  width: 20px;
+  height: 20px;
 }
 
 /* ── 페이지 트랜지션 ── */
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(6px);
 }
 
 .page-leave-to {
   opacity: 0;
-  transform: translateY(-4px);
 }
 
-/* 데스크톱: 탭바 숨기고 헤더 nav 표시 */
-@media (min-width: 640px) {
-  .app-header {
-    padding: 0 24px;
+/* ── 데스크톱: 사이드 내비 + 넓은 본문 ── */
+@media (min-width: 1024px) {
+  .app-layout {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
 
-  .app-header__nav {
+  .app-header,
+  .app-tab-bar {
+    display: none;
+  }
+
+  .app-side {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-6) var(--space-4);
+    border-right: 1px solid var(--color-border);
+  }
+
+  .app-side__logo {
     display: flex;
     align-items: center;
-    gap: 4px;
+    min-height: var(--touch-min);
+    padding: 0 var(--space-3);
+    margin-bottom: var(--space-5);
   }
 
-  .app-header__nav a {
-    text-decoration: none;
+  .app-side__nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .app-side__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    height: var(--touch-min);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
     color: var(--color-text-sub);
-    font-size: 0.875rem;
-    font-weight: 500;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    white-space: nowrap;
-    transition: color var(--transition-fast), background var(--transition-fast);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition: background var(--transition-fast), color var(--transition-fast);
   }
 
-  .app-header__nav a:hover {
+  .app-side__link:hover {
+    background: var(--color-sunken);
     color: var(--color-text);
-    background: var(--color-bg);
   }
 
-  .app-header__nav a.router-link-active {
-    color: var(--color-primary);
-    font-weight: 600;
-    background: var(--color-primary-bg);
+  .app-side__link.is-active {
+    background: var(--brand-50);
+    color: var(--brand-700);
+  }
+
+  .app-side__icon {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    flex: none;
+  }
+
+  .app-side__write {
+    margin-top: var(--space-5);
+  }
+
+  .app-side__write-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .app-side__account {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: auto;
+    min-height: var(--touch-min);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text-sub);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .app-side__account:hover {
+    background: var(--color-sunken);
+  }
+
+  .app-side__avatar {
+    display: grid;
+    place-items: center;
+    width: var(--avatar-sm);
+    height: var(--avatar-sm);
+    flex: none;
+    border-radius: var(--radius-pill);
+    background: var(--brand-50);
+    color: var(--brand-600);
+    font-weight: var(--weight-bold);
+  }
+
+  .app-side__account-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .app-main {
-    padding: 28px 24px;
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-12);
   }
 
-  .app-tab-bar {
-    display: none;
+  .app-main--wide {
+    max-width: var(--content-wide);
   }
 }
 </style>

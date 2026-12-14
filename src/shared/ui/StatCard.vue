@@ -8,6 +8,8 @@ const props = withDefaults(
     unit?: string
     percent?: number
     accent?: string
+    /** 텍스트 값(예: 평균 길)의 글자색 — 등급 strong 토큰 등 */
+    accentText?: string
     /** 숫자 통계는 mono. 한글 텍스트 값(예: 평균 길)은 false로 sans 사용 */
     mono?: boolean
   }>(),
@@ -21,7 +23,7 @@ const clampedPercent = computed(() => {
 </script>
 
 <template>
-  <div class="stat-card" :style="{ '--accent': accent }">
+  <div class="stat-card" :style="{ '--accent': accent, '--accent-text': accentText }">
     <span class="stat-card__label">{{ label }}</span>
     <div class="stat-card__row">
       <span class="stat-card__value" :class="{ mono, 'stat-card__value--text': !mono }">{{ value }}</span>
@@ -36,50 +38,52 @@ const clampedPercent = computed(() => {
 <style scoped>
 .stat-card {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
   display: flex;
   flex-direction: column;
 }
 
 .stat-card__label {
-  margin-bottom: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-500);
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
 }
 
 .stat-card__row {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .stat-card__value {
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--ink-1000);
-  line-height: 1.1;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  line-height: var(--leading-tight);
   white-space: nowrap;
 }
 
 /* 한글 텍스트 값 — 좁은 카드에서 안 깨지게 sans + 살짝 작게 */
 .stat-card__value--text {
-  font-size: 22px;
-  letter-spacing: -0.02em;
+  font-size: var(--text-2xl);
+  color: var(--accent-text, var(--color-text));
 }
 
 .stat-card__unit {
-  font-size: 12px;
-  color: var(--ink-500);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
 }
 
 .stat-card__bar {
-  margin-top: 10px;
-  height: 3px;
-  background: var(--ink-150);
-  border-radius: 999px;
+  margin-top: var(--space-3);
+  height: 6px;
+  background: var(--color-sunken);
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 

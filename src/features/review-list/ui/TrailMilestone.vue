@@ -146,7 +146,7 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 .trail-milestone {
   position: relative;
   display: flex;
-  gap: 14px;
+  gap: var(--space-4);
   text-decoration: none;
   color: inherit;
   /* 진입 전 상태 */
@@ -193,7 +193,7 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   left: 50%;
   width: 14px;
   height: 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 2px solid;
   transform: translateX(-50%) scale(0.4);
   opacity: 0;
@@ -220,8 +220,8 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   min-width: 0;
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 0 0 22px;
+  gap: var(--space-4);
+  padding: 0 0 var(--space-6);
 }
 
 .trail-milestone__content {
@@ -236,10 +236,10 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   align-self: center;
   width: 56px;
   aspect-ratio: 2 / 3;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--ink-100);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-xs);
 }
 
 .trail-milestone__poster img {
@@ -252,30 +252,29 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 .trail-milestone__head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 5px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
 .trail-milestone__grade {
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
   letter-spacing: -0.01em;
 }
 
 .trail-milestone__grade--life {
-  box-shadow: 0 1px 6px color-mix(in srgb, var(--trail-flower) 35%, transparent);
 }
 
 .trail-milestone__serial {
-  font-size: 9.5px;
+  font-size: var(--text-xs);
   color: var(--ink-400);
 }
 
 .trail-milestone__fail {
   margin-left: auto;
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--color-error);
 }
@@ -287,7 +286,7 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 }
 
 .trail-milestone__vendor {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--ink-500);
   white-space: nowrap;
@@ -296,7 +295,7 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 }
 
 .trail-milestone__theme {
-  font-size: 15.5px;
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--ink-1000);
   letter-spacing: -0.01em;
@@ -306,8 +305,8 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 }
 
 .trail-milestone__summary {
-  margin-top: 4px;
-  font-size: 13px;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--ink-700);
   display: -webkit-box;
@@ -318,14 +317,14 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 }
 
 .trail-milestone__spoiler {
-  margin-top: 4px;
-  font-size: 12.5px;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
   color: var(--ink-400);
 }
 
 .trail-milestone__meta {
-  margin-top: 7px;
-  font-size: 11px;
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
   color: var(--ink-500);
   letter-spacing: 0.02em;
 }

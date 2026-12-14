@@ -8,7 +8,7 @@ withDefaults(
   {
     width: '100%',
     height: '16px',
-    borderRadius: '4px',
+    borderRadius: 'var(--radius-sm)',
   },
 )
 </script>
@@ -25,7 +25,7 @@ withDefaults(
   background: linear-gradient(
     90deg,
     var(--ink-100) 25%,
-    var(--ink-150) 50%,
+    var(--ink-50) 50%,
     var(--ink-100) 75%
   );
   background-size: 200% 100%;

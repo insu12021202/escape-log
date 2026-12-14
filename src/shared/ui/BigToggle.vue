@@ -105,45 +105,41 @@ function onKey(e: KeyboardEvent) {
 </template>
 
 <style scoped>
+/* 필수 이진 선택(세그먼트형). 선택된 쪽은 진한 면 하나로만 표시 — 색 띠 없음 */
 .big-toggle {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-2);
   width: 100%;
 }
 
 .big-toggle__opt {
-  flex: 1;
-  position: relative;
-  height: 64px;
+  height: var(--control-height-lg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
-  color: var(--ink-500);
+  color: var(--color-text-sub);
   cursor: pointer;
-  overflow: hidden;
   transition: background var(--transition-fast), color var(--transition-fast),
     border-color var(--transition-fast);
 }
 
-.big-toggle__opt--active {
-  background: var(--brand-500);
-  color: var(--paper);
-  border-color: var(--brand-500);
+.big-toggle__opt:hover:not(.big-toggle__opt--active) {
+  border-color: var(--color-text-sub);
+  color: var(--color-text);
 }
 
-.big-toggle__opt--active::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--accent, var(--brand-500));
+.big-toggle__opt--active {
+  background: var(--color-selected-bg);
+  border-color: var(--color-selected-border);
+  color: var(--color-selected-text);
+  box-shadow: inset 0 0 0 1px var(--color-selected-border);
 }
 
 .big-toggle__icon {
@@ -153,7 +149,7 @@ function onKey(e: KeyboardEvent) {
 }
 
 .big-toggle__label {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
 }
 </style>

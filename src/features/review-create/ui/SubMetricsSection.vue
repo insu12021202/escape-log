@@ -53,13 +53,13 @@ function update(key: keyof SubMetrics, value: number) {
 .sub-metrics__toggle {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   width: 100%;
-  padding: 10px 0;
+  padding: var(--space-3) 0;
   background: none;
   border: none;
   border-top: 1px solid var(--color-border-light);
-  font-size: 0.9375rem;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--color-text);
   cursor: pointer;
@@ -79,8 +79,8 @@ function update(key: keyof SubMetrics, value: number) {
 .sub-metrics__body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 8px 0 12px;
+  gap: var(--space-3);
+  padding: var(--space-2) 0 var(--space-3);
   overflow: hidden;
 }
 
@@ -91,7 +91,7 @@ function update(key: keyof SubMetrics, value: number) {
 }
 
 .sub-metrics__label {
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--color-text-sub);
 }
 

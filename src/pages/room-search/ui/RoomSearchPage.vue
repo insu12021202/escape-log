@@ -8,6 +8,7 @@ import { fetchVendors, findOrCreateVendor, deleteVendor } from '@/entities/vendo
 import type { Vendor } from '@/entities/vendor/types'
 import BaseSelect from '@/shared/ui/BaseSelect.vue'
 import AppSpinner from '@/shared/ui/AppSpinner.vue'
+import AppButton from '@/shared/ui/AppButton.vue'
 import PosterPicker from '@/shared/ui/PosterPicker.vue'
 import { uploadRoomPoster, getRoomPosterUrl } from '@/shared/api/storage'
 import { useToastStore } from '@/shared/model/toast'
@@ -237,7 +238,7 @@ async function submitNewRoom() {
 
 <template>
   <div class="room-search">
-    <h2 class="room-search__title">테마 검색</h2>
+    <h1 class="page-title">테마 찾기</h1>
 
     <!-- 검색 입력 + 등록 버튼 -->
     <div class="room-search__toolbar">
@@ -247,11 +248,11 @@ async function submitNewRoom() {
         type="text"
         placeholder="지점명, 테마명, 지역으로 검색"
       />
-      <button class="room-search__toggle-btn" @click="showForm = !showForm">
-        <XMarkIcon v-if="showForm" class="room-search__toggle-icon" />
-        <PlusIcon v-else class="room-search__toggle-icon" />
+      <AppButton variant="secondary" class="room-search__toggle-btn" @click="showForm = !showForm">
+        <XMarkIcon v-if="showForm" class="room-search__toggle-icon" aria-hidden="true" />
+        <PlusIcon v-else class="room-search__toggle-icon" aria-hidden="true" />
         {{ showForm ? '닫기' : '등록' }}
-      </button>
+      </AppButton>
     </div>
 
     <!-- 방 등록 폼 -->
@@ -372,26 +373,21 @@ async function submitNewRoom() {
 
 <style scoped>
 .room-search {
-  max-width: 560px;
+  max-width: var(--content-max);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
-.room-search__title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #333;
-}
 
 .room-search__input {
   width: 100%;
   height: var(--control-height);
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--control-radius);
   background: var(--color-surface);
-  font-size: 15px;
+  font-size: var(--text-md);
   color: var(--ink-1000);
   box-sizing: border-box;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -411,29 +407,29 @@ async function submitNewRoom() {
 .room-search__groups {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .room-search__group {
-  border: 1px solid #eee;
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
   overflow: hidden;
 }
 
 .room-search__group-header {
   display: flex;
   align-items: center;
-  padding-right: 8px;
+  padding-right: var(--space-2);
 }
 
 .room-search__group-toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex: 1;
   min-width: 0;
-  padding: 12px 8px 12px 16px;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
   background: none;
   border: none;
   cursor: pointer;
@@ -441,35 +437,35 @@ async function submitNewRoom() {
 }
 
 .room-search__group-toggle:hover {
-  background: #fafafa;
+  background: var(--color-bg);
 }
 
 .room-search__group-name {
   font-weight: 700;
-  font-size: 0.9375rem;
-  color: #222;
+  font-size: var(--text-md);
+  color: var(--color-text);
 }
 
 .room-search__group-region {
-  font-size: 0.75rem;
-  color: #999;
-  background: #f5f5f5;
-  padding: 2px 8px;
-  border-radius: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  background: var(--color-sunken);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
   white-space: nowrap;
 }
 
 .room-search__group-count {
   margin-left: auto;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
-  color: #999;
+  color: var(--color-text-muted);
 }
 
 .room-search__group-chevron {
   width: 16px;
   height: 16px;
-  color: #bbb;
+  color: var(--color-text-muted);
   flex-shrink: 0;
   transition: transform 0.2s;
 }
@@ -486,45 +482,45 @@ async function submitNewRoom() {
 }
 
 .room-search__theme-item {
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--color-border-light);
 }
 
 .room-search__theme-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 16px 10px 24px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
 }
 
 .room-search__poster {
   width: 36px;
   height: 54px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   flex-shrink: 0;
 }
 
 .room-search__theme-name {
   flex: 1;
   min-width: 0;
-  font-size: 0.9375rem;
-  color: #444;
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
 }
 
 .room-search__empty {
-  font-size: 0.9375rem;
-  color: #999;
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
   text-align: center;
-  padding: 24px 0;
+  padding: var(--space-6) 0;
 }
 
 .room-search__empty--error {
-  color: #e53935;
+  color: var(--color-error);
 }
 
 .room-search__toolbar {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -532,21 +528,6 @@ async function submitNewRoom() {
   flex: 1;
 }
 
-.room-search__toggle-btn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 14px;
-  border: 1px solid var(--brand-500);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--brand-500);
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
 
 .room-search__toggle-icon {
   width: 18px;
@@ -554,45 +535,42 @@ async function submitNewRoom() {
   flex-shrink: 0;
 }
 
-.room-search__toggle-btn:hover {
-  background: #e8f0fe;
-}
 
 .room-search__form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  background: #f9fafb;
-  border: 1px solid #eee;
-  border-radius: 8px;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
 .room-search__field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .room-search__label {
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   font-weight: 600;
-  color: #444;
+  color: var(--color-text-sub);
 }
 
 .room-search__error {
-  font-size: 0.875rem;
-  color: #e53935;
+  font-size: var(--text-md);
+  color: var(--color-error);
 }
 
 .room-search__submit-btn {
   height: var(--control-height);
-  padding: 0 16px;
+  padding: 0 var(--space-4);
   background: var(--brand-500);
   color: var(--paper);
   border: none;
   border-radius: var(--control-radius);
-  font-size: 15px;
+  font-size: var(--text-md);
   font-weight: 600;
   cursor: pointer;
 }
@@ -608,7 +586,7 @@ async function submitNewRoom() {
 
 .room-search__row {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .room-search__input--short {
@@ -617,7 +595,7 @@ async function submitNewRoom() {
 
 .room-search__link-btn {
   align-self: flex-start;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: var(--brand-500);
   background: none;
   border: none;
@@ -637,10 +615,10 @@ async function submitNewRoom() {
   height: 32px;
   border: none;
   background: none;
-  color: #bbb;
+  color: var(--color-text-muted);
   cursor: pointer;
   flex-shrink: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .room-search__action-btn:hover {
@@ -649,8 +627,8 @@ async function submitNewRoom() {
 }
 
 .room-search__action-btn--danger:hover {
-  color: #e53935;
-  background: #fef2f2;
+  color: var(--color-error);
+  background: var(--color-error-bg);
 }
 
 .room-search__action-btn-icon {
@@ -661,9 +639,9 @@ async function submitNewRoom() {
 .room-search__poster-edit {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 16px;
-  border-top: 1px solid #eee;
-  background: #f9fafb;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
 }
 </style>
