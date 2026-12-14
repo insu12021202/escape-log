@@ -19,6 +19,8 @@ const routes: RouteRecordRaw[] = [
     path: '/review/new',
     name: 'review-create',
     component: () => import('@/pages/review-create/ui/ReviewCreatePage.vue'),
+    // 데스크톱 본문 시작선을 다른 앱 셸 화면과 맞춘다(단계 목록 + 입력 2단)
+    meta: { wide: true },
   },
   {
     path: '/review/:id',
@@ -32,6 +34,7 @@ const routes: RouteRecordRaw[] = [
     name: 'review-edit',
     component: () => import('@/pages/review-edit/ui/ReviewEditPage.vue'),
     props: true,
+    meta: { wide: true },
   },
   {
     path: '/room/search',

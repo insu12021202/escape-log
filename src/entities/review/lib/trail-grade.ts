@@ -104,16 +104,21 @@ export function getTrailStepColor(rating: number): string {
  * 세로 레일 구간 색 — 경계 단계는 위·아래 반반(가로로 끊긴 두 색).
  * 목록 타임라인에서 그 기록의 구간을 등급 색으로 칠할 때 쓴다.
  */
-export function getTrailStepRailColor(rating: number): string {
+export function getTrailStepRailColor(
+  rating: number,
+  /** 세로 레일(목록)은 위/아래, 가로 레일(작성 진행 길)은 왼쪽/오른쪽으로 나눈다 */
+  direction: 'vertical' | 'horizontal' = 'vertical',
+): string {
+  const angle = direction === 'vertical' ? '180deg' : '90deg'
   switch (normalizeRating(rating)) {
     case 1:
       return 'var(--trail-dirt)'
     case 2:
-      return 'linear-gradient(180deg, var(--trail-dirt) 50%, var(--trail-grass) 50%)'
+      return `linear-gradient(${angle}, var(--trail-dirt) 50%, var(--trail-grass) 50%)`
     case 3:
       return 'var(--trail-grass)'
     case 4:
-      return 'linear-gradient(180deg, var(--trail-grass) 50%, var(--trail-flower) 50%)'
+      return `linear-gradient(${angle}, var(--trail-grass) 50%, var(--trail-flower) 50%)`
     default:
       return 'var(--trail-flower)'
   }
