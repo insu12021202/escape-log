@@ -15,7 +15,7 @@
 | 3 | `create` | `create-step1~4` `create-draft-prompt` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | ⚠ 미통과 7.4 (PR 대기) | `feature/redesign-create` |
 | 4 | `room-search` | `room-search` | `pages/room-search`, `shared/ui/PosterPicker` | ⚠ 미통과 7.1 (PR 대기) | `feature/redesign-room-search` |
 | 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `shared/ui/RadarChart·StatCard` | ⚠ 미통과 7.1 (PR 대기) | `feature/redesign-profile` |
-| 6 | `login` | `login` | `pages/login` | 🔍 | |
+| 6 | `login` | `login` | `pages/login` | ✅ 통과 8.0 (PR 대기) | `feature/redesign-login` |
 | 7 | `policy` | `terms` `privacy` | `pages/policy/*` | 🔍 | |
 
 ## 캡처 상태 매트릭스
