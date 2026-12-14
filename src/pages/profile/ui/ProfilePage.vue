@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
+import { ArrowRightStartOnRectangleIcon, ChevronRightIcon, MapIcon } from '@heroicons/vue/24/outline'
 import { useSessionStore } from '@/app/stores/session'
 import { fetchReviews } from '@/entities/review/api'
 import { fetchAllRooms } from '@/entities/room/api'
@@ -9,6 +9,9 @@ import type { Review } from '@/entities/review/types'
 import type { Room } from '@/entities/room/types'
 import StatsDashboard from '@/features/stats-dashboard/ui/StatsDashboard.vue'
 import ConfirmDialog from '@/shared/ui/ConfirmDialog.vue'
+import AppButton from '@/shared/ui/AppButton.vue'
+import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
+import StateBlock from '@/shared/ui/StateBlock.vue'
 import { CONFIRM } from '@/shared/lib/messages'
 
 const session = useSessionStore()
@@ -19,22 +22,28 @@ const showLogoutDialog = ref(false)
 const reviews = ref<Review[]>([])
 const rooms = ref<Record<string, Room>>({})
 const statsLoading = ref(true)
+const statsError = ref(false)
 
 const myReviews = computed(() =>
   reviews.value.filter((r) => r.userId === session.user?.id),
 )
 
-onMounted(async () => {
+async function load() {
+  statsLoading.value = true
+  statsError.value = false
   try {
     const [allReviews, allRooms] = await Promise.all([fetchReviews(), fetchAllRooms()])
     reviews.value = allReviews
     rooms.value = Object.fromEntries(allRooms.map((r) => [r.id, r]))
   } catch (e) {
     console.error('통계 데이터 로드 실패', e)
+    statsError.value = true
   } finally {
     statsLoading.value = false
   }
-})
+}
+
+onMounted(load)
 
 const displayName = computed(() => {
   const user = session.user
@@ -53,29 +62,44 @@ async function handleSignOut() {
 
 <template>
   <div class="profile-page">
-    <!-- 유저 정보 -->
-    <div class="profile-page__user">
-      <div class="profile-page__avatar">{{ avatarLetter }}</div>
-      <p class="profile-page__name">{{ displayName }}</p>
+    <!-- 나 -->
+    <header class="profile-page__user">
+      <div class="profile-page__avatar" aria-hidden="true">{{ avatarLetter }}</div>
+      <div class="profile-page__who">
+        <h1 class="page-title profile-page__name">{{ displayName }}</h1>
+        <p v-if="!statsLoading && !statsError" class="profile-page__sub tnum">리뷰 {{ myReviews.length }}개</p>
+      </div>
+    </header>
+
+    <!-- 통계 -->
+    <div v-if="statsLoading" class="profile-page__skeleton" aria-busy="true">
+      <SkeletonBlock height="var(--skeleton-facts)" border-radius="var(--radius-lg)" />
+      <SkeletonBlock height="var(--chart-height)" border-radius="var(--radius-lg)" />
     </div>
+    <StateBlock v-else-if="statsError" kind="error" title="통계를 불러오지 못했어요" description="잠시 후 다시 시도해 주세요.">
+      <AppButton @click="load">다시 시도</AppButton>
+    </StateBlock>
+    <StatsDashboard v-else-if="myReviews.length" :reviews="myReviews" :rooms="rooms" />
+    <StateBlock
+      v-else
+      title="아직 통계가 없어요"
+      description="리뷰를 남기면 길 분포와 성공률을 모아 보여 드려요."
+    >
+      <AppButton to="/review/new">첫 리뷰 작성하기</AppButton>
+    </StateBlock>
 
-    <!-- 통계 대시보드 -->
-    <StatsDashboard v-if="!statsLoading" :reviews="myReviews" :rooms="rooms" />
-
-    <!-- 링크 목록 -->
-    <div class="profile-page__section">
-      <RouterLink to="/room/search" class="profile-page__item">
-        <MagnifyingGlassIcon class="profile-page__item-icon" />
-        <span>테마 검색</span>
+    <!-- 메뉴 -->
+    <nav class="profile-page__menu" aria-label="프로필 메뉴">
+      <RouterLink to="/room/search" class="profile-page__item profile-page__item--mobile-only">
+        <MapIcon class="profile-page__item-icon" aria-hidden="true" />
+        <span class="profile-page__item-label">테마 찾기</span>
+        <ChevronRightIcon class="profile-page__item-chevron" aria-hidden="true" />
       </RouterLink>
-    </div>
-
-    <!-- 로그아웃 -->
-    <div class="profile-page__section">
-      <button class="profile-page__item profile-page__item--danger" @click="showLogoutDialog = true">
-        로그아웃
+      <button type="button" class="profile-page__item profile-page__item--danger" @click="showLogoutDialog = true">
+        <ArrowRightStartOnRectangleIcon class="profile-page__item-icon" aria-hidden="true" />
+        <span class="profile-page__item-label">로그아웃</span>
       </button>
-    </div>
+    </nav>
 
     <!-- 로그아웃 확인 -->
     <ConfirmDialog
@@ -88,6 +112,7 @@ async function handleSignOut() {
   </div>
 </template>
 
+
 <style scoped>
 .profile-page {
   display: flex;
@@ -97,57 +122,74 @@ async function handleSignOut() {
 
 .profile-page__user {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: var(--space-8) 0 var(--space-2);
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .profile-page__avatar {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--color-primary);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--avatar-lg);
+  height: var(--avatar-lg);
+  border-radius: var(--radius-pill);
+  background: var(--brand-500);
   color: var(--paper);
-  font-size: var(--text-3xl);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+}
+
+.profile-page__who {
+  min-width: 0;
 }
 
 .profile-page__name {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 
-.profile-page__section {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+.profile-page__sub {
+  margin-top: var(--space-1);
+  font-size: var(--text-md);
+  color: var(--color-text-sub);
+}
+
+.profile-page__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.profile-page__menu {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
 .profile-page__item {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-4) var(--space-5);
-  font-size: var(--text-md);
-  font-weight: 500;
-  color: var(--color-text);
-  text-decoration: none;
-  background: none;
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-5);
   border: none;
-  cursor: pointer;
+  background: none;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
   text-align: left;
+  text-decoration: none;
+  cursor: pointer;
   transition: background var(--transition-fast);
 }
 
+.profile-page__item + .profile-page__item {
+  border-top: 1px solid var(--color-border);
+}
+
 .profile-page__item:hover {
-  background: var(--color-bg);
+  background: var(--color-sunken);
 }
 
 .profile-page__item--danger {
@@ -155,9 +197,31 @@ async function handleSignOut() {
 }
 
 .profile-page__item-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--color-text-sub);
-  flex-shrink: 0;
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
+
+.profile-page__item-label {
+  flex: 1;
+}
+
+/* 데스크톱은 사이드 내비에 테마 찾기가 있으므로 메뉴에서 뺀다 */
+@media (min-width: 1024px) {
+  .profile-page__item--mobile-only {
+    display: none;
+  }
+
+  .profile-page__menu {
+    align-self: flex-start;
+  }
+}
+
+.profile-page__item-chevron {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  color: var(--color-text-muted);
+}
+
 </style>

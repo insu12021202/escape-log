@@ -1,40 +1,46 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed } from "vue";
 
 const props = withDefaults(
   defineProps<{
-    values: Record<string, number>
-    labels: Record<string, string>
-    max?: number
+    values: Record<string, number>;
+    labels: Record<string, string>;
+    max?: number;
   }>(),
   { max: 5 },
-)
+);
 
-const keys = computed(() => Object.keys(props.labels))
-const count = computed(() => keys.value.length)
+const keys = computed(() => Object.keys(props.labels));
+const count = computed(() => keys.value.length);
 
-const SIZE = 260
-const CENTER = SIZE / 2
-const RADIUS = 75
-const LABEL_RADIUS = RADIUS + 28
+const SIZE = 260;
+/** 라벨이 그려지는 좌우 여백 — viewBox 안에 라벨을 넣어 카드 밖으로 넘치지 않게 한다.
+ *  위아래는 라벨 글자 높이만큼만 둔다(LABEL_PAD_Y). */
+const LABEL_PAD = 60;
+const LABEL_PAD_Y = 4;
+const CENTER = SIZE / 2;
+const RADIUS = 90;
+const LABEL_RADIUS = RADIUS + 24;
 
 function polarToXY(angle: number, r: number): [number, number] {
-  const rad = ((angle - 90) * Math.PI) / 180
-  return [CENTER + r * Math.cos(rad), CENTER + r * Math.sin(rad)]
+  const rad = ((angle - 90) * Math.PI) / 180;
+  return [CENTER + r * Math.cos(rad), CENTER + r * Math.sin(rad)];
 }
 
 function axisAngle(i: number): number {
-  return (360 / count.value) * i
+  return (360 / count.value) * i;
 }
 
 /** 그리드 다각형 (1~max 단계) */
 const gridPolygons = computed(() => {
-  const steps = props.max
+  const steps = props.max;
   return Array.from({ length: steps }, (_, si) => {
-    const r = (RADIUS / steps) * (si + 1)
-    return keys.value.map((_, i) => polarToXY(axisAngle(i), r).join(',')).join(' ')
-  })
-})
+    const r = (RADIUS / steps) * (si + 1);
+    return keys.value
+      .map((_, i) => polarToXY(axisAngle(i), r).join(","))
+      .join(" ");
+  });
+});
 
 /** 축선 좌표 */
 const axisLines = computed(() =>
@@ -42,27 +48,27 @@ const axisLines = computed(() =>
     x2: polarToXY(axisAngle(i), RADIUS)[0],
     y2: polarToXY(axisAngle(i), RADIUS)[1],
   })),
-)
+);
 
 /** 데이터 폴리곤 */
 const dataPolygon = computed(() =>
   keys.value
     .map((key, i) => {
-      const val = Math.min(props.values[key] ?? 0, props.max)
-      const r = (val / props.max) * RADIUS
-      return polarToXY(axisAngle(i), r).join(',')
+      const val = Math.min(props.values[key] ?? 0, props.max);
+      const r = (val / props.max) * RADIUS;
+      return polarToXY(axisAngle(i), r).join(",");
     })
-    .join(' '),
-)
+    .join(" "),
+);
 
 /** 라벨 위치 */
 const labelPositions = computed(() =>
   keys.value.map((key, i) => {
-    const [x, y] = polarToXY(axisAngle(i), LABEL_RADIUS)
-    const angle = axisAngle(i)
-    let anchor: 'middle' | 'start' | 'end' = 'middle'
-    if (angle > 20 && angle < 160) anchor = 'start'
-    else if (angle > 200 && angle < 340) anchor = 'end'
+    const [x, y] = polarToXY(axisAngle(i), LABEL_RADIUS);
+    const angle = axisAngle(i);
+    let anchor: "middle" | "start" | "end" = "middle";
+    if (angle > 20 && angle < 160) anchor = "start";
+    else if (angle > 200 && angle < 340) anchor = "end";
     return {
       key,
       label: props.labels[key] ?? key,
@@ -70,14 +76,17 @@ const labelPositions = computed(() =>
       x,
       y,
       anchor,
-    }
+    };
   }),
-)
+);
 </script>
 
 <template>
   <div class="radar-chart">
-    <svg :viewBox="`0 0 ${SIZE} ${SIZE}`" class="radar-chart__svg">
+    <svg
+      :viewBox="`${-LABEL_PAD} ${LABEL_PAD_Y} ${SIZE + LABEL_PAD * 2} ${SIZE - LABEL_PAD_Y * 2}`"
+      class="radar-chart__svg"
+    >
       <!-- 그리드 -->
       <polygon
         v-for="(points, i) in gridPolygons"
@@ -133,14 +142,13 @@ const labelPositions = computed(() =>
 <style scoped>
 .radar-chart {
   width: 100%;
-  max-width: 280px;
+  max-width: var(--radar-max);
   margin: 0 auto;
 }
 
 .radar-chart__svg {
   width: 100%;
   height: auto;
-  overflow: visible;
 }
 
 .radar-chart__grid {
@@ -165,7 +173,7 @@ const labelPositions = computed(() =>
 }
 
 .radar-chart__label {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   fill: var(--color-text-sub);
   font-weight: var(--weight-semibold);
 }

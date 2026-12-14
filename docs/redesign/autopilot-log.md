@@ -18,7 +18,7 @@
   - [x] detail — `feature/redesign-detail` — 3회차 **미통과 7.9** (7.1 → 7.8 → 7.9), 최고 회차 코드 유지
   - [x] create — `feature/redesign-create` — 3회차 **미통과 7.4** (6.6 → 7.0 → 7.4), 최고 회차 코드 유지
   - [x] room-search — `feature/redesign-room-search` — 3회차 **미통과 7.1** (6.3 → 7.1 → 7.1), 3회차 코드 유지
-  - [ ] profile — `feature/redesign-profile`
+  - [x] profile — `feature/redesign-profile` — 3회차 **미통과 7.1** (6.8 → 7.0 → 7.1), 최고 회차 코드 유지
   - [ ] login — `feature/redesign-login`
   - [ ] policy — `feature/redesign-policy`
 - [ ] 5. 마감 — `feature/redesign-final` · `audit-final.md` · `autopilot-report.md` · PR
@@ -59,3 +59,7 @@
 | 12-14 01:4x | 4·room-search | 2회차 평가의 "지역 빠른 필터 칩" 제안을 넣지 않음 | SSOT에 없는 기능 추가 금지(자동 실행 규칙) |
 | 12-14 01:4x | 4·room-search | 테마 행 관리 버튼(포스터·삭제)은 hover 가능 환경에서만 행에 올릴 때 드러나게, 지점 삭제는 늘 보이게 | 1회차 지적 "휴지통이 다른 버튼과 같은 무게". 터치 환경에선 숨기면 못 찾으므로 늘 보임 |
 | 12-14 01:5x | 4·room-search | 3회차 7.1 = 2회차 7.1 동점 → 3회차 코드 유지 | 메시지 키·AppBadge 등 시스템 정합성 개선이 3회차에만 있음 |
+| 12-14 02:1x | 4·profile | 프로필 불러오기 실패 시 에러 상태 + 다시 시도 추가 | 기존엔 실패를 "기록 0개"·빈 상태로 보여 사실과 다른 화면이었음. 호출은 그대로, 표시만 바꿈 |
+| 12-14 02:1x | 4·profile | 길 분포 행을 목록의 기존 `?grade=` 필터 링크로 | 새 기능이 아니라 이미 있는 URL 필터로 잇는 내비게이션. 경계 단계(흙풀길·풀꽃길)는 속한 등급 전체로 감(접근 이름에 "전체" 명시) |
+| 12-14 02:1x | 4·profile | 데스크톱(≥1024) 프로필 메뉴에서 "테마 찾기" 숨김 | 사이드 내비에 같은 항목이 있어 중복. 모바일은 유지 |
+| 12-14 02:3x | 4·profile | 3회차 7.1 미통과 → 3회차 코드 유지(2회차는 차단 1) | 3회차 상한 |

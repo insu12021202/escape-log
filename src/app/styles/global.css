@@ -157,6 +157,10 @@
   --expand-max: 400px;
   --region-input-width: 120px;
   --thumb-width-sm: 40px;
+  --bar-label-width: 72px;
+  --bar-height: 12px;
+  --radar-max: 440px;
+  --skeleton-facts: 96px;
   --icon-xs: 16px;
   --dot-md: 12px;
   --marker-size: 28px;
