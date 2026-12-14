@@ -719,7 +719,7 @@ onMounted(load);
   font-weight: var(--weight-semibold);
   color: var(--color-text-sub);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--underline-offset);
   cursor: pointer;
 }
 

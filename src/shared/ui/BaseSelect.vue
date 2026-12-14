@@ -245,7 +245,7 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
   position: absolute;
   top: calc(100% + var(--space-2));
   left: 0;
-  z-index: 100;
+  z-index: var(--z-popover);
   min-width: 100%;
   max-height: var(--listbox-max);
   overflow-y: auto;

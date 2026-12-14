@@ -3,7 +3,9 @@ import { ref, watch } from 'vue'
 
 /**
  * 테마 포스터 — 방탈출 기록의 핵심 시각 요소.
- * 불러오지 못하면 아무것도 그리지 않는다(빈 회색 자리 금지). placeholder를 주면 그 글자 칸을 대신 그린다. 부모는 `:has(.room-poster)`로
+ * 불러오지 못하면 아무것도 그리지 않는다(목록·상세는 글이 폭을 쓴다).
+ * placeholder를 주면(테마 찾기처럼 행 정렬이 필요한 곳) "포스터 없음"으로 읽히는 글자 칸을 그린다 —
+ * 로딩 골격과 헷갈리지 않게 회색 면이 아니라 표면색 + 실선(점선은 '올리기' 영역으로 읽혀 쓰지 않는다). 부모는 `:has(.room-poster)`로
  * 포스터 유무에 따른 배치를 정한다.
  */
 const props = withDefaults(
@@ -73,14 +75,20 @@ watch(
 .room-poster--empty {
   display: grid;
   place-items: center;
-  background: var(--color-sunken);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  color: var(--color-text-sub);
+  background: var(--color-surface);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-heavy);
+  color: var(--color-text-muted);
+}
+
+/* 빈 칸 테두리는 표면 위에서도 보이게 한 단계 진하게 */
+.room-poster--empty::after {
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
 }
 
 .room-poster--sm {
-  width: var(--thumb-width-sm);
+  /* 행 정렬을 맞추는 쪽(테마 찾기)이 --row-poster로 폭을 정한다 */
+  width: var(--row-poster, var(--thumb-width-sm));
   border-radius: var(--radius-xs);
 }
 
@@ -96,10 +104,6 @@ watch(
 }
 
 @media (min-width: 1024px) {
-  .room-poster--sm {
-    width: var(--thumb-width-sm-lg);
-  }
-
   .room-poster--thumb {
     width: var(--thumb-width-lg);
   }

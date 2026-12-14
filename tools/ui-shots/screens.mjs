@@ -8,6 +8,7 @@
 //   states   찍을 시나리오: default | empty | loading | error | many | long
 //   draft    작성 위자드 단계 — 임시 저장 값을 심고 '이어서 쓰기'로 해당 단계를 연다
 //   frames   최대 캡처 장 수 덮어쓰기. 모달·시트처럼 화면 고정 상태는 1
+//   keepScroll  true면 prepare가 맞춘 스크롤 위치 그대로 한 장만 찍는다
 //   prepare  화면을 연 뒤 실행할 조작. 리디자인 후에도 깨지지 않도록 클래스명이 아니라
 //            role/접근 이름(getByRole)으로만 찾는다. ARIA 역할을 바꾸면 여기도 고친다.
 
@@ -38,13 +39,49 @@ export const screens = [
   { id: 'detail', path: `/review/${DETAIL_ID}`, states: ['default', 'long', 'loading', 'error'] },
   { id: 'detail-spoiler', path: `/review/${SPOILER_ID}`, states: ['default'] },
   { id: 'detail-noposter', path: `/review/${NO_POSTER_ID}`, states: ['default'] },
+  {
+    // 상세 더보기(리뷰 수정·삭제) 펼친 상태
+    id: 'detail-menu',
+    path: `/review/${DETAIL_ID}`,
+    frames: 1,
+    states: ['default'],
+    prepare: async (page) => {
+      await page.getByRole('button', { name: '더보기' }).click()
+    },
+  },
   { id: 'create-step1', path: '/review/new', states: ['default', 'empty'] },
   { id: 'create-draft-prompt', path: '/review/new', draft: 2, frames: 1, states: ['default'] },
   { id: 'create-step2', path: '/review/new', draft: 2, prepare: resumeDraft, states: ['default'] },
   { id: 'create-step3', path: '/review/new', draft: 3, prepare: resumeDraft, states: ['default'] },
   { id: 'create-step4', path: '/review/new', draft: 4, prepare: resumeDraft, states: ['default'] },
   { id: 'edit', path: `/review/${DETAIL_ID}/edit`, states: ['default'] },
-  { id: 'room-search', path: '/room/search', states: ['default', 'empty', 'error'] },
+  { id: 'room-search', path: '/room/search', states: ['default', 'empty', 'loading', 'error'] },
+  {
+    id: 'room-search-menu',
+    path: '/room/search',
+    frames: 1,
+    states: ['default'],
+    prepare: async (page) => {
+      await page.getByRole('button', { name: '괴록 더보기' }).click()
+    },
+  },
+  {
+    // 화면 아래쪽 행의 메뉴 — 하단 탭 바에 가리지 않고 위로 열리는지
+    id: 'room-search-menu-bottom',
+    path: '/room/search',
+    keepScroll: true,
+    states: ['default'],
+    prepare: async (page) => {
+      // 버튼이 화면 맨 아래(탭 바 바로 위)에 오게 스크롤한 뒤 연다
+      await page.getByRole('button', { name: '어느 겨울밤의 초대장 더보기' }).evaluate((el) => {
+        const tabbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tabbar-height')) || 0
+        const r = el.getBoundingClientRect()
+        const scroller = document.querySelector('[data-shots-scroller]') ?? document.scrollingElement
+        scroller.scrollBy(0, r.bottom - (window.innerHeight - tabbar - 8))
+      })
+      await page.getByRole('button', { name: '어느 겨울밤의 초대장 더보기' }).click()
+    },
+  },
   { id: 'shared', path: `/share/${SHARE_TOKEN}`, states: ['default', 'error'] },
   { id: 'profile', path: '/profile', states: ['default', 'empty', 'many'] },
   { id: 'author', path: '/author/00000000-0000-4000-8000-000000000002', states: ['default'] },

@@ -119,6 +119,25 @@ export function getTrailStepRailColor(rating: number): string {
   }
 }
 
+/**
+ * 단계 쌓기 색 — 아래가 낮은 등급인 쌓은 막대(프로필 최근 6개월)용.
+ * 경계 단계는 아래 반이 낮은 등급, 위 반이 높은 등급이라 흙→꽃 순서가 끊기지 않는다.
+ */
+export function getTrailStepStackColor(rating: number): string {
+  switch (normalizeRating(rating)) {
+    case 1:
+      return 'var(--trail-dirt)'
+    case 2:
+      return 'linear-gradient(0deg, var(--trail-dirt) 50%, var(--trail-grass) 50%)'
+    case 3:
+      return 'var(--trail-grass)'
+    case 4:
+      return 'linear-gradient(0deg, var(--trail-grass) 50%, var(--trail-flower) 50%)'
+    default:
+      return 'var(--trail-flower)'
+  }
+}
+
 /** 단계 연한 색 (칩 배경용) — 경계 단계는 soft 톤 반반 분할 */
 export function getTrailStepSoftColor(rating: number): string {
   switch (normalizeRating(rating)) {

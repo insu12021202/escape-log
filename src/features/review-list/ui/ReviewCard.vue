@@ -253,7 +253,7 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   font-weight: var(--weight-semibold);
   color: var(--brand-600);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--underline-offset);
   cursor: pointer;
 }
 

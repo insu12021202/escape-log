@@ -158,7 +158,7 @@ onBeforeUnmount(() => window.removeEventListener("scroll", updateActive));
 .policy__body :slotted(.policy__note a) {
   color: var(--brand-600);
   text-decoration: underline;
-  text-underline-offset: var(--space-1);
+  text-underline-offset: var(--underline-offset);
 }
 
 .policy__body :slotted(.policy__section ul) {
