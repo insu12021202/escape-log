@@ -37,6 +37,7 @@ const routes: RouteRecordRaw[] = [
     path: '/room/search',
     name: 'room-search',
     component: () => import('@/pages/room-search/ui/RoomSearchPage.vue'),
+    meta: { wide: true },
   },
   {
     path: '/share/:token',
