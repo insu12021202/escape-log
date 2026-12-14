@@ -219,7 +219,12 @@ for (const screen of targets) {
         const finalPath = new URL(page.url()).pathname
         if (finalPath !== new URL(BASE + screen.path).pathname) entry.notes.push(`리다이렉트됨 → ${finalPath}`)
         const maxFrames = screen.frames ?? FRAMES
-        const { files, truncated } = await captureFrames(page, base, maxFrames)
+        // keepScroll: prepare가 맞춰 둔 스크롤 위치 그대로 한 장(화면 아래쪽 메뉴 등)
+        const { files, truncated } = screen.keepScroll
+          ? await page
+              .screenshot({ path: join(OUT, `${base}.png`), animations: 'disabled', caret: 'hide' })
+              .then(() => ({ files: [`${base}.png`], truncated: false }))
+          : await captureFrames(page, base, maxFrames)
         entry.files = files
         if (truncated && maxFrames > 1) entry.notes.push(`${maxFrames}장 이후 내용은 잘림`)
       } catch (e) {

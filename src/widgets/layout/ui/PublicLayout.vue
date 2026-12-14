@@ -135,6 +135,6 @@ const isWide = computed(() => route.meta.wide === true);
   color: var(--color-text);
   text-decoration: underline;
   text-decoration-thickness: 2px;
-  text-underline-offset: var(--space-1);
+  text-underline-offset: var(--underline-offset);
 }
 </style>

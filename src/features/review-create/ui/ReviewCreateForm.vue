@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { reactive, ref, computed, onMounted, watch, nextTick } from 'vue'
+import { reactive, ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Review, SubMetrics, Visibility } from '@/entities/review/types'
 import { fetchGenreTags, createReview, updateReview, attachReviewPhoto, detachReviewPhoto } from '@/entities/review/api'
-import { uploadPhoto } from '@/shared/api/storage'
+import { uploadPhoto, getRoomPosterUrl } from '@/shared/api/storage'
 import { searchRooms, createRoom, fetchRoomsByVendor, updateRoomPosterPath } from '@/entities/room/api'
 import type { Room } from '@/entities/room/types'
 import { fetchVendors, findOrCreateVendor } from '@/entities/vendor/api'
 import type { Vendor } from '@/entities/vendor/types'
 import TrailRatingInput from '@/entities/review/ui/TrailRatingInput.vue'
+import RoomPoster from '@/entities/room/ui/RoomPoster.vue'
 import BaseSelect from '@/shared/ui/BaseSelect.vue'
 import PosterPicker from '@/shared/ui/PosterPicker.vue'
 import AppChip from '@/shared/ui/AppChip.vue'
@@ -16,7 +17,7 @@ import AppStepper from '@/shared/ui/AppStepper.vue'
 import BigToggle from '@/shared/ui/BigToggle.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
 import IconButton from '@/shared/ui/IconButton.vue'
-import { CheckIcon, XMarkIcon } from '@heroicons/vue/24/outline'
+import { CheckIcon, TicketIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 import SubMetricsSection from './SubMetricsSection.vue'
 import GenreTagSelector from './GenreTagSelector.vue'
 import PhotoUploader from './PhotoUploader.vue'
@@ -24,7 +25,7 @@ import { uploadRoomPoster } from '@/shared/api/storage'
 import { useToastStore } from '@/shared/model/toast'
 import { REVIEW_DRAFT_KEY } from '@/shared/lib/storage-keys'
 import { TOAST } from '@/shared/lib/messages'
-import { getTrailStepLabel, getTrailStepColor } from '@/entities/review/lib/trail-grade'
+import { getTrailStepLabel, getTrailStepColor, getTrailStepRailColor } from '@/entities/review/lib/trail-grade'
 
 const props = withDefaults(
   defineProps<{
@@ -73,6 +74,14 @@ function loadDraft() {
     const saved = JSON.parse(raw) as { form: typeof form; currentStep: number }
     Object.assign(form, saved.form)
     currentStep.value = saved.currentStep ?? 1
+    // 임시 저장에는 테마 id만 있다 — 기록 중인 테마(이름·포스터)를 보여 주려고 테마 정보를 채운다
+    if (form.roomId) {
+      searchRooms('')
+        .then((list) => {
+          rooms.value = list
+        })
+        .catch(() => {})
+    }
   } catch {
     clearDraft()
   }
@@ -183,8 +192,8 @@ const selectedRoom = computed(
     rooms.value.find((r) => r.id === form.roomId) ??
     null,
 )
-const selectedRoomLabel = computed(() =>
-  selectedRoom.value ? `${selectedRoom.value.vendorName} · ${selectedRoom.value.themeName}` : '',
+const selectedPosterUrl = computed(() =>
+  selectedRoom.value?.posterPath ? getRoomPosterUrl(selectedRoom.value.posterPath) : null,
 )
 
 function stepValue(step: number): string {
@@ -193,6 +202,66 @@ function stepValue(step: number): string {
   if (step === 3) return form.isSuccess === null ? '' : form.isSuccess ? '성공' : '실패'
   return ''
 }
+
+// 수정 모드 섹션 바로가기: 지금 보고 있는 섹션 표시(스크롤 위치 기준)
+const activeSection = ref(1)
+let sectionObserver: IntersectionObserver | null = null
+function observeSections() {
+  if (props.mode !== 'edit' || typeof IntersectionObserver === 'undefined') return
+  sectionObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) activeSection.value = Number(entry.target.id.replace('edit-section-', ''))
+      }
+    },
+    // 화면 위쪽 띠(20%~35%)에 들어온 섹션을 "지금"으로 본다
+    { rootMargin: '-20% 0px -65% 0px' },
+  )
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const el = document.getElementById(`edit-section-${i}`)
+    if (el) sectionObserver.observe(el)
+  }
+}
+onBeforeUnmount(() => sectionObserver?.disconnect())
+
+// 진행 길 색 — 등급을 고르면 지나온 길을 그 기록의 등급 색으로(목록 타임라인에 놓일 모습).
+// 고르기 전에는 브랜드색. 반반 등급은 지나온 길 전체를 한 번만 나눈다(구간마다 줄무늬가 반복되지 않게)
+const progressStyle = computed(() => {
+  if (!form.rating) return {}
+  return {
+    '--progress-node': getTrailStepColor(form.rating),
+    '--progress-rail-v': getTrailStepRailColor(form.rating, 'vertical'),
+    '--progress-rail-h': getTrailStepRailColor(form.rating, 'horizontal'),
+  }
+})
+
+/** 지나온 구간 i(1부터)가 길 전체 그라데이션의 어느 조각을 보일지 — 구간 수 k, 위치 비율 p */
+function segmentStyle(i: number) {
+  const k = currentStep.value - 1
+  if (!form.rating || i >= currentStep.value || k < 1) return undefined
+  return { '--seg-k': k, '--seg-p': k > 1 ? `${((i - 1) / (k - 1)) * 100}%` : '0%' }
+}
+
+// 임시 저장 복원 시트 — 어떤 기록을 쓰던 중이었는지(테마·단계) 보여 준다
+const draftInfo = ref<{ step: number; room: Room | null } | null>(null)
+async function readDraftInfo() {
+  try {
+    const raw = localStorage.getItem(REVIEW_DRAFT_KEY)
+    if (!raw) return
+    const saved = JSON.parse(raw) as { form?: { roomId?: string }; currentStep?: number }
+    draftInfo.value = { step: saved.currentStep ?? 1, room: null }
+    const roomId = saved.form?.roomId
+    if (!roomId) return
+    const list = await searchRooms('')
+    rooms.value = list
+    draftInfo.value = { step: saved.currentStep ?? 1, room: list.find((r) => r.id === roomId) ?? null }
+  } catch {
+    draftInfo.value = null
+  }
+}
+const draftPosterUrl = computed(() =>
+  draftInfo.value?.room?.posterPath ? getRoomPosterUrl(draftInfo.value.room.posterPath) : null,
+)
 
 const successToggleValue = computed(() =>
   form.isSuccess === null ? '' : form.isSuccess ? 'success' : 'fail',
@@ -217,8 +286,12 @@ onMounted(async () => {
     }
   }
 
+  await nextTick()
+  observeSections()
+
   if (props.mode === 'create' && localStorage.getItem(REVIEW_DRAFT_KEY)) {
     showRestoreDialog.value = true
+    readDraftInfo()
   }
 })
 
@@ -498,6 +571,18 @@ function navigateAfterSave(reviewId: string) {
     <div v-if="showRestoreDialog" class="draft-overlay">
       <div class="draft-dialog" role="dialog" aria-modal="true" aria-labelledby="draft-dialog-title">
         <p id="draft-dialog-title" class="draft-dialog__title">이전에 작성하던 리뷰가 있어요</p>
+        <div v-if="draftInfo?.room" class="wizard-theme draft-dialog__theme">
+          <RoomPoster
+            :src="draftPosterUrl"
+            :alt="`${draftInfo.room.themeName} 포스터`"
+            size="sm"
+            :placeholder="draftInfo.room.themeName.slice(0, 1)"
+          />
+          <div class="wizard-theme__text">
+            <p class="wizard-theme__name">{{ draftInfo.room.themeName }}</p>
+            <p class="wizard-theme__vendor">{{ draftInfo.room.vendorName }} · {{ draftInfo.step }}단계까지 썼어요</p>
+          </div>
+        </div>
         <p class="draft-dialog__desc">이어서 작성하시겠어요?</p>
         <div class="draft-dialog__actions">
           <AppButton variant="secondary" block @click="clearDraft(); showRestoreDialog = false">
@@ -516,9 +601,46 @@ function navigateAfterSave(reviewId: string) {
       <IconButton label="닫고 내 기록으로" to="/">
         <XMarkIcon />
       </IconButton>
+      <!-- 모바일: 기록 중인 테마 한 줄(질문 위치를 밀지 않게 머리 줄 안에) -->
+      <p v-if="currentStep > 1 && selectedRoom" class="wizard-bar__theme">
+        <span class="wizard-bar__poster">
+          <RoomPoster :src="selectedPosterUrl" :alt="`${selectedRoom.themeName} 포스터`" size="sm" />
+        </span>
+        <!-- 테마명을 앞에 — 말줄임이 지점명부터 자르게 -->
+        <span class="wizard-bar__theme-text"><strong>{{ selectedRoom.themeName }}</strong> · {{ selectedRoom.vendorName }}</span>
+      </p>
       <span class="wizard-bar__count tnum" aria-hidden="true">{{ currentStep }} / {{ TOTAL_STEPS }}</span>
     </div>
-    <ol v-if="mode === 'create'" class="wizard-steps" aria-label="진행 단계">
+    <!-- 데스크톱 왼쪽 칼럼: 기록 중인 테마 카드 + 단계 목록(수정은 섹션 바로가기) -->
+    <div class="wizard-side">
+    <div v-if="selectedRoom" class="wizard-theme wizard-theme--side">
+      <RoomPoster
+        :src="selectedPosterUrl"
+        :alt="`${selectedRoom.themeName} 포스터`"
+        size="thumb"
+        :placeholder="selectedRoom.themeName.slice(0, 1)"
+      />
+      <div class="wizard-theme__text">
+        <p class="wizard-theme__vendor">{{ selectedRoom.vendorName }}</p>
+        <p class="wizard-theme__name">{{ selectedRoom.themeName }}</p>
+        <p v-if="mode === 'edit'" class="wizard-theme__hint">테마는 바꿀 수 없어요</p>
+      </div>
+    </div>
+    <!-- 테마를 고르기 전에도 같은 자리를 지켜 단계 목록이 내려가지 않게 -->
+    <div v-else-if="mode === 'create'" class="wizard-theme wizard-theme--side wizard-theme--slot">
+      <span class="wizard-theme__slot" aria-hidden="true"><TicketIcon /></span>
+      <div class="wizard-theme__text">
+        <p class="wizard-theme__vendor">다녀온 테마</p>
+        <p class="wizard-theme__hint">고르면 여기에 포스터와 함께 보여요</p>
+      </div>
+    </div>
+    <ol
+      v-if="mode === 'create'"
+      class="wizard-steps"
+      :class="{ 'wizard-steps--graded': !!form.rating }"
+      :style="progressStyle"
+      aria-label="진행 단계"
+    >
       <li
         v-for="i in TOTAL_STEPS"
         :key="i"
@@ -526,34 +648,37 @@ function navigateAfterSave(reviewId: string) {
         :class="{ 'is-done': i < currentStep, 'is-current': i === currentStep }"
         :aria-current="i === currentStep ? 'step' : undefined"
       >
-        <span class="wizard-steps__bar" aria-hidden="true" />
+        <span class="wizard-steps__bar" :style="segmentStyle(i)" aria-hidden="true" />
         <span class="wizard-steps__marker tnum" aria-hidden="true">
           <CheckIcon v-if="i < currentStep" />
           <template v-else>{{ i }}</template>
         </span>
         <span class="wizard-steps__label">{{ sectionShortTitles[i] }}</span>
         <span class="wizard-steps__value">
-          <template v-if="i < currentStep && stepValue(i)">
-            <span
-              v-if="i === 2 && form.rating"
-              class="wizard-steps__dot"
-              :style="{ background: getTrailStepColor(form.rating) }"
-              aria-hidden="true"
-            />{{ stepValue(i) }}
-          </template>
+          <!-- 1단계 값(테마)은 위 테마 카드가 보여 준다 -->
+          <!-- 등급은 표지·레일 색이 이미 말하므로 글자만 -->
+          <template v-if="i > 1 && i < currentStep && stepValue(i)">{{ stepValue(i) }}</template>
         </span>
       </li>
     </ol>
     <!-- 수정 모드 데스크톱: 섹션 바로가기 -->
     <nav v-if="mode === 'edit'" class="edit-sections" aria-label="수정할 섹션">
-      <a v-for="i in TOTAL_STEPS" :key="i" :href="`#edit-section-${i}`" class="edit-sections__link">
+      <a
+        v-for="i in TOTAL_STEPS"
+        :key="i"
+        :href="`#edit-section-${i}`"
+        class="edit-sections__link"
+        :class="{ 'is-active': activeSection === i }"
+        :aria-current="activeSection === i ? 'location' : undefined"
+        @click="activeSection = i"
+      >
         {{ sectionShortTitles[i] }}
       </a>
     </nav>
+    </div>
 
     <div class="review-form__main">
     <div v-if="mode === 'create'" class="wizard-head">
-      <p v-if="currentStep > 1 && selectedRoomLabel" class="wizard-head__room">{{ selectedRoomLabel }}</p>
       <h1 class="wizard-title">{{ wizardTitle }}</h1>
     </div>
 
@@ -561,13 +686,23 @@ function navigateAfterSave(reviewId: string) {
     <section v-if="mode === 'edit' || currentStep === 1" :id="mode === 'edit' ? 'edit-section-1' : undefined" class="review-form__section">
       <h2 v-if="mode === 'edit'" class="section-head">{{ sectionShortTitles[1] }}</h2>
 
-      <div class="review-form__field">
+      <div class="review-form__field" :class="{ 'review-form__field--fixed-theme': mode === 'edit' }">
+        <!-- 수정 모드 데스크톱은 왼쪽 칼럼 카드가 대신하므로 이 칸 전체를 숨긴다 -->
         <label class="review-form__label">{{ mode === 'edit' ? '지점 · 테마' : '지점 선택 *' }}</label>
         <template v-if="mode === 'edit'">
-          <p class="review-form__room-fixed">
-            {{ rooms.find((r) => r.id === form.roomId)?.vendorName }} ·
-            {{ rooms.find((r) => r.id === form.roomId)?.themeName }}
-          </p>
+          <!-- 데스크톱은 왼쪽 칼럼 카드가 보여 주므로 모바일에서만 -->
+          <div v-if="selectedRoom" class="wizard-theme">
+            <RoomPoster
+              :src="selectedPosterUrl"
+              :alt="`${selectedRoom.themeName} 포스터`"
+              size="sm"
+              :placeholder="selectedRoom.themeName.slice(0, 1)"
+            />
+            <div class="wizard-theme__text">
+              <p class="wizard-theme__vendor">{{ selectedRoom.vendorName }}</p>
+              <p class="wizard-theme__name">{{ selectedRoom.themeName }}</p>
+            </div>
+          </div>
           <p class="review-form__hint">테마는 바꿀 수 없어요</p>
         </template>
         <div v-else-if="!isNewVendor && vendors.length === 0" class="review-form__empty">
@@ -643,7 +778,7 @@ function navigateAfterSave(reviewId: string) {
 
       <div class="review-form__field">
         <label class="review-form__label">오늘의 길 *</label>
-        <TrailRatingInput v-model="form.rating" />
+        <div class="review-form__trail"><TrailRatingInput v-model="form.rating" /></div>
         <p v-if="errors.rating" class="review-form__field-error" role="alert">{{ errors.rating }}</p>
       </div>
 
@@ -849,25 +984,65 @@ function navigateAfterSave(reviewId: string) {
   color: var(--color-text-sub);
 }
 
-/* 진행 길 — 모바일은 4칸 막대, 데스크톱은 단계 목록 */
+/* 진행 길 — 모바일은 노드 4개를 잇는 레일(목록 타임라인과 같은 문법), 데스크톱은 세로 단계 목록.
+   지나온 구간·노드는 브랜드색, 지금 노드는 링, 남은 길은 회색 */
 .wizard-steps {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-1);
+  grid-template-columns: repeat(3, 1fr) auto;
+  align-items: center;
   list-style: none;
+}
+
+.wizard-steps__item {
+  display: flex;
+  align-items: center;
+}
+
+.wizard-steps__item::before {
+  content: '';
+  flex: none;
+  order: 0;
+  width: var(--node-size-sm);
+  height: var(--node-size-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  transition: background var(--transition-base), box-shadow var(--transition-base);
+}
+
+.wizard-steps__item.is-done::before {
+  background: var(--progress-node, var(--brand-500));
+}
+
+.wizard-steps__item.is-current::before {
+  background: var(--progress-node, var(--brand-500));
+  box-shadow: 0 0 0 var(--node-ring-w) var(--brand-100);
 }
 
 .wizard-steps__bar {
   display: block;
-  height: var(--space-1);
+  order: 1;
+  flex: 1;
+  height: var(--rail-w);
+  /* 노드 링 자리만 비우고 이어 붙인다(목록 레일처럼 관통) */
+  margin-inline: var(--node-ring-w);
   border-radius: var(--radius-pill);
   background: var(--color-border-strong);
   transition: background var(--transition-base);
 }
 
-.wizard-steps__item.is-done .wizard-steps__bar,
-.wizard-steps__item.is-current .wizard-steps__bar {
+.wizard-steps__item:last-child .wizard-steps__bar {
+  display: none;
+}
+
+.wizard-steps__item.is-done .wizard-steps__bar {
   background: var(--brand-500);
+}
+
+/* 등급을 고른 뒤: 지나온 구간들이 길 전체 그라데이션을 나눠 보인다 */
+.wizard-steps--graded .wizard-steps__item.is-done .wizard-steps__bar {
+  background: var(--progress-rail-h);
+  background-size: calc(var(--seg-k, 1) * 100%) 100%;
+  background-position: var(--seg-p, 0%) 0;
 }
 
 .wizard-steps__label {
@@ -1007,10 +1182,88 @@ function navigateAfterSave(reviewId: string) {
   gap: var(--space-2);
 }
 
-.wizard-head__room {
+.wizard-bar__theme {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-inline: var(--space-2);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
   color: var(--color-text-sub);
+}
+
+.wizard-bar__poster {
+  --row-poster: var(--thumb-width-xs);
+  flex: none;
+  display: flex;
+}
+
+.wizard-bar__theme-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wizard-bar__theme-text strong {
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+/* 모바일은 왼쪽 칼럼 테마 카드를 숨기고 머리 한 줄로 */
+.wizard-side {
+  display: contents;
+}
+
+.wizard-theme.wizard-theme--side {
+  display: none;
+}
+
+.wizard-theme__slot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--thumb-width-lg);
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+  background: var(--color-sunken);
+  color: var(--color-text-muted);
+}
+
+.wizard-theme__slot svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.wizard-theme__hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.draft-dialog__theme {
+  margin-block: var(--space-4);
+}
+
+.wizard-theme {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.wizard-theme__text {
+  min-width: 0;
+}
+
+.wizard-theme__vendor {
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
+}
+
+.wizard-theme__name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 
 .wizard-steps__value,
@@ -1045,7 +1298,7 @@ function navigateAfterSave(reviewId: string) {
 }
 
 .review-form__counter {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
   text-align: right;
 }
@@ -1094,7 +1347,7 @@ function navigateAfterSave(reviewId: string) {
 
 .review-form__spoiler-hint {
   padding-top: var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
@@ -1102,19 +1355,6 @@ function navigateAfterSave(reviewId: string) {
 .review-form__field-error {
   font-size: var(--text-sm);
   color: var(--color-error);
-}
-
-/* ── 고정 방 표시 ── */
-.review-form__room-fixed {
-  font-size: var(--text-md);
-  color: var(--color-text-sub);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-sunken);
-  min-height: var(--touch-min);
-  display: flex;
-  align-items: center;
 }
 
 /* ── 인라인 방 등록 ── */
@@ -1269,11 +1509,26 @@ function navigateAfterSave(reviewId: string) {
   }
 
   .edit-sections {
-    grid-area: steps;
-    position: sticky;
-    top: var(--space-8);
     display: flex;
     flex-direction: column;
+  }
+
+  .review-form__field--fixed-theme {
+    display: none;
+  }
+
+  /* 디딤돌 5개가 흩어지지 않게 */
+  .review-form__trail {
+    max-width: var(--expand-max);
+  }
+
+  .wizard-bar__count {
+    display: none;
+  }
+
+  .wizard-theme--side .wizard-theme__name {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-heavy);
   }
 
   .edit-sections__link {
@@ -1293,20 +1548,49 @@ function navigateAfterSave(reviewId: string) {
     color: var(--color-text);
   }
 
+  /* 지금 보고 있는 섹션 — 굵게 + 왼쪽 브랜드 막대(레일 굵기) */
+  .edit-sections__link.is-active {
+    border-radius: 0 var(--control-radius) var(--control-radius) 0;
+    box-shadow: inset var(--rail-w) 0 0 var(--brand-500);
+    font-weight: var(--weight-bold);
+    color: var(--color-text);
+  }
+
   .wizard-bar {
     grid-area: bar;
   }
 
-  .wizard-steps {
+  .wizard-bar__theme {
+    display: none;
+  }
+
+  .wizard-side {
     grid-area: steps;
     position: sticky;
     top: var(--space-8);
     display: flex;
     flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .wizard-theme.wizard-theme--side {
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .wizard-steps {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     gap: var(--space-4);
   }
 
+  .wizard-steps__item::before {
+    display: none;
+  }
+
   .wizard-steps__item {
+    position: relative;
     display: grid;
     grid-template-columns: var(--marker-size) 1fr;
     grid-template-rows: auto auto;
@@ -1315,7 +1599,20 @@ function navigateAfterSave(reviewId: string) {
     align-items: center;
   }
 
-  .wizard-steps__bar {
+  /* 단계 표지를 잇는 세로 레일 — 지나온 구간은 브랜드색 */
+  .wizard-steps__bar,
+  .wizard-steps__item:last-child .wizard-steps__bar {
+    display: block;
+    position: absolute;
+    left: calc(var(--marker-size) / 2 - var(--rail-w) / 2);
+    top: calc(var(--marker-size) + var(--space-1));
+    bottom: calc(var(--space-4) * -1 + var(--space-1));
+    width: var(--rail-w);
+    height: auto;
+    margin: 0;
+  }
+
+  .wizard-steps__item:last-child .wizard-steps__bar {
     display: none;
   }
 
@@ -1324,7 +1621,7 @@ function navigateAfterSave(reviewId: string) {
     place-items: center;
     width: var(--marker-size);
     height: var(--marker-size);
-    border: 1.5px solid var(--color-border-strong);
+    border: var(--border-strong-w) solid var(--color-border-strong);
     border-radius: var(--radius-pill);
     font-size: var(--text-sm);
     font-weight: var(--weight-bold);
@@ -1338,8 +1635,20 @@ function navigateAfterSave(reviewId: string) {
 
   .wizard-steps__item.is-done .wizard-steps__marker {
     border-color: transparent;
-    background: var(--color-selected-bg);
+    background: var(--progress-node, var(--color-selected-bg));
     color: var(--color-selected-text);
+  }
+
+  /* 등급을 고른 뒤 지나온 표지는 등급 색 위 흰 체크 */
+  /* 등급 색 위 체크는 디딤돌 숫자와 같은 규칙(--color-text) — 풀길 초록 위에서도 3:1 이상 */
+  .wizard-steps--graded .wizard-steps__item.is-done .wizard-steps__marker {
+    color: var(--color-text);
+  }
+
+  .wizard-steps--graded .wizard-steps__item.is-done .wizard-steps__bar {
+    background: var(--progress-rail-v);
+    background-size: 100% calc(var(--seg-k, 1) * 100%);
+    background-position: 0 var(--seg-p, 0%);
   }
 
   .wizard-steps__item.is-current .wizard-steps__marker {
@@ -1376,13 +1685,6 @@ function navigateAfterSave(reviewId: string) {
     min-height: 1.5em;
     font-size: var(--text-sm);
     color: var(--color-text-sub);
-  }
-
-  .wizard-steps__dot {
-    flex: none;
-    width: var(--dot-md);
-    height: var(--dot-md);
-    border-radius: var(--radius-pill);
   }
 
   .review-form__main {

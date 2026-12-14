@@ -151,8 +151,8 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
 
 .photo-uploader__thumb {
   position: relative;
-  width: 88px;
-  height: 88px;
+  width: var(--photo-thumb);
+  height: var(--photo-thumb);
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--color-control-border);
@@ -168,21 +168,21 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
   object-fit: cover;
 }
 
+/* 누르는 영역은 44px(모서리 칸 전체), 보이는 원은 작게 */
 .photo-uploader__remove {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--ink-1000) 60%, transparent);
-  color: var(--paper);
-  border: none;
-  cursor: pointer;
+  top: 0;
+  right: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: var(--space-1);
+  border: none;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
 }
 
 .photo-uploader__remove:disabled {
@@ -191,14 +191,17 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
 }
 
 .photo-uploader__remove-icon {
-  width: 12px;
-  height: 12px;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink-1000) 60%, transparent);
 }
 
 .photo-uploader__add {
-  width: 88px;
-  height: 88px;
-  border: 1.5px dashed var(--color-control-border);
+  width: var(--photo-thumb);
+  height: var(--photo-thumb);
+  border: var(--border-strong-w) dashed var(--color-control-border);
   border-radius: var(--radius-sm);
   background: var(--color-bg);
   cursor: pointer;
@@ -207,7 +210,7 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
@@ -217,8 +220,8 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
 }
 
 .photo-uploader__add-icon {
-  width: 22px;
-  height: 22px;
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .photo-uploader__hidden {
@@ -232,7 +235,7 @@ const canAddMore = () => !props.disabled && totalCount() < MAX_PHOTOS
 }
 
 .photo-uploader__hint {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
   margin-top: var(--space-1);
 }

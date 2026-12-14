@@ -104,7 +104,8 @@ function manyReviews() {
     const month = String((i % 12) + 1).padStart(2, '0')
     return review(i, rooms[i % rooms.length].id, (i % 5) + 1, i % 3 !== 0, i % 2 === 0, {
       id: `00000000-0000-4000-8000-0000000003${String(i).padStart(2, '0')}`,
-      visitedAt: `2025-${month}-${String((i % 27) + 1).padStart(2, '0')}`,
+      // 2026년 1~12월 — 프로필 '최근 6개월' 차트가 채워진 상태도 캡처되게
+      visitedAt: `2026-${month}-${String((i % 27) + 1).padStart(2, '0')}`,
     })
   })
 }

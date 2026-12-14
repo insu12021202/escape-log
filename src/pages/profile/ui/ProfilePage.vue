@@ -45,10 +45,12 @@ async function load() {
 
 onMounted(load)
 
+// 이름이 없으면 이메일 @ 앞부분을 제목으로, 전체 이메일은 보조 줄로
+const email = computed(() => session.user?.email ?? '')
 const displayName = computed(() => {
   const user = session.user
   if (!user) return ''
-  return user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.email ?? ''
+  return user.user_metadata?.full_name ?? user.user_metadata?.name ?? email.value.split('@')[0] ?? ''
 })
 
 const avatarLetter = computed(() => displayName.value.charAt(0).toUpperCase() || '?')
@@ -67,8 +69,24 @@ async function handleSignOut() {
       <div class="profile-page__avatar" aria-hidden="true">{{ avatarLetter }}</div>
       <div class="profile-page__who">
         <h1 class="page-title profile-page__name">{{ displayName }}</h1>
-        <p v-if="!statsLoading && !statsError" class="profile-page__sub tnum">리뷰 {{ myReviews.length }}개</p>
+        <p class="profile-page__sub tnum">
+          <!-- 데스크톱은 사이드 내비 계정 영역에 이메일이 있어 머리에서는 뺀다 -->
+          <span v-if="email" class="profile-page__email">{{ email }}</span>
+          <template v-if="!statsLoading && !statsError">
+            <span v-if="email" class="profile-page__email" aria-hidden="true"> · </span>리뷰 {{ myReviews.length }}개
+          </template>
+        </p>
       </div>
+      <!-- 데스크톱: 계정 행동은 머리 오른쪽에 조용히(모바일은 아래 메뉴) -->
+      <AppButton
+        variant="secondary"
+        size="sm"
+        class="profile-page__logout-desktop"
+        @click="showLogoutDialog = true"
+      >
+        <ArrowRightStartOnRectangleIcon class="profile-page__item-icon" aria-hidden="true" />
+        로그아웃
+      </AppButton>
     </header>
 
     <!-- 통계 -->
@@ -85,7 +103,8 @@ async function handleSignOut() {
       title="아직 통계가 없어요"
       description="리뷰를 남기면 길 분포와 성공률을 모아 보여 드려요."
     >
-      <AppButton to="/review/new">첫 리뷰 작성하기</AppButton>
+      <!-- 셸에 채운 "리뷰 쓰기"가 이미 있으니 여기는 보조 버튼(direction §2.3) -->
+      <AppButton variant="secondary" to="/review/new">첫 리뷰 작성하기</AppButton>
     </StateBlock>
 
     <!-- 메뉴 -->
@@ -140,7 +159,12 @@ async function handleSignOut() {
 }
 
 .profile-page__who {
+  flex: 1;
   min-width: 0;
+}
+
+.profile-page__logout-desktop {
+  display: none;
 }
 
 .profile-page__name {
@@ -206,14 +230,18 @@ async function handleSignOut() {
   flex: 1;
 }
 
-/* 데스크톱은 사이드 내비에 테마 찾기가 있으므로 메뉴에서 뺀다 */
+/* 데스크톱은 사이드 내비에 테마 찾기가 있고 로그아웃은 머리에 있으므로 메뉴를 통째로 뺀다 */
 @media (min-width: 1024px) {
-  .profile-page__item--mobile-only {
+  .profile-page__email {
     display: none;
   }
 
   .profile-page__menu {
-    align-self: flex-start;
+    display: none;
+  }
+
+  .profile-page__logout-desktop {
+    display: inline-flex;
   }
 }
 

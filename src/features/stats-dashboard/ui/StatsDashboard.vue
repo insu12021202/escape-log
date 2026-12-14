@@ -2,13 +2,14 @@
 import { computed } from "vue";
 import type { Review } from "@/entities/review/types";
 import type { Room } from "@/entities/room/types";
-import RadarChart from "@/shared/ui/RadarChart.vue";
+import SubMetricSummary from "@/entities/review/ui/SubMetricSummary.vue";
 import HorizontalBarChart from "./HorizontalBarChart.vue";
 import {
   TRAIL_META,
   TRAIL_STEPS,
   getTrailGrade,
   getTrailStepColor,
+  getTrailStepStackColor,
   getTrailStepLabel,
 } from "@/entities/review/lib/trail-grade";
 
@@ -48,7 +49,7 @@ const avgHeadcount = computed(() => {
   return +(sum / totalCount.value).toFixed(1);
 });
 
-/* ── Radar: 세부 지표 평균 ── */
+/* ── 세부 지표 평균 (상세와 같은 품질 막대 + 성향 척도로 표시) ── */
 
 const subMetricKeys: Array<keyof Review["subMetrics"]> = [
   "puzzleQuality",
@@ -59,18 +60,11 @@ const subMetricKeys: Array<keyof Review["subMetrics"]> = [
   "clearDifficulty",
 ];
 
-const subMetricLabels: Record<string, string> = {
-  puzzleQuality: "퍼즐 퀄리티",
-  storyDirection: "스토리",
-  setQuality: "세트 퀄리티",
-  horror: "공포도",
-  puzzleDifficulty: "퍼즐 난이도",
-  clearDifficulty: "클리어 난이도",
-};
-
-const subMetricAverages = computed(() => {
+const subMetricAverages = computed<Review["subMetrics"]>(() => {
   if (!totalCount.value)
-    return Object.fromEntries(subMetricKeys.map((k) => [k, 0]));
+    return Object.fromEntries(
+      subMetricKeys.map((k) => [k, 0]),
+    ) as unknown as Review["subMetrics"];
   const sums: Record<string, number> = {};
   const counts: Record<string, number> = {};
   for (const key of subMetricKeys) {
@@ -92,7 +86,7 @@ const subMetricAverages = computed(() => {
       const s = sums[k] ?? 0;
       return [k, c ? +(s / c).toFixed(1) : 0];
     }),
-  );
+  ) as unknown as Review["subMetrics"];
 });
 
 /* ── 장르 분포 ── */
@@ -131,15 +125,39 @@ const monthlyTrend = computed(() => {
     const ym = r.visitedAt.slice(0, 7);
     if (ym in counts) counts[ym] = (counts[ym] ?? 0) + 1;
   }
+  // 달마다 단계별(1~5) 개수 — 막대를 그 달 기록의 길 색으로 쌓는다(표시만, 계산식 동일)
+  const steps: Record<string, number[]> = Object.fromEntries(
+    months.map((m) => [m, [0, 0, 0, 0, 0]]),
+  );
+  for (const r of props.reviews) {
+    if (!r.visitedAt) continue;
+    const ym = r.visitedAt.slice(0, 7);
+    const idx = Math.round(r.rating) - 1;
+    if (ym in steps && idx >= 0 && idx < 5) steps[ym]![idx]! += 1;
+  }
   return months.map((m) => ({
-    label: m.slice(5) + "월",
+    label: Number(m.slice(5)) + "월",
     value: counts[m] ?? 0,
+    segments: (steps[m] ?? [])
+      .map((n, i) => ({ step: i + 1, n, color: getTrailStepStackColor(i + 1) }))
+      .filter((seg) => seg.n > 0),
   }));
 });
 
 const monthlyEmpty = computed(() =>
   monthlyTrend.value.every((m) => m.value === 0),
 );
+
+/** 가장 최근 방문 — 최근 6개월이 비었을 때 맥락으로 보여 준다 */
+const lastVisit = computed(() => {
+  const dates = props.reviews
+    .map((r) => r.visitedAt)
+    .filter((d): d is string => !!d)
+    .sort();
+  const last = dates[dates.length - 1];
+  // 목록 레일의 월 표지와 같은 "2026년 5월" 형식
+  return last ? `${last.slice(0, 4)}년 ${Number(last.slice(5, 7))}월` : "";
+});
 
 const monthlyMax = computed(() =>
   Math.max(...monthlyTrend.value.map((m) => m.value), 1),
@@ -208,43 +226,64 @@ const ratingDistribution = computed(() => {
 
         <section class="dashboard__panel">
           <h3 class="dashboard__panel-title">최근 6개월</h3>
-          <p v-if="monthlyEmpty" class="dashboard__empty">
-            최근 6개월 동안 다녀온 기록이 없어요
-          </p>
-          <div v-else class="monthly-chart">
+          <!-- 비어 있어도 6개월 축은 그대로 두고, 마지막 기록과 다음 행동을 한 줄로 -->
+          <div class="monthly-chart" :class="{ 'is-empty': monthlyEmpty }">
             <div
               v-for="m in monthlyTrend"
               :key="m.label"
               class="monthly-chart__col"
             >
               <span class="monthly-chart__value tnum">{{ m.value || "" }}</span>
+              <!-- 그 달 기록의 길 색으로 쌓은 막대 — 아래가 흙길, 위가 꽃길 -->
               <div
                 class="monthly-chart__bar"
                 :class="{ 'monthly-chart__bar--zero': !m.value }"
                 :style="{ height: `${(m.value / monthlyMax) * 100}%` }"
-              />
+              >
+                <span
+                  v-for="seg in m.segments"
+                  :key="seg.step"
+                  class="monthly-chart__seg"
+                  :style="{ flexGrow: seg.n, background: seg.color }"
+                />
+              </div>
               <span class="monthly-chart__label tnum">{{ m.label }}</span>
             </div>
           </div>
+          <p v-if="monthlyEmpty" class="dashboard__empty">
+            <span
+              >최근 6개월 동안 다녀온 테마가 없어요<template v-if="lastVisit"
+                >. 마지막 기록은 <span class="tnum">{{ lastVisit }}</span>이에요</template
+              >.</span
+            >
+            <RouterLink to="/" class="dashboard__empty-link">내 기록 보기</RouterLink>
+          </p>
         </section>
       </div>
 
       <div class="dashboard__col">
         <section class="dashboard__panel">
           <h3 class="dashboard__panel-title">세부 평가 평균</h3>
-          <RadarChart
+          <SubMetricSummary
             :values="subMetricAverages"
-            :labels="subMetricLabels"
-            :max="5"
+            heading-tag="h4"
+            allow-empty
+            show-tendency-value
           />
         </section>
 
         <section v-if="genreDistribution.length" class="dashboard__panel">
           <h3 class="dashboard__panel-title">장르</h3>
-          <HorizontalBarChart
-            :items="genreDistribution"
-            color="var(--brand-500)"
-          />
+          <!-- 장르는 길 분포와 경쟁하지 않게 개수가 붙은 사실 칩으로 -->
+          <ul class="dashboard__genres">
+            <li
+              v-for="g in genreDistribution"
+              :key="g.label"
+              class="dashboard__genre"
+            >
+              {{ g.label }}<span class="dashboard__genre-count tnum">{{ g.value }}</span>
+            </li>
+          </ul>
         </section>
       </div>
     </div>
@@ -329,10 +368,29 @@ const ratingDistribution = computed(() => {
 }
 
 .dashboard__empty {
-  padding: var(--space-2) 0;
-  font-size: var(--text-md);
-  text-align: center;
-  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
+}
+
+.dashboard__empty-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  margin-block: calc((var(--touch-min) - 1.5em) / -2);
+  font-weight: var(--weight-semibold);
+  color: var(--brand-600);
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+}
+
+/* 빈 6개월 — 축만 흐리게 남긴다 */
+.monthly-chart.is-empty {
+  height: calc(var(--chart-height) / 2);
 }
 
 /* 월별 세로 막대 */
@@ -361,16 +419,46 @@ const ratingDistribution = computed(() => {
 }
 
 .monthly-chart__bar {
+  display: flex;
+  flex-direction: column-reverse;
   width: 100%;
   max-width: var(--space-10);
-  min-height: 2px;
+  min-height: var(--rail-w);
+  overflow: hidden;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  background: var(--brand-500);
   transition: height var(--transition-base);
+}
+
+.monthly-chart__seg {
+  flex-basis: 0;
 }
 
 .monthly-chart__bar--zero {
   background: var(--color-border-strong);
+}
+
+.dashboard__genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.dashboard__genre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--chip-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-sunken);
+  font-size: var(--text-md);
+  color: var(--color-text);
+}
+
+.dashboard__genre-count {
+  font-weight: var(--weight-bold);
+  color: var(--color-text-sub);
 }
 
 .monthly-chart__label {
@@ -406,10 +494,21 @@ const ratingDistribution = computed(() => {
     gap: var(--space-4);
   }
 
-
+  /* 두 열 바닥을 맞춘다 — 열의 마지막 패널이 남은 높이를 채운다 */
+  .dashboard__col > .dashboard__panel:last-child {
+    flex: 1;
+  }
 
   .dashboard__panel {
     padding: var(--space-6);
+  }
+
+  .dashboard__fact {
+    padding: var(--space-5) var(--space-6);
+  }
+
+  .dashboard__fact dd {
+    font-size: var(--text-3xl);
   }
 }
 </style>

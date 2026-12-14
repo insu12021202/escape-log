@@ -89,7 +89,6 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
       transitionDelay: visible ? revealDelay : '0ms',
       '--segment': getTrailStepRailColor(rating),
       '--node': getTrailStepColor(rating),
-      '--node-ring': meta.token,
     }"
   >
     <!-- 레일 구간(이 기록의 등급 색) + 노드(등급만) -->
@@ -188,7 +187,7 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   height: var(--node-size);
   border-radius: var(--radius-pill);
   background: var(--node);
-  box-shadow: 0 0 0 3px var(--color-bg);
+  box-shadow: 0 0 0 var(--node-ring-w) var(--color-bg);
 }
 
 /* ── 기록 ── */
@@ -336,7 +335,7 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   font-weight: var(--weight-semibold);
   color: var(--brand-600);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--underline-offset);
   cursor: pointer;
 }
 

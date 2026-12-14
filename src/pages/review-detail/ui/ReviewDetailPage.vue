@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { fetchReviewById, enableSharing, deleteReview } from '@/entities/review/api'
 import { searchRooms } from '@/entities/room/api'
@@ -14,7 +14,6 @@ import type { Review } from '@/entities/review/types'
 import type { Room } from '@/entities/room/types'
 import {
   ArrowLeftIcon,
-  EllipsisHorizontalIcon,
   PencilSquareIcon,
   ShareIcon,
   TrashIcon,
@@ -23,7 +22,7 @@ import ReviewDetail from '@/features/review-detail/ui/ReviewDetail.vue'
 import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
 import ConfirmDialog from '@/shared/ui/ConfirmDialog.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
-import IconButton from '@/shared/ui/IconButton.vue'
+import MoreMenu, { type MoreMenuItem } from '@/shared/ui/MoreMenu.vue'
 import StateBlock from '@/shared/ui/StateBlock.vue'
 import { useToastStore } from '@/shared/model/toast'
 import { COMMON, CONFIRM, ERRORS, TOAST } from '@/shared/lib/messages'
@@ -43,23 +42,17 @@ const sharing = ref(false)
 const showDeleteDialog = ref(false)
 const deleting = ref(false)
 
-// 더보기 메뉴 — 파괴적 행동(삭제)을 주 행동 줄에서 내린다
-const moreOpen = ref(false)
-const moreRef = ref<HTMLElement | null>(null)
+// 더보기 메뉴 — 수정·삭제는 여기로. 주 행동 줄은 '공유하기' 하나만 남겨
+// 모바일 첫 화면에 한줄평이 들어오게 한다
+const MORE_MENU: MoreMenuItem[] = [
+  { key: 'edit', label: '리뷰 수정', icon: PencilSquareIcon },
+  { key: 'delete', label: '리뷰 삭제', icon: TrashIcon, danger: true },
+]
 
-function onDocClick(e: MouseEvent) {
-  if (moreOpen.value && moreRef.value && !moreRef.value.contains(e.target as Node)) {
-    moreOpen.value = false
-  }
-}
-
-function onDocKey(e: KeyboardEvent) {
-  if (e.key === 'Escape') moreOpen.value = false
-}
-
-function openDelete() {
-  moreOpen.value = false
-  showDeleteDialog.value = true
+function onMoreSelect(key: string) {
+  if (!review.value) return
+  if (key === 'edit') router.push(`/review/${review.value.id}/edit`)
+  else if (key === 'delete') showDeleteDialog.value = true
 }
 
 async function handleShare() {
@@ -132,14 +125,7 @@ async function load() {
 }
 
 onMounted(() => {
-  document.addEventListener('click', onDocClick)
-  document.addEventListener('keydown', onDocKey)
   load()
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', onDocClick)
-  document.removeEventListener('keydown', onDocKey)
 })
 </script>
 
@@ -151,20 +137,29 @@ onUnmounted(() => {
       </RouterLink>
     </div>
 
-    <!-- 로딩 — 요약(테마·등급·사실)과 서술 2단 골격 -->
+    <!-- 로딩 — 실제 머리(포스터 + 지점·테마)와 같은 구조의 골격, 서술은 오른쪽 열 -->
     <div v-if="loading" class="review-detail-page__skeleton" aria-busy="true">
       <div class="review-detail-page__skeleton-col">
-        <SkeletonBlock width="40%" height="16px" />
-        <SkeletonBlock width="70%" height="32px" />
-        <SkeletonBlock height="112px" border-radius="var(--radius-lg)" />
-        <SkeletonBlock height="160px" border-radius="var(--radius-lg)" />
-        <SkeletonBlock height="56px" border-radius="var(--control-radius)" />
+        <div class="review-detail-page__skeleton-hero">
+          <SkeletonBlock class="review-detail-page__skeleton-poster" width="var(--skeleton-poster)" height="auto" border-radius="var(--radius-md)" />
+          <div class="review-detail-page__skeleton-col review-detail-page__skeleton-title">
+            <SkeletonBlock width="70%" height="var(--text-md)" />
+            <SkeletonBlock width="50%" height="var(--text-3xl)" />
+            <SkeletonBlock width="40%" height="var(--text-sm)" />
+          </div>
+        </div>
+        <SkeletonBlock height="var(--skeleton-card)" border-radius="var(--radius-lg)" />
+        <SkeletonBlock height="var(--skeleton-card)" border-radius="var(--radius-lg)" />
+        <SkeletonBlock height="var(--control-height-lg)" border-radius="var(--control-radius)" />
       </div>
       <div class="review-detail-page__skeleton-col">
-        <SkeletonBlock width="85%" height="28px" />
-        <SkeletonBlock width="60%" height="28px" />
-        <SkeletonBlock height="96px" />
-        <SkeletonBlock height="200px" border-radius="var(--radius-lg)" />
+        <SkeletonBlock width="85%" height="var(--text-2xl)" />
+        <SkeletonBlock width="60%" height="var(--text-2xl)" />
+        <!-- 후기 제목 + 본문 줄 -->
+        <SkeletonBlock width="20%" height="var(--text-md)" />
+        <SkeletonBlock height="var(--text-md)" />
+        <SkeletonBlock width="80%" height="var(--text-md)" />
+        <SkeletonBlock height="var(--skeleton-card)" border-radius="var(--radius-lg)" />
       </div>
     </div>
 
@@ -172,43 +167,21 @@ onUnmounted(() => {
       v-else-if="fetchError"
       kind="error"
       title="리뷰를 불러오지 못했어요"
-      description="잠시 후 다시 시도해 주세요."
+      :description="ERRORS.retryLater"
     >
       <AppButton @click="load">다시 시도</AppButton>
     </StateBlock>
     <ReviewDetail v-else-if="review && room" :review="review" :room="room">
       <!-- 더보기는 sticky 요약 안에 둬 스크롤해도 닿는다 -->
       <template v-if="isOwner()" #tools>
-        <div ref="moreRef" class="review-detail-page__more">
-          <IconButton
-            label="더보기"
-            :aria-expanded="moreOpen"
-            aria-haspopup="menu"
-            @click="moreOpen = !moreOpen"
-          >
-            <EllipsisHorizontalIcon />
-          </IconButton>
-          <div v-if="moreOpen" class="review-detail-page__menu" role="menu">
-            <button
-              type="button"
-              role="menuitem"
-              class="review-detail-page__menu-item review-detail-page__menu-item--danger"
-              @click="openDelete"
-            >
-              <TrashIcon class="review-detail-page__menu-icon" aria-hidden="true" />
-              리뷰 삭제
-            </button>
-          </div>
+        <div class="review-detail-page__more">
+          <MoreMenu label="더보기" :items="MORE_MENU" @select="onMoreSelect" />
         </div>
       </template>
       <template v-if="isOwner()" #actions>
         <AppButton size="lg" block :loading="sharing" @click="handleShare">
           <ShareIcon class="review-detail-page__btn-icon" aria-hidden="true" />
           공유하기
-        </AppButton>
-        <AppButton variant="secondary" block :to="`/review/${review.id}/edit`">
-          <PencilSquareIcon class="review-detail-page__btn-icon" aria-hidden="true" />
-          수정하기
         </AppButton>
       </template>
     </ReviewDetail>
@@ -272,42 +245,6 @@ onUnmounted(() => {
   margin-right: calc(var(--space-2) * -1);
 }
 
-.review-detail-page__menu {
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  right: 0;
-  z-index: 20;
-  min-width: var(--menu-min-width);
-  padding: var(--space-1);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-pop);
-}
-
-.review-detail-page__menu-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: var(--touch-min);
-  padding: 0 var(--space-3);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: none;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.review-detail-page__menu-item:hover {
-  background: var(--color-sunken);
-}
-
-.review-detail-page__menu-item--danger {
-  color: var(--color-error);
-}
-
-.review-detail-page__menu-icon,
 .review-detail-page__btn-icon {
   width: var(--icon-sm);
   height: var(--icon-sm);
@@ -325,7 +262,27 @@ onUnmounted(() => {
   gap: var(--space-3);
 }
 
+.review-detail-page__skeleton-hero {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.review-detail-page__skeleton-poster {
+  --skeleton-poster: var(--poster-width);
+  flex: none;
+  aspect-ratio: 2 / 3;
+}
+
+.review-detail-page__skeleton-title {
+  flex: 1;
+}
+
 @media (min-width: 1024px) {
+  .review-detail-page__skeleton-poster {
+    --skeleton-poster: var(--poster-width-lg);
+  }
+
   .review-detail-page__skeleton {
     display: grid;
     grid-template-columns: var(--detail-aside-width) minmax(0, 1fr);

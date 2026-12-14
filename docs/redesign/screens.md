@@ -11,10 +11,10 @@
 |---|---|---|---|---|---|
 | 0 | `foundation` | 전 화면 (회귀 확인) | `app/styles/global.css`, `shared/ui/*`, `widgets/layout/AppLayout.vue` | 🛠 통과(PR 대기) | |
 | 1 | `list` | `list-mine` `list-all` `list-filtered` | `pages/review-list`, `features/review-list/*`, `entities/review/ui/TrailDots·SpeedBadge` | 🛠 통과 8.0 (PR 대기) | `feature/redesign-list` |
-| 2 | `detail` | `detail` `detail-spoiler` `detail-noposter` `shared` | `pages/review-detail`, `pages/shared-review`, `features/review-detail/ReviewDetail.vue` | ⚠ 미통과 7.9 (PR 대기) | `feature/redesign-detail` |
-| 3 | `create` | `create-step1~4` `create-draft-prompt` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | ⚠ 미통과 7.4 (PR 대기) | `feature/redesign-create` |
-| 4 | `room-search` | `room-search` | `pages/room-search`, `shared/ui/PosterPicker` | ⚠ 미통과 7.1 (PR 대기) | `feature/redesign-room-search` |
-| 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `shared/ui/RadarChart·StatCard` | ⚠ 미통과 7.1 (PR 대기) | `feature/redesign-profile` |
+| 2 | `detail` | `detail` `detail-spoiler` `detail-noposter` `detail-menu` `shared` | `pages/review-detail`, `pages/shared-review`, `features/review-detail/ReviewDetail.vue` | ✅ 통과 8.0 (polish-2) | `feature/redesign-detail` → `feature/redesign-polish-2` |
+| 3 | `create` | `create-step1~4` `create-draft-prompt` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | ⚠ 미통과 7.7 (polish-2 3회, 차단은 해소) | `feature/redesign-create` → `feature/redesign-polish-2` |
+| 4 | `room-search` | `room-search` `room-search-menu` `room-search-menu-bottom` | `pages/room-search`, `shared/ui/PosterPicker` | ⚠ 미통과 7.4 (polish-2 3회, B 천장 — 범위 밖 데이터 필요) | `feature/redesign-room-search` → `feature/redesign-polish-2` |
+| 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `entities/review/ui/SubMetricSummary`, `shared/ui/StatCard` | ⚠ 미통과 7.9 (polish-2 3회) | `feature/redesign-profile` → `feature/redesign-polish-2` |
 | 6 | `login` | `login` | `pages/login` | ✅ 통과 8.0 (PR 대기) | `feature/redesign-login` |
 | 7 | `policy` | `terms` `privacy` | `pages/policy/*` | ✅ 통과 8.0 (PR 대기) | `feature/redesign-policy` |
 
@@ -29,11 +29,14 @@
 | `detail` | `/review/:id` | ● | | ● | ● | | ● |
 | `detail-spoiler` | `/review/:id` (스포일러) | ● | | | | | |
 | `detail-noposter` | `/review/:id` (포스터 없음) | ● | | | | | |
+| `detail-menu` | `/review/:id` (더보기 펼침) | ● | | | | | |
 | `create-step1` | `/review/new` | ● | ● | | | | |
 | `create-draft-prompt` | `/review/new` (임시 저장 복원 시트) | ● | | | | | |
 | `create-step2~4` | `/review/new` (임시 저장으로 단계 진입) | ● | | | | | |
 | `edit` | `/review/:id/edit` | ● | | | | | |
-| `room-search` | `/room/search` | ● | ● | | ● | | |
+| `room-search` | `/room/search` | ● | ● | ● | ● | | |
+| `room-search-menu` | `/room/search` (행 더보기 열림) | ● | | | | | |
+| `room-search-menu-bottom` | `/room/search` (마지막 행 더보기 — 위로 열림) | ● | | | | | |
 | `shared` | `/share/:token` | ● | | | ● | | |
 | `profile` | `/profile` | ● | ● | | | ● | |
 | `author` | `/author/:id` | ● | | | | | |

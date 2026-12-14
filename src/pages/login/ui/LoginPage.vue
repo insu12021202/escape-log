@@ -494,7 +494,7 @@ function toggleMode() {
   font-weight: var(--weight-semibold);
   color: var(--brand-600);
   text-decoration: underline;
-  text-underline-offset: var(--rail-w);
+  text-underline-offset: var(--underline-offset);
 }
 
 .login__link-btn {
@@ -511,7 +511,7 @@ function toggleMode() {
 
 .login__link-btn:hover {
   text-decoration: underline;
-  text-underline-offset: var(--rail-w);
+  text-underline-offset: var(--underline-offset);
 }
 
 .login__divider {
