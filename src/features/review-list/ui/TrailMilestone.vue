@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, type ComponentPublicInstance } from 'vue'
 import SpeedBadge from '@/entities/review/ui/SpeedBadge.vue'
+import RoomPoster from '@/entities/room/ui/RoomPoster.vue'
 import { formatVisitedDate } from '@/shared/lib/date'
 import { hasRevealedSpoiler, markSpoilerRevealed } from '@/shared/lib/spoiler'
 import {
@@ -96,8 +97,10 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
       <span class="trail-milestone__node" />
     </span>
 
+    <!-- 배치는 grid 영역으로: 모바일은 포스터가 머리·메타 옆, 데스크톱은 한줄평까지 옆.
+         날짜는 결과와 같은 메타 줄에 둬 포스터 유무와 상관없이 같은 자리에서 읽힌다 -->
     <div class="trail-milestone__card">
-      <div class="trail-milestone__content">
+      <div class="trail-milestone__heading">
         <div class="trail-milestone__head">
           <!-- 노드·레일이 이미 등급 색을 말하므로 여기서는 이름만(인생테마는 특별형이라 칩) -->
           <span
@@ -108,28 +111,27 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
           <span v-else class="trail-milestone__grade">{{ gradeLabel }}</span>
           <span v-if="!isSuccess" class="trail-milestone__fail">실패</span>
           <SpeedBadge :remaining-minutes="remainingMinutes" :is-success="isSuccess" />
-          <time v-if="visitedAt" class="trail-milestone__date tnum" :datetime="visitedAt">
-            {{ formatVisitedDate(visitedAt) }}
-          </time>
         </div>
 
         <h3 class="trail-milestone__theme">{{ themeName }}</h3>
         <p v-if="place" class="trail-milestone__place">{{ place }}</p>
-
-        <div v-if="hasSpoiler && !revealed" class="trail-milestone__spoiler">
-          <span>스포일러가 있어요</span>
-          <button type="button" class="trail-milestone__spoiler-btn" @click.prevent.stop="reveal">
-            한줄평 보기
-          </button>
-        </div>
-        <p v-else-if="summary" class="trail-milestone__summary">{{ summary }}</p>
-
-        <p v-if="outcome" class="trail-milestone__outcome tnum">{{ outcome }}</p>
       </div>
 
-      <div v-if="posterUrl" class="trail-milestone__poster">
-        <img :src="posterUrl" :alt="`${themeName} 포스터`" loading="lazy" />
+      <p v-if="outcome || visitedAt" class="trail-milestone__meta tnum">
+        <span v-if="outcome">{{ outcome }}</span>
+        <span v-if="outcome && visitedAt" aria-hidden="true"> · </span>
+        <time v-if="visitedAt" :datetime="visitedAt">{{ formatVisitedDate(visitedAt) }}</time>
+      </p>
+
+      <RoomPoster :src="posterUrl" :alt="`${themeName} 포스터`" class="trail-milestone__poster" />
+
+      <div v-if="hasSpoiler && !revealed" class="trail-milestone__spoiler">
+        <span>스포일러가 있어요</span>
+        <button type="button" class="trail-milestone__spoiler-btn" @click.prevent.stop="reveal">
+          한줄평 보기
+        </button>
       </div>
+      <p v-else-if="summary" class="trail-milestone__summary">{{ summary }}</p>
     </div>
   </RouterLink>
 </template>
@@ -193,9 +195,13 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 .trail-milestone__card {
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'heading poster'
+    'meta    poster'
+    'summary summary';
   margin-bottom: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-lg);
@@ -215,9 +221,32 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   box-shadow: 0 0 0 2px var(--brand-500);
 }
 
-.trail-milestone__content {
-  flex: 1;
+.trail-milestone__card:has(.room-poster) {
+  column-gap: var(--space-4);
+}
+
+.trail-milestone__heading {
+  grid-area: heading;
   min-width: 0;
+}
+
+.trail-milestone__poster {
+  grid-area: poster;
+  align-self: start;
+}
+
+/* 메타(결과·날짜)는 포스터 밑선에 붙여 머리 아래 빈 띠를 채운다 */
+.trail-milestone__meta {
+  grid-area: meta;
+  align-self: end;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
+}
+
+.trail-milestone__summary,
+.trail-milestone__spoiler {
+  grid-area: summary;
 }
 
 .trail-milestone__head {
@@ -257,11 +286,6 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   font-weight: var(--weight-bold);
 }
 
-.trail-milestone__date {
-  margin-left: auto;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
 
 .trail-milestone__theme {
   font-size: var(--text-lg);
@@ -316,28 +340,6 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   cursor: pointer;
 }
 
-.trail-milestone__outcome {
-  margin-top: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--color-text-sub);
-}
-
-.trail-milestone__poster {
-  flex: none;
-  width: var(--thumb-width);
-  aspect-ratio: 2 / 3;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--color-sunken);
-}
-
-.trail-milestone__poster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 @media (min-width: 1024px) {
   .trail-milestone__card {
     padding: var(--space-5);
@@ -347,8 +349,17 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
     font-size: var(--text-xl);
   }
 
-  .trail-milestone__poster {
-    width: var(--thumb-width-lg);
+  /* 데스크톱은 폭이 넉넉해 한줄평까지 포스터 옆에 — 남는 높이는 한줄평 칸이 받는다 */
+  .trail-milestone__card {
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'heading poster'
+      'meta    poster'
+      'summary poster';
+  }
+
+  .trail-milestone__meta {
+    align-self: start;
   }
 }
 

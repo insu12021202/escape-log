@@ -146,7 +146,9 @@
   --detail-aside-width: 400px;
   --metric-label-width: 96px;
   --menu-min-width: 180px;
-  --poster-width: 80px;
+  /* 포스터 — 방탈출 기록의 핵심 시각 요소. 상세 머리는 크게, 목록 카드는 훑어볼 만큼 */
+  --poster-width: 120px;
+  --poster-width-lg: 144px;
   /* 지금이 아닌 등급 칸을 옅게 */
   --trail-dim-opacity: 0.3;
   /* 리뷰 쓰기 — 입력 열 최대 폭, 단계 목록 폭, 하단 '이전' 최소 폭, 시트 폭 */
@@ -156,7 +158,8 @@
   --dialog-width: 400px;
   --expand-max: 400px;
   --region-input-width: 120px;
-  --thumb-width-sm: 40px;
+  --thumb-width-sm: 48px;
+  --thumb-width-sm-lg: 64px;
   --bar-label-width: 72px;
   --bar-height: 12px;
   --radar-max: 440px;
@@ -180,8 +183,8 @@
   --node-size: 16px;
   --marker-height: 28px;
   --dot-sm: 8px;
-  --thumb-width: 56px;
-  --thumb-width-lg: 64px;
+  --thumb-width: 76px;
+  --thumb-width-lg: 112px;
   --content-max: 760px;
   --content-wide: 1200px;
   --control-height-lg: 56px;
@@ -201,6 +204,9 @@
   --shadow-raised: 0 6px 16px rgba(23, 103, 90, 0.24);
   --shadow-pop: 0 8px 24px rgba(24, 32, 28, 0.12), 0 1px 3px rgba(24, 32, 28, 0.08);
   --shadow-modal: 0 20px 56px rgba(24, 32, 28, 0.2);
+  /* 포스터 안쪽 테두리 — 밝은 포스터는 경계가 서고 어두운 포스터에서는 묻힌다 */
+  --poster-edge: rgba(24, 32, 28, 0.12);
+  --shadow-poster: 0 6px 14px rgba(24, 32, 28, 0.14), 0 1px 3px rgba(24, 32, 28, 0.08);
   /* 호환 별칭 */
   --shadow-card: none;
   --shadow-card-hover: 0 0 0 1px var(--color-border-strong);

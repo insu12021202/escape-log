@@ -21,7 +21,7 @@ import { chromium } from 'playwright'
 import { readFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { screens, viewports } from './screens.mjs'
-import { makeSession, dataset, sharedRow, wizardDraft, SHARE_TOKEN } from './fixtures.mjs'
+import { makeSession, dataset, sharedRow, wizardDraft, posterSvg, SHARE_TOKEN } from './fixtures.mjs'
 
 const DRAFT_KEY = 'escape-log:review-draft'
 
@@ -93,7 +93,12 @@ async function stubSupabase(context, state) {
     if (p.startsWith('/auth/v1/token')) return json(makeSession())
     if (p.startsWith('/auth/v1/user')) return json(makeSession().user)
     if (p.startsWith('/auth/v1/')) return json({})
-    if (p.startsWith('/storage/')) return route.fulfill({ status: 404, body: '' })
+    if (p.startsWith('/storage/')) {
+      // 테마 포스터: .../room-posters/<roomId>/poster.svg → 테마별 가짜 포스터. 그 밖(리뷰 사진 등)은 404
+      const m = p.match(/\/object\/public\/[^/]+\/(r\d+)\/poster\.svg$/)
+      if (m) return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: posterSvg(m[1]) })
+      return route.fulfill({ status: 404, body: '' })
+    }
 
     if (p.startsWith('/rest/v1/')) {
       if (state === 'loading') return new Promise(() => {}) // 영원히 대기 → 스켈레톤/스피너 노출

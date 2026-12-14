@@ -20,6 +20,7 @@ const resumeDraft = async (page) => {
 
 const DETAIL_ID = '00000000-0000-4000-8000-000000000101'
 const SPOILER_ID = '00000000-0000-4000-8000-000000000104'
+const NO_POSTER_ID = '00000000-0000-4000-8000-000000000105'
 
 export const screens = [
   { id: 'login', path: '/login', auth: false, states: ['default'] },
@@ -36,6 +37,7 @@ export const screens = [
   },
   { id: 'detail', path: `/review/${DETAIL_ID}`, states: ['default', 'long', 'loading', 'error'] },
   { id: 'detail-spoiler', path: `/review/${SPOILER_ID}`, states: ['default'] },
+  { id: 'detail-noposter', path: `/review/${NO_POSTER_ID}`, states: ['default'] },
   { id: 'create-step1', path: '/review/new', states: ['default', 'empty'] },
   { id: 'create-draft-prompt', path: '/review/new', draft: 2, frames: 1, states: ['default'] },
   { id: 'create-step2', path: '/review/new', draft: 2, prepare: resumeDraft, states: ['default'] },

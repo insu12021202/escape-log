@@ -31,11 +31,14 @@ const vendors = [
   { id: 'v4', name: '셜록홈즈 잠실점', region: '잠실' },
 ]
 
+// 포스터는 방탈출 기록의 핵심 시각 요소다. r1~r4는 포스터가 있고, r5는 없는 경우를 확인하려고 비워 둔다.
+// r4는 긴 테마명 + 포스터 조합(상세 머리 줄바꿈 확인용, detail-spoiler 화면).
+// 이미지는 capture.mjs가 Storage 요청에 posterSvg()로 응답한다.
 const rooms = [
-  { id: 'r1', vendor_id: 'v1', theme_name: '괴록', poster_path: null, created_at: '2026-05-01T00:00:00Z' },
-  { id: 'r2', vendor_id: 'v2', theme_name: '제로타임', poster_path: null, created_at: '2026-04-01T00:00:00Z' },
-  { id: 'r3', vendor_id: 'v3', theme_name: '마지막그날', poster_path: null, created_at: '2026-03-01T00:00:00Z' },
-  { id: 'r4', vendor_id: 'v1', theme_name: '엔드게임', poster_path: null, created_at: '2026-02-01T00:00:00Z' },
+  { id: 'r1', vendor_id: 'v1', theme_name: '괴록', poster_path: 'r1/poster.svg', created_at: '2026-05-01T00:00:00Z' },
+  { id: 'r2', vendor_id: 'v2', theme_name: '제로타임', poster_path: 'r2/poster.svg', created_at: '2026-04-01T00:00:00Z' },
+  { id: 'r3', vendor_id: 'v3', theme_name: '마지막그날', poster_path: 'r3/poster.svg', created_at: '2026-03-01T00:00:00Z' },
+  { id: 'r4', vendor_id: 'v1', theme_name: '엔드게임: 사라진 연구소의 마지막 밤', poster_path: 'r4/poster.svg', created_at: '2026-02-01T00:00:00Z' },
   { id: 'r5', vendor_id: 'v4', theme_name: '어느 겨울밤의 초대장', poster_path: null, created_at: '2026-01-01T00:00:00Z' },
 ].map((r) => ({ ...r, vendors: vendors.find((v) => v.id === r.vendor_id) }))
 
@@ -137,7 +140,7 @@ export function sharedRow(r) {
     vendor_name: room.vendors.name,
     theme_name: room.theme_name,
     region: room.vendors.region,
-    poster_path: null,
+    poster_path: room.poster_path,
     overall_rating: r.overall_rating,
     one_liner: r.one_liner,
     puzzle_quality: r.puzzle_quality,
@@ -179,4 +182,27 @@ export function wizardDraft(step) {
       visibility: 'group',
     },
   }
+}
+
+const POSTER_PALETTES = {
+  r1: ['#1d1a2e', '#5b2a4a', '#f3c7a8'],
+  r2: ['#0d2433', '#1f6f8b', '#d8f3ff'],
+  r3: ['#2a1d12', '#8a4b20', '#ffe1b8'],
+  r4: ['#151515', '#7a1f1f', '#f2d4d4'],
+}
+
+/** 테마별 가짜 포스터 (2:3 SVG). 실제 포스터처럼 어두운 배경 + 큰 제목 */
+export function posterSvg(roomId) {
+  const room = rooms.find((r) => r.id === roomId) ?? rooms[0]
+  const [bg, mid, ink] = POSTER_PALETTES[room.id] ?? POSTER_PALETTES.r1
+  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${mid}"/><stop offset="1" stop-color="${bg}"/></linearGradient>
+<radialGradient id="l" cx="0.7" cy="0.3" r="0.6"><stop offset="0" stop-color="${ink}" stop-opacity="0.35"/><stop offset="1" stop-color="${ink}" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="600" fill="url(#g)"/><rect width="400" height="600" fill="url(#l)"/>
+<circle cx="280" cy="200" r="90" fill="none" stroke="${ink}" stroke-opacity="0.25" stroke-width="2"/>
+<path d="M60 420 L200 300 L340 420" fill="none" stroke="${ink}" stroke-opacity="0.3" stroke-width="3"/>
+<text x="40" y="500" font-family="sans-serif" font-size="${Math.min(56, Math.floor(620 / room.theme_name.length))}" font-weight="800" fill="${ink}">${esc(room.theme_name)}</text>
+<text x="42" y="545" font-family="sans-serif" font-size="20" fill="${ink}" fill-opacity="0.75">${esc(room.vendors.name)}</text>
+</svg>`
 }
