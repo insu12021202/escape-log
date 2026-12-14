@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useAttrs } from 'vue'
 import SpeedBadge from '@/entities/review/ui/SpeedBadge.vue'
+import RoomPoster from '@/entities/room/ui/RoomPoster.vue'
 import { formatVisitedDate } from '@/shared/lib/date'
 import { hasRevealedSpoiler, markSpoilerRevealed } from '@/shared/lib/spoiler'
 import {
@@ -59,7 +60,9 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
     class="review-card"
     :style="{ '--grade-bar': getTrailStepRailColor(rating) }"
   >
-    <div class="review-card__body">
+    <!-- 배치는 grid 영역으로: 모바일은 포스터가 머리·메타 옆, 데스크톱은 한줄평까지 옆.
+         날짜는 결과와 같은 메타 줄에 둬 포스터 유무와 상관없이 같은 자리에서 읽힌다 -->
+    <div class="review-card__heading">
       <div class="review-card__head">
         <span
           class="review-card__grade"
@@ -70,9 +73,6 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
         >{{ gradeLabel }}</span>
         <span v-if="!isSuccess" class="review-card__fail">실패</span>
         <SpeedBadge :remaining-minutes="remainingMinutes" :is-success="isSuccess" />
-        <time v-if="visitedAt" class="review-card__date tnum" :datetime="visitedAt">
-          {{ formatVisitedDate(visitedAt) }}
-        </time>
       </div>
 
       <h3 class="review-card__theme">{{ themeName }}</h3>
@@ -80,24 +80,27 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
         {{ place }}<template v-if="authorName">
           <span aria-hidden="true"> · </span>{{ authorName }}</template>
       </p>
-
-      <div v-if="hasSpoiler && !revealed" class="review-card__spoiler">
-        <span>스포일러가 있어요</span>
-        <button type="button" class="review-card__spoiler-btn" @click.prevent.stop="reveal">
-          한줄평 보기
-        </button>
-      </div>
-      <p v-else-if="summary" class="review-card__summary">{{ summary }}</p>
-
-      <div v-if="outcome || visibleTags.length" class="review-card__foot">
-        <span v-if="outcome" class="review-card__outcome tnum">{{ outcome }}</span>
-        <span v-for="tag in visibleTags" :key="tag" class="review-card__tag">{{ tag }}</span>
-        <span v-if="extraTagCount > 0" class="review-card__tag">+{{ extraTagCount }}</span>
-      </div>
     </div>
 
-    <div v-if="posterUrl" class="review-card__poster">
-      <img :src="posterUrl" :alt="`${themeName} 포스터`" loading="lazy" />
+    <p v-if="outcome || visitedAt" class="review-card__meta tnum">
+      <span v-if="outcome">{{ outcome }}</span>
+      <span v-if="outcome && visitedAt" aria-hidden="true"> · </span>
+      <time v-if="visitedAt" :datetime="visitedAt">{{ formatVisitedDate(visitedAt) }}</time>
+    </p>
+
+    <RoomPoster :src="posterUrl" :alt="`${themeName} 포스터`" class="review-card__poster" />
+
+    <div v-if="hasSpoiler && !revealed" class="review-card__spoiler">
+      <span>스포일러가 있어요</span>
+      <button type="button" class="review-card__spoiler-btn" @click.prevent.stop="reveal">
+        한줄평 보기
+      </button>
+    </div>
+    <p v-else-if="summary" class="review-card__summary">{{ summary }}</p>
+
+    <div v-if="visibleTags.length" class="review-card__foot">
+      <span v-for="tag in visibleTags" :key="tag" class="review-card__tag">{{ tag }}</span>
+      <span v-if="extraTagCount > 0" class="review-card__tag">+{{ extraTagCount }}</span>
     </div>
   </RouterLink>
 </template>
@@ -105,9 +108,14 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
 <style scoped>
 .review-card {
   position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    'heading poster'
+    'meta    poster'
+    'summary summary'
+    'foot    foot';
   padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -138,9 +146,36 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   box-shadow: 0 0 0 2px var(--brand-500);
 }
 
-.review-card__body {
-  flex: 1;
+.review-card:has(.room-poster) {
+  column-gap: var(--space-4);
+}
+
+.review-card__heading {
+  grid-area: heading;
   min-width: 0;
+}
+
+.review-card__poster {
+  grid-area: poster;
+  align-self: start;
+}
+
+/* 메타(결과·날짜)는 포스터 밑선에 붙여 머리 아래 빈 띠를 채운다 */
+.review-card__meta {
+  grid-area: meta;
+  align-self: end;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
+}
+
+.review-card__summary,
+.review-card__spoiler {
+  grid-area: summary;
+}
+
+.review-card__foot {
+  grid-area: foot;
 }
 
 .review-card__head {
@@ -167,11 +202,6 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   color: var(--color-error);
 }
 
-.review-card__date {
-  margin-left: auto;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
 
 .review-card__theme {
   font-size: var(--text-lg);
@@ -235,11 +265,6 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   margin-top: var(--space-3);
 }
 
-.review-card__outcome {
-  font-size: var(--text-sm);
-  color: var(--color-text-sub);
-  margin-right: var(--space-1);
-}
 
 .review-card__tag {
   display: inline-flex;
@@ -252,22 +277,6 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
   color: var(--color-text-sub);
 }
 
-.review-card__poster {
-  flex: none;
-  width: var(--thumb-width);
-  aspect-ratio: 2 / 3;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--color-sunken);
-}
-
-.review-card__poster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 @media (min-width: 1024px) {
   .review-card {
     padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
@@ -277,8 +286,18 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
     font-size: var(--text-xl);
   }
 
-  .review-card__poster {
-    width: var(--thumb-width-lg);
+  /* 데스크톱은 폭이 넉넉해 한줄평까지 포스터 옆에 — 남는 높이는 한줄평 칸이 받는다 */
+  .review-card {
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      'heading poster'
+      'meta    poster'
+      'summary poster'
+      'foot    foot';
+  }
+
+  .review-card__meta {
+    align-self: start;
   }
 }
 </style>

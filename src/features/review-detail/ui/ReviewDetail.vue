@@ -4,6 +4,7 @@ import { LockClosedIcon, XMarkIcon, ChevronLeftIcon, ChevronRightIcon } from '@h
 import type { Review } from '@/entities/review/types'
 import type { Room } from '@/entities/room/types'
 import SpeedBadge from '@/entities/review/ui/SpeedBadge.vue'
+import RoomPoster from '@/entities/room/ui/RoomPoster.vue'
 import {
   TRAIL_STEPS,
   getTrailMeta,
@@ -64,8 +65,6 @@ function revealSpoiler() {
   markSpoilerRevealed(props.review.id)
 }
 
-// 포스터 로드 실패 시 깨진 이미지 대신 숨김 (텍스트만 노출)
-const posterFailed = ref(false)
 const spoilerLocked = computed(
   () => props.review.hasSpoiler && !spoilerRevealed.value,
 )
@@ -126,21 +125,20 @@ onUnmounted(() => {
     <!-- 왼쪽(데스크톱 sticky): 테마 → 등급 사다리 → 사실 → 행동 -->
     <div class="review-detail__summary">
       <header class="review-detail__hero">
+        <!-- 포스터가 있으면 머리의 주인공: 왼쪽에 크게. 없거나 못 불러오면 글이 폭을 쓴다 -->
+        <RoomPoster
+          :src="room.posterPath ? getRoomPosterUrl(room.posterPath) : null"
+          :alt="`${room.themeName} 포스터`"
+          size="hero"
+        />
         <div class="review-detail__hero-text">
           <div class="review-detail__vendor-row">
             <p class="review-detail__vendor">{{ room.vendorName }}</p>
-            <slot name="tools" />
+            <div class="review-detail__tools"><slot name="tools" /></div>
           </div>
           <h1 class="review-detail__theme">{{ room.themeName }}</h1>
           <p v-if="place" class="review-detail__place tnum">{{ place }}</p>
         </div>
-        <img
-          v-if="room.posterPath && !posterFailed"
-          :src="getRoomPosterUrl(room.posterPath)"
-          :alt="`${room.themeName} 포스터`"
-          class="review-detail__poster"
-          @error="posterFailed = true"
-        />
       </header>
 
       <!-- 등급 사다리: 5단계 길 중 이 기록의 칸만 색으로 -->
@@ -406,13 +404,39 @@ onUnmounted(() => {
   color: var(--color-text-muted);
 }
 
-.review-detail__poster {
-  flex: none;
-  width: var(--poster-width);
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  background: var(--color-sunken);
+/* 포스터가 있으면 지점·테마명·장소를 한 묶음으로 포스터 밑선에 붙이고,
+   더보기만 머리 오른쪽 위 모서리에 따로 둔다. 글이 더보기 밑으로 들어가지 않게 위 여백을 남긴다 */
+.review-detail__hero:has(.room-poster) {
+  position: relative;
+  align-items: stretch;
+}
+
+.review-detail__hero:has(.room-poster) .review-detail__hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: var(--touch-min);
+}
+
+/* 더보기가 없는 화면(공유 받은 화면)은 위 여백을 두지 않는다 */
+.review-detail__hero:has(.room-poster):has(.review-detail__tools:empty) .review-detail__hero-text {
+  padding-top: 0;
+}
+
+/* 포스터 옆 좁은 글 칸 — 긴 테마명은 줄 길이를 고르게 */
+.review-detail__hero:has(.room-poster) .review-detail__theme {
+  text-wrap: balance;
+}
+
+.review-detail__hero:has(.room-poster) .review-detail__vendor-row {
+  min-height: 0;
+  margin-top: 0;
+}
+
+.review-detail__hero:has(.room-poster) .review-detail__tools {
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 
 /* ── 등급 사다리 ── */
@@ -503,7 +527,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
 }
 
