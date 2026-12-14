@@ -85,12 +85,13 @@ const maxValue = computed(() => Math.max(...props.items.map((i) => i.value), 1))
   color: var(--color-text);
 }
 
+/* 라벨 열은 세부 평가(SubMetricSummary)와 같은 폭·정렬·크기 — 프로필 패널끼리 한 문법 */
 .h-bar-chart__label {
   flex-shrink: 0;
-  width: var(--bar-label-width);
-  font-size: var(--text-sm);
-  color: var(--color-text-sub);
-  text-align: right;
+  width: var(--metric-label-width);
+  font-size: var(--text-md);
+  color: var(--color-text);
+  text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -113,9 +114,9 @@ const maxValue = computed(() => Math.max(...props.items.map((i) => i.value), 1))
 
 .h-bar-chart__count {
   flex-shrink: 0;
-  width: var(--space-8);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  width: var(--metric-value-width);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
   color: var(--color-text);
   text-align: right;
 }
