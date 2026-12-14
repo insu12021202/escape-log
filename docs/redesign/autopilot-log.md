@@ -21,7 +21,7 @@
   - [x] profile — `feature/redesign-profile` — 3회차 **미통과 7.1** (6.8 → 7.0 → 7.1), 최고 회차 코드 유지
   - [x] login — `feature/redesign-login` — 3회차 **통과 8.0** (7.1 → 7.8 → 8.0)
   - [x] policy — `feature/redesign-policy` — 3회차 **통과 8.0** (6.6 → 7.3 → 8.0)
-- [ ] 5. 마감 — `feature/redesign-final` · `audit-final.md` · `autopilot-report.md` · PR
+- [x] 5. 마감 — `feature/redesign-final` · `audit-final.md` · `autopilot-report.md` · PR — 재진단 평균 4.0 → 7.4, 차단 0
 
 ## 결정 기록
 
@@ -69,3 +69,6 @@
 | 12-14 03:1x | 4·policy | 약관·개인정보를 공용 `PolicyDocument`(같은 슬라이스)로 묶고 본문 문구는 그대로 | 법적 문서 문구 변경은 범위 밖. 틀만 바꿈 |
 | 12-14 03:2x | 4·policy | 공개 셸(PublicLayout)에 넓은 변형 추가 — `route.meta.wide`인 약관·개인정보만, 폭은 목차+간격+문서(`--doc-shell`) | 1회차: 760 셸 안에서 본문이 490으로 줄어 퇴행. 로그인은 기존 폭 유지 |
 | 12-14 03:3x | 4·policy | 3회차 8.0 통과 | — |
+| 12-14 04:0x | 5 | 최종 재진단: 6개 묶음 평가자 + 일관성 평가자 병렬. 평균 7.4, 일관성 6.7 | 재진단 점수가 스프린트 점수보다 0.1~0.4 낮음(진단 모드는 계약 밖까지 봄). 판정은 스프린트 점수로 기록 |
+| 12-14 04:0x | 5 | 목록 정렬 키(created_at vs 보이는 visited_at), 임시 저장 지점 id 누락, 등급 쉬운 말 충돌은 고치지 않고 후속 이슈로 | 데이터 흐름·API·SSOT 결정이 필요한 변경이라 자동 실행 범위 밖 |
+| 12-14 04:1x | 5 | 브랜치 11개 푸시, 쌓인 PR 생성(머지 안 함) | 사전 허락 범위 |
