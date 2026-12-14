@@ -142,6 +142,15 @@
   --header-height: 56px;
   --tabbar-height: 64px;
   --sidebar-width: 248px;
+  --aside-width: 320px;
+  /* 목록 타임라인 레일 — 중심 x와 굵기 */
+  --rail-x: 11px;
+  --rail-w: 3px;
+  --node-size: 16px;
+  --marker-height: 28px;
+  --dot-sm: 8px;
+  --thumb-width: 56px;
+  --thumb-width-lg: 64px;
   --content-max: 760px;
   --content-wide: 1200px;
   --control-height-lg: 56px;

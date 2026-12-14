@@ -1110,7 +1110,7 @@ function navigateAfterSave(reviewId: string) {
   background: var(--brand-500);
   color: var(--paper);
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--control-radius);
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
   transition: background var(--transition-fast);

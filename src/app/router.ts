@@ -12,6 +12,8 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'review-list',
     component: () => import('@/pages/review-list/ui/ReviewListPage.vue'),
+    // 데스크톱에서 본문 + 우측 요약·필터 패널 (direction §5)
+    meta: { wide: true },
   },
   {
     path: '/review/new',

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, type ComponentPublicInstance } from 'vue'
 import SpeedBadge from '@/entities/review/ui/SpeedBadge.vue'
-import { makeSerial } from '@/shared/lib/serial'
-import { formatYearMonth } from '@/shared/lib/date'
+import { formatVisitedDate } from '@/shared/lib/date'
+import { hasRevealedSpoiler, markSpoilerRevealed } from '@/shared/lib/spoiler'
 import {
   getTrailMeta,
   getTrailStepColor,
-  getTrailStepSoftColor,
+  getTrailStepRailColor,
   getTrailStepLabel,
   isLifeTheme,
   LIFE_THEME_LABEL,
@@ -30,14 +30,19 @@ const props = defineProps<{
 
 const meta = computed(() => getTrailMeta(props.rating))
 const lifeTheme = computed(() => isLifeTheme(props.rating, props.wouldRevisit))
-const serial = computed(() => makeSerial(props.reviewId))
+const gradeLabel = computed(() => (lifeTheme.value ? LIFE_THEME_LABEL : getTrailStepLabel(props.rating)))
 
-const metaParts = computed(() => {
-  const parts: string[] = []
-  if (props.visitedAt) parts.push(formatYearMonth(props.visitedAt))
-  if (props.region) parts.push(props.region)
-  if (props.remainingMinutes != null) parts.push(`${props.remainingMinutes}분`)
-  return parts
+const revealed = ref(hasRevealedSpoiler(props.reviewId))
+function reveal() {
+  revealed.value = true
+  markSpoilerRevealed(props.reviewId)
+}
+
+const place = computed(() => [props.vendorName, props.region].filter(Boolean).join(' · '))
+
+const outcome = computed(() => {
+  if (!props.isSuccess) return ''
+  return props.remainingMinutes != null ? `성공 · ${props.remainingMinutes}분 남김` : '성공'
 })
 
 // 스크롤 진입 시 한 번만 나타난다 (reduce-motion이면 즉시 표시).
@@ -79,62 +84,49 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
     :to="`/review/${reviewId}`"
     class="trail-milestone"
     :class="{ 'trail-milestone--visible': visible }"
-    :style="{ transitionDelay: visible ? revealDelay : '0ms' }"
+    :style="{
+      transitionDelay: visible ? revealDelay : '0ms',
+      '--segment': getTrailStepRailColor(rating),
+      '--node': getTrailStepColor(rating),
+      '--node-ring': meta.token,
+    }"
   >
-    <!-- 왼쪽 레일 + 등급 노드 -->
-    <div class="trail-milestone__rail">
-      <span
-        class="trail-milestone__node"
-        :class="{ 'trail-milestone__node--fail': !isSuccess }"
-        :style="{
-          '--node-color': meta.token,
-          background: isSuccess ? getTrailStepColor(rating) : 'var(--color-surface)',
-          backgroundOrigin: 'border-box',
-          backgroundRepeat: 'no-repeat',
-          borderColor: meta.token,
-        }"
-      />
-    </div>
+    <!-- 레일 구간(이 기록의 등급 색) + 노드(등급만) -->
+    <span class="trail-milestone__rail" aria-hidden="true">
+      <span class="trail-milestone__node" />
+    </span>
 
-    <!-- 오른쪽 카드 -->
     <div class="trail-milestone__card">
       <div class="trail-milestone__content">
         <div class="trail-milestone__head">
+          <!-- 노드·레일이 이미 등급 색을 말하므로 여기서는 이름만(인생테마는 특별형이라 칩) -->
           <span
-            class="trail-milestone__grade"
-            :class="{ 'trail-milestone__grade--life': lifeTheme }"
-            :style="{
-              color: lifeTheme ? 'var(--paper)' : meta.strongToken,
-              background: lifeTheme ? meta.strongToken : getTrailStepSoftColor(rating),
-            }"
-          >
-            {{ lifeTheme ? LIFE_THEME_LABEL : getTrailStepLabel(rating) }}
-          </span>
-          <span class="trail-milestone__serial label">{{ serial }}</span>
+            v-if="lifeTheme"
+            class="trail-milestone__life"
+            :style="{ background: meta.strongToken }"
+          >{{ LIFE_THEME_LABEL }}</span>
+          <span v-else class="trail-milestone__grade">{{ gradeLabel }}</span>
+          <span v-if="!isSuccess" class="trail-milestone__fail">실패</span>
           <SpeedBadge :remaining-minutes="remainingMinutes" :is-success="isSuccess" />
-          <span
-            v-if="!isSuccess"
-            class="trail-milestone__fail"
-            aria-label="실패"
-          >실패</span>
+          <time v-if="visitedAt" class="trail-milestone__date tnum" :datetime="visitedAt">
+            {{ formatVisitedDate(visitedAt) }}
+          </time>
         </div>
 
-        <div class="trail-milestone__title">
-          <span class="trail-milestone__vendor">{{ vendorName }}</span>
-          <span class="trail-milestone__theme">{{ themeName }}</span>
-        </div>
+        <h3 class="trail-milestone__theme">{{ themeName }}</h3>
+        <p v-if="place" class="trail-milestone__place">{{ place }}</p>
 
-        <p v-if="hasSpoiler" class="trail-milestone__spoiler">
-          스포일러 · 상세에서 확인
-        </p>
+        <div v-if="hasSpoiler && !revealed" class="trail-milestone__spoiler">
+          <span>스포일러가 있어요</span>
+          <button type="button" class="trail-milestone__spoiler-btn" @click.prevent.stop="reveal">
+            한줄평 보기
+          </button>
+        </div>
         <p v-else-if="summary" class="trail-milestone__summary">{{ summary }}</p>
 
-        <div v-if="metaParts.length" class="trail-milestone__meta tnum">
-          {{ metaParts.join(' · ') }}
-        </div>
+        <p v-if="outcome" class="trail-milestone__outcome tnum">{{ outcome }}</p>
       </div>
 
-      <!-- 포스터 — 이 길목의 기억 (있을 때만, 레일은 그대로 hero) -->
       <div v-if="posterUrl" class="trail-milestone__poster">
         <img :src="posterUrl" :alt="`${themeName} 포스터`" loading="lazy" />
       </div>
@@ -144,15 +136,17 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 
 <style scoped>
 .trail-milestone {
+  --node-top: var(--space-5);
   position: relative;
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  border-radius: var(--radius-md);
   text-decoration: none;
   color: inherit;
   /* 진입 전 상태 */
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(var(--space-2));
+  transition: opacity 0.5s ease, transform 0.5s var(--ease-out);
 }
 
 .trail-milestone--visible {
@@ -163,65 +157,62 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
 /* ── 레일 + 노드 ── */
 .trail-milestone__rail {
   position: relative;
-  width: 18px;
-  flex-shrink: 0;
+  flex: none;
+  width: calc(var(--rail-x) * 2);
 }
 
-/* 세로 연결선 */
+/* 이 기록의 구간 — 노드에서 다음 항목 시작까지 등급 색 */
 .trail-milestone__rail::before {
   content: '';
   position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  transform: translateX(-50%);
-  background: var(--ink-200);
+  top: calc(var(--node-top) + var(--node-size) / 2);
+  bottom: calc(var(--node-top) * -1 - var(--node-size) / 2);
+  left: calc(var(--rail-x) - var(--rail-w) / 2);
+  width: var(--rail-w);
+  background: var(--segment);
 }
 
-/* 첫/마지막 항목은 선을 노드까지만 */
-.trail-milestone:first-child .trail-milestone__rail::before {
-  top: 9px;
-}
 .trail-milestone:last-child .trail-milestone__rail::before {
-  bottom: calc(100% - 9px);
+  bottom: var(--space-6);
+  border-radius: 0 0 var(--radius-pill) var(--radius-pill);
 }
 
 .trail-milestone__node {
   position: absolute;
-  top: 2px;
-  left: 50%;
-  width: 14px;
-  height: 14px;
+  z-index: 1;
+  top: var(--node-top);
+  left: calc(var(--rail-x) - var(--node-size) / 2);
+  width: var(--node-size);
+  height: var(--node-size);
   border-radius: var(--radius-pill);
-  border: 2px solid;
-  transform: translateX(-50%) scale(0.4);
-  opacity: 0;
-  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s, opacity 0.3s ease 0.1s;
+  background: var(--node);
+  box-shadow: 0 0 0 3px var(--color-bg);
 }
 
-.trail-milestone--visible .trail-milestone__node {
-  transform: translateX(-50%) scale(1);
-  opacity: 1;
-}
-
-/* 실패는 빈 링 + 점선 느낌의 약한 강조 */
-.trail-milestone__node--fail {
-  box-shadow: inset 0 0 0 2px var(--color-surface);
-}
-
-.trail-milestone:hover .trail-milestone__node {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--node-color) 20%, transparent);
-}
-
-/* ── 카드 ── */
+/* ── 기록 ── */
 .trail-milestone__card {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: flex-start;
   gap: var(--space-4);
-  padding: 0 0 var(--space-6);
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: box-shadow var(--transition-fast);
+}
+
+.trail-milestone:hover .trail-milestone__card {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.trail-milestone:focus-visible {
+  outline: none;
+}
+
+.trail-milestone:focus-visible .trail-milestone__card {
+  box-shadow: 0 0 0 2px var(--brand-500);
 }
 
 .trail-milestone__content {
@@ -229,17 +220,115 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   min-width: 0;
 }
 
-/* 포스터 — 카드 우측 썸네일. 글머리 행은 노드와 정렬되도록 content는 위 고정,
-   포스터만 텍스트 블록 기준 세로 중앙으로 맞춰 빈 공간 없이 균형 잡음. */
+.trail-milestone__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.trail-milestone__grade {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-sub);
+}
+
+.trail-milestone__life {
+  display: inline-flex;
+  align-items: center;
+  height: var(--badge-height-sm);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--paper);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.trail-milestone__fail {
+  display: inline-flex;
+  align-items: center;
+  height: var(--badge-height-sm);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.trail-milestone__date {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.trail-milestone__theme {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.trail-milestone__place {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trail-milestone__summary {
+  margin-top: var(--space-2);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.trail-milestone__spoiler {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.trail-milestone__spoiler-btn {
+  min-height: var(--touch-min);
+  margin-block: calc((var(--touch-min) - 1.5em) / -2);
+  padding: 0 var(--space-2);
+  border: none;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--brand-600);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.trail-milestone__outcome {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
+}
+
 .trail-milestone__poster {
-  flex-shrink: 0;
-  align-self: center;
-  width: 56px;
+  flex: none;
+  width: var(--thumb-width);
   aspect-ratio: 2 / 3;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: var(--ink-100);
-  box-shadow: var(--shadow-xs);
+  background: var(--color-sunken);
 }
 
 .trail-milestone__poster img {
@@ -249,89 +338,22 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
   display: block;
 }
 
-.trail-milestone__head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-1);
-}
+@media (min-width: 1024px) {
+  .trail-milestone__card {
+    padding: var(--space-5);
+  }
 
-.trail-milestone__grade {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  letter-spacing: -0.01em;
-}
+  .trail-milestone__theme {
+    font-size: var(--text-xl);
+  }
 
-.trail-milestone__grade--life {
-}
-
-.trail-milestone__serial {
-  font-size: var(--text-xs);
-  color: var(--ink-400);
-}
-
-.trail-milestone__fail {
-  margin-left: auto;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-error);
-}
-
-.trail-milestone__title {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.trail-milestone__vendor {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--ink-500);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.trail-milestone__theme {
-  font-size: var(--text-md);
-  font-weight: 700;
-  color: var(--ink-1000);
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.trail-milestone__summary {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink-700);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.trail-milestone__spoiler {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  color: var(--ink-400);
-}
-
-.trail-milestone__meta {
-  margin-top: var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--ink-500);
-  letter-spacing: 0.02em;
+  .trail-milestone__poster {
+    width: var(--thumb-width-lg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trail-milestone,
-  .trail-milestone__node {
+  .trail-milestone {
     transition: none;
   }
 }

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { JourneyPoint, Review } from '@/entities/review/types'
+import type { Review } from '@/entities/review/types'
 import type { Room } from '@/entities/room/types'
-import TrailPath from '@/features/review-list/ui/TrailPath.vue'
 import TrailMilestone from '@/features/review-list/ui/TrailMilestone.vue'
 import { getRoomPosterUrl } from '@/shared/api/storage'
 import { formatMonth } from '@/shared/lib/date'
@@ -11,9 +10,7 @@ const props = withDefaults(
   defineProps<{
     reviews: Review[]
     rooms: Record<string, Room>
-    /** 전체 여정(페이지네이션 무관) — 여정 선용 경량 데이터 */
-    journey: JourneyPoint[]
-    /** 월 구분 헤더 표시 — 날짜순이 아닌 정렬(꽃길순 등)에서는 끈다 */
+    /** 월 구분 표지 표시 — 날짜순이 아닌 정렬(꽃길순 등)에서는 끈다 */
     groupByMonth?: boolean
   }>(),
   { groupByMonth: true },
@@ -33,6 +30,12 @@ const items = computed(() =>
     .filter((it): it is { review: Review; room: Room } => !!it.room),
 )
 
+/** "2026.05" → "2026년 5월" — 레일 위 월 표지 */
+function monthLabel(month: string): string {
+  const [y, m] = month.split('.')
+  return `${y}년 ${Number(m)}월`
+}
+
 /** 월 단위 섹션 — groupByMonth가 꺼지면 단일 섹션 */
 const sections = computed(() => {
   const out: Array<{ label: string | null; items: TimelineItem[] }> = []
@@ -49,82 +52,73 @@ const sections = computed(() => {
 </script>
 
 <template>
+  <!-- 레일은 목록 전체를 한 줄로 관통한다. 월 표지는 레일 위에 얹힌다. -->
   <div class="review-timeline">
-    <TrailPath :points="journey" />
-
-    <div class="review-timeline__body">
-      <template v-for="(section, si) in sections" :key="section.label ?? si">
-        <div
-          v-if="section.label"
-          :id="`month-${section.label}`"
-          class="review-timeline__month"
-        >
-          <span class="review-timeline__month-label mono">{{ section.label }}</span>
-          <span class="review-timeline__month-line" aria-hidden="true" />
-        </div>
-        <div class="review-timeline__track">
-          <TrailMilestone
-            v-for="{ review, room, index } in section.items"
-            :key="review.id"
-            :index="index"
-            :review-id="review.id"
-            :rating="review.rating"
-            :summary="review.summary"
-            :vendor-name="room.vendorName"
-            :theme-name="room.themeName"
-            :region="room.region"
-            :is-success="review.visitMeta.isSuccess"
-            :would-revisit="review.visitMeta.wouldRevisit"
-            :visited-at="review.visitedAt"
-            :remaining-minutes="review.visitMeta.remainingMinutes"
-            :has-spoiler="review.hasSpoiler"
-            :poster-url="room.posterPath ? getRoomPosterUrl(room.posterPath) : null"
-          />
-        </div>
-      </template>
-    </div>
+    <template v-for="(section, si) in sections" :key="section.label ?? si">
+      <div
+        v-if="section.label"
+        :id="`month-${section.label}`"
+        class="review-timeline__month"
+      >
+        <span class="review-timeline__month-label tnum">{{ monthLabel(section.label) }}</span>
+      </div>
+      <TrailMilestone
+        v-for="{ review, room, index } in section.items"
+        :key="review.id"
+        :index="index"
+        :review-id="review.id"
+        :rating="review.rating"
+        :summary="review.summary"
+        :vendor-name="room.vendorName"
+        :theme-name="room.themeName"
+        :region="room.region"
+        :is-success="review.visitMeta.isSuccess"
+        :would-revisit="review.visitMeta.wouldRevisit"
+        :visited-at="review.visitedAt"
+        :remaining-minutes="review.visitMeta.remainingMinutes"
+        :has-spoiler="review.hasSpoiler"
+        :poster-url="room.posterPath ? getRoomPosterUrl(room.posterPath) : null"
+      />
+    </template>
   </div>
 </template>
 
 <style scoped>
 .review-timeline {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding-top: var(--space-4);
-}
-
-.review-timeline__body {
+  position: relative;
   display: flex;
   flex-direction: column;
 }
 
-/* ── 월 구분 헤더 ── */
+/* 바탕 레일 — 첫 표지부터 마지막 기록까지 끊기지 않는다 */
+.review-timeline::before {
+  content: '';
+  position: absolute;
+  top: var(--space-3);
+  bottom: var(--space-8);
+  left: calc(var(--rail-x) - var(--rail-w) / 2);
+  width: var(--rail-w);
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+}
+
+/* ── 월 표지: 레일 위에 얹힌 라벨 ── */
 .review-timeline__month {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 2px 0 var(--space-3);
-}
-
-.review-timeline__body > .review-timeline__month:not(:first-child) {
-  margin-top: var(--space-3);
+  position: relative;
+  z-index: 1;
+  padding: var(--space-2) 0 var(--space-3);
 }
 
 .review-timeline__month-label {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--ink-500);
-  letter-spacing: 0.05em;
-}
-
-.review-timeline__month-line {
-  flex: 1;
-  border-top: 1px dashed var(--ink-200);
-}
-
-.review-timeline__track {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  align-items: center;
+  height: var(--marker-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-sub);
 }
 </style>
