@@ -127,8 +127,8 @@ function onStoneKey(e: KeyboardEvent) {
 .trail-rating__track::before {
   content: '';
   position: absolute;
-  left: 18px;
-  right: 18px;
+  left: calc(var(--stone-size) / 2);
+  right: calc(var(--stone-size) / 2);
   top: 50%;
   height: 2px;
   transform: translateY(-50%);
@@ -137,8 +137,8 @@ function onStoneKey(e: KeyboardEvent) {
 
 .trail-rating__stone {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: var(--stone-size);
+  height: var(--stone-size);
   border-radius: var(--radius-pill);
   border: 2px solid var(--ink-200);
   background: var(--color-surface);
@@ -153,7 +153,7 @@ function onStoneKey(e: KeyboardEvent) {
 .trail-rating__stone::after {
   content: '';
   position: absolute;
-  inset: calc((var(--touch-min) - 36px) / -2);
+  inset: calc((var(--touch-min) - var(--stone-size)) / -2);
 }
 
 .trail-rating__stone:hover {
@@ -197,7 +197,7 @@ function onStoneKey(e: KeyboardEvent) {
 
 .trail-rating__label-hint {
   font-size: var(--text-sm);
-  color: var(--ink-400);
+  color: var(--color-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

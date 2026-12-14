@@ -8,6 +8,7 @@ const props = defineProps<{
   variant?: "pill" | "input";
   /** pill 높이 — md는 터치 기준(44px)과 같은 높이 */
   size?: "sm" | "md";
+  disabled?: boolean;
   /** 스크린리더용 접근명 (combobox label) */
   ariaLabel?: string;
 }>();
@@ -112,6 +113,7 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
         'base-select__trigger--input': variant === 'input',
         'base-select__trigger--md': size === 'md',
       }"
+      :disabled="disabled"
       role="combobox"
       aria-haspopup="listbox"
       :aria-expanded="isOpen"
@@ -181,6 +183,13 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
   user-select: none;
 }
 
+.base-select__trigger:disabled {
+  border-color: var(--color-border);
+  background: var(--color-sunken);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
 .base-select__trigger--md {
   height: var(--touch-min);
 }
@@ -214,8 +223,8 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
 }
 
 .base-select__chevron {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-xs);
+  height: var(--icon-xs);
   color: var(--color-text-muted);
   transition:
     transform var(--duration-base) var(--ease-out),
@@ -238,7 +247,7 @@ onUnmounted(() => document.removeEventListener("mousedown", onClickOutside));
   left: 0;
   z-index: 100;
   min-width: 100%;
-  max-height: 240px;
+  max-height: var(--listbox-max);
   overflow-y: auto;
   background: var(--color-surface);
   border: 1px solid var(--color-border);

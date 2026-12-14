@@ -149,6 +149,22 @@
   --poster-width: 80px;
   /* 지금이 아닌 등급 칸을 옅게 */
   --trail-dim-opacity: 0.3;
+  /* 리뷰 쓰기 — 입력 열 최대 폭, 단계 목록 폭, 하단 '이전' 최소 폭, 시트 폭 */
+  --form-max: 640px;
+  --wizard-steps-width: 220px;
+  --footer-prev-width: 96px;
+  --dialog-width: 400px;
+  --expand-max: 400px;
+  --region-input-width: 120px;
+  --thumb-width-sm: 40px;
+  --icon-xs: 16px;
+  --dot-md: 12px;
+  --marker-size: 28px;
+  --stone-size: 36px;
+  --textarea-min: 120px;
+  --listbox-max: 240px;
+  --avatar-lg: 56px;
+  --chart-height: 120px;
   /* 목록 타임라인 레일 — 중심 x와 굵기 */
   --rail-x: 11px;
   --rail-w: 3px;

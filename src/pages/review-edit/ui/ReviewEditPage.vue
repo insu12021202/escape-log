@@ -5,7 +5,9 @@ import { fetchReviewById } from '@/entities/review/api'
 import type { Review } from '@/entities/review/types'
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline'
 import ReviewCreateForm from '@/features/review-create/ui/ReviewCreateForm.vue'
-import AppSpinner from '@/shared/ui/AppSpinner.vue'
+import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
+import StateBlock from '@/shared/ui/StateBlock.vue'
+import AppButton from '@/shared/ui/AppButton.vue'
 import { ERRORS } from '@/shared/lib/messages'
 
 const route = useRoute()
@@ -13,7 +15,9 @@ const review = ref<Review | null>(null)
 const loading = ref(true)
 const fetchError = ref(false)
 
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  fetchError.value = false
   try {
     const id = route.params.id as string
     review.value = await fetchReviewById(id)
@@ -23,7 +27,9 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
 
 const initialData = computed(() => {
   if (!review.value) return undefined
@@ -51,20 +57,33 @@ const initialData = computed(() => {
 <template>
   <div class="review-edit-page">
     <RouterLink :to="`/review/${$route.params.id}`" class="review-edit-page__back">
-      <ArrowLeftIcon class="review-edit-page__back-icon" /> 돌아가기
+      <ArrowLeftIcon class="review-edit-page__back-icon" aria-hidden="true" /> 상세로 돌아가기
     </RouterLink>
-    <h2 class="review-edit-page__title">리뷰 수정</h2>
-    <AppSpinner v-if="loading" />
-    <p v-else-if="fetchError" class="review-edit-page__status review-edit-page__status--error">
-      {{ ERRORS.loadReview }}
-    </p>
+    <h1 class="page-title review-edit-page__title">리뷰 수정</h1>
+    <div v-if="loading" class="review-edit-page__skeleton" aria-busy="true">
+      <SkeletonBlock width="30%" height="20px" />
+      <SkeletonBlock height="48px" border-radius="var(--control-radius)" />
+      <SkeletonBlock height="48px" border-radius="var(--control-radius)" />
+      <SkeletonBlock width="30%" height="20px" />
+      <SkeletonBlock height="96px" border-radius="var(--control-radius)" />
+    </div>
+    <StateBlock
+      v-else-if="fetchError"
+      kind="error"
+      title="리뷰를 불러오지 못했어요"
+      description="잠시 후 다시 시도해 주세요."
+    >
+      <AppButton @click="load">다시 시도</AppButton>
+    </StateBlock>
     <ReviewCreateForm
       v-else-if="review && initialData"
       mode="edit"
       :review-id="review.id"
       :initial-data="initialData"
     />
-    <p v-else class="review-edit-page__status">{{ ERRORS.reviewNotFound }}</p>
+    <StateBlock v-else :title="ERRORS.reviewNotFound" description="삭제됐거나 볼 수 없는 리뷰예요.">
+      <AppButton variant="secondary" to="/">내 기록으로</AppButton>
+    </StateBlock>
   </div>
 </template>
 
@@ -73,36 +92,36 @@ const initialData = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  margin-bottom: var(--space-4);
+  min-height: var(--touch-min);
+  margin-left: calc(var(--space-2) * -1);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--control-radius);
   font-size: var(--text-md);
-  color: var(--brand-500);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
   text-decoration: none;
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .review-edit-page__back:hover {
-  text-decoration: underline;
+  background: var(--color-sunken);
+  color: var(--color-text);
 }
 
 .review-edit-page__back-icon {
-  width: 16px;
-  height: 16px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   flex-shrink: 0;
 }
 
 .review-edit-page__title {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  margin-bottom: var(--space-5);
-  color: var(--color-text);
+  margin: var(--space-3) 0 var(--space-8);
 }
 
-.review-edit-page__status {
-  color: var(--color-text-muted);
-  text-align: center;
-  padding: var(--space-10) 0;
-}
-
-.review-edit-page__status--error {
-  color: var(--color-error);
+.review-edit-page__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--form-max);
 }
 </style>
