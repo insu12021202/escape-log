@@ -145,6 +145,7 @@ docs(spec): 태그 시스템 결정 로그 업데이트
 ## UI Redesign Harness
 전 화면 UI/UX 리디자인은 `docs/redesign/README.md`의 절차를 따른다.
 - 순서: `/redesign-audit` → `/redesign-direction`(사용자 시안 선택) → `/redesign-screen foundation` → `/redesign-screen <id>` 반복 → `/redesign-audit final`
+- 자동 실행: `/redesign-all` — 확인 없이 전 단계를 돌고 쌓인 PR까지 연다(머지는 안 함). 이어서 하기는 `docs/redesign/autopilot-log.md` 기준
 - 화면 변경은 캡처(`npm run shots`)로 확인하고, 채점은 구현한 대화가 아니라 `ui-evaluator` 서브에이전트가 한다.
 - 리디자인 PR에는 계약서(`docs/redesign/sprints/<id>.md`)와 평가 점수표를 남긴다.
 - `tools/ui-shots/screens.mjs`의 사전 조작은 `getByRole`에 의존한다. ARIA 역할·접근 이름을 바꾸면 함께 고친다.
