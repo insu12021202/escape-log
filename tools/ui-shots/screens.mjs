@@ -50,6 +50,16 @@ export const screens = [
     },
   },
   { id: 'create-step1', path: '/review/new', states: ['default', 'empty'] },
+  // 지점을 고르지 않고 다음 — 오류가 꺼진 테마 칸이 아니라 지점 칸에 붙는다
+  {
+    id: 'create-step1-next',
+    path: '/review/new',
+    prepare: async (page) => {
+      await page.getByRole('button', { name: '다음', exact: true }).click()
+    },
+    keepScroll: true,
+    states: ['default'],
+  },
   { id: 'create-draft-prompt', path: '/review/new', draft: 2, frames: 1, states: ['default'] },
   // 1단계에서 이어 쓰기 — 복원한 지점·테마가 셀렉트에 다시 보여야 한다(F2)
   { id: 'create-resume-step1', path: '/review/new', draft: 1, prepare: resumeDraft, states: ['default'] },

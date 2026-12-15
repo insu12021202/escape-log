@@ -17,7 +17,7 @@ import AppStepper from '@/shared/ui/AppStepper.vue'
 import BigToggle from '@/shared/ui/BigToggle.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
 import IconButton from '@/shared/ui/IconButton.vue'
-import { CheckIcon, TicketIcon, XMarkIcon } from '@heroicons/vue/24/outline'
+import { CheckIcon, ExclamationCircleIcon, TicketIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 import SubMetricsSection from './SubMetricsSection.vue'
 import GenreTagSelector from './GenreTagSelector.vue'
 import PhotoUploader from './PhotoUploader.vue'
@@ -160,6 +160,7 @@ const photoUploadState = ref<PhotoState[]>([])
 const pendingReviewId = ref<string | null>(null)
 
 const errors = reactive({
+  vendor: '',
   room: '',
   visitedAt: '',
   rating: '',
@@ -204,7 +205,8 @@ const awaitingNewRoom = computed(
 )
 
 const roomOptions = computed(() => [
-  { value: '', label: '테마를 선택해 주세요' },
+  // 직접 입력 카드가 열려 셀렉트가 꺼지면, 할 수 없는 행동 대신 지금 상태를 말한다
+  { value: '', label: showRoomForm.value ? '테마 직접 입력 중' : '테마를 선택해 주세요' },
   ...vendorRooms.value.map((r) => ({ value: r.id, label: r.themeName })),
 ])
 
@@ -347,6 +349,7 @@ onMounted(async () => {
 // 지점 선택 시 해당 지점의 테마 목록 로드. 임시 저장 복원으로 지점을 채울 때는 고른 테마를 지우지 않는다
 let keepRoomOnVendorChange = false
 watch(selectedVendorId, async (vendorId) => {
+  if (vendorId) errors.vendor = ''
   if (props.mode === 'edit') return
   if (keepRoomOnVendorChange) keepRoomOnVendorChange = false
   else form.roomId = ''
@@ -427,10 +430,16 @@ async function handleCreateRoom() {
 function validateStep(step: number): boolean {
   switch (step) {
     case 1:
+      errors.vendor = ''
       errors.room = ''
       errors.visitedAt = ''
       if (props.mode === 'create' && !form.roomId) {
-        errors.room = '테마를 선택해 주세요'
+        // 지점을 안 골랐으면 꺼진 테마 칸이 아니라 지점 칸에서 알린다
+        if (!isNewVendor.value && !selectedVendorId.value && vendors.value.length) {
+          errors.vendor = '지점을 선택해 주세요'
+        } else {
+          errors.room = '테마를 선택해 주세요'
+        }
         return false
       }
       if (!form.visitedAt) {
@@ -796,11 +805,12 @@ function navigateAfterSave(reviewId: string) {
           <p class="review-form__hint">테마는 바꿀 수 없어요</p>
         </template>
         <div v-else-if="!isNewVendor && vendors.length === 0" class="review-form__empty">
-          <p class="review-form__empty-text">아직 등록된 지점이 없어요. 다녀온 지점을 직접 등록해 주세요.</p>
+          <p class="review-form__empty-text">아직 등록된 지점이 없어요. 다녀온 지점을 직접 입력해 주세요.</p>
           <AppButton variant="secondary" @click="isNewVendor = true; showRoomForm = true">지점 직접 입력하기</AppButton>
         </div>
         <template v-else-if="!isNewVendor">
           <BaseSelect v-model="selectedVendorId" :options="vendorOptions" variant="input" aria-label="지점" />
+          <p v-if="errors.vendor" class="review-form__field-error" role="alert">{{ errors.vendor }}</p>
           <button type="button" class="review-form__add-room-toggle" @click="isNewVendor = true; showRoomForm = true">
             지점 직접 입력하기
           </button>
@@ -817,13 +827,13 @@ function navigateAfterSave(reviewId: string) {
             </div>
           </div>
           <button type="button" class="review-form__add-room-toggle" @click="isNewVendor = false; newVendorName = ''; newVendorRegion = ''; showRoomForm = false">
-            기존 지점에서 선택
+            등록된 지점에서 선택하기
           </button>
         </template>
       </div>
 
       <div v-if="mode !== 'edit'" class="review-form__field">
-        <label class="review-form__label">테마 선택 *</label>
+        <label class="review-form__label">{{ isNewVendor ? '테마 정보' : '테마 선택 *' }}</label>
         <!-- 직접 입력 카드가 열려 있으면 셀렉트와 카드가 경쟁하지 않게 끈다 -->
         <BaseSelect v-if="!isNewVendor" v-model="form.roomId" :options="roomOptions" variant="input" aria-label="테마" :disabled="!selectedVendorId || showRoomForm" />
         <!-- 테마를 직접 입력 중이면 "선택" 오류 대신 카드 안 안내가 오류로 바뀐다 -->
@@ -850,14 +860,24 @@ function navigateAfterSave(reviewId: string) {
               <p v-if="roomFormError" class="review-form__field-error" role="alert">{{ roomFormError }}</p>
               <!-- 직접 입력한 테마는 등록해야 골라진다 — 이 단계의 다음 행동을 카드 안 주 버튼으로.
                    등록 전에 다음을 누르면 같은 안내가 오류로 바뀐다 -->
+              <!-- key로 요소를 바꿔 끼워야 role="alert"가 새로 읽힌다 -->
               <p
                 v-else-if="awaitingNewRoom"
-                :class="errors.room ? 'review-form__field-error' : 'review-form__hint'"
+                id="room-mini-note"
+                :key="errors.room ? 'error' : 'hint'"
+                :class="errors.room ? 'review-form__field-error review-form__field-error--banner' : 'review-form__hint'"
                 :role="errors.room ? 'alert' : undefined"
               >
-                테마를 등록하고 선택해야 다음 단계로 갈 수 있어요.
+                <ExclamationCircleIcon v-if="errors.room" class="review-form__error-icon" aria-hidden="true" />
+                {{ isNewVendor ? '지점과 테마를 등록하고 선택해야 다음 단계로 갈 수 있어요.' : '테마를 등록하고 선택해야 다음 단계로 갈 수 있어요.' }}
               </p>
-              <AppButton :variant="awaitingNewRoom ? 'primary' : 'secondary'" block :loading="roomFormSubmitting" @click="handleCreateRoom">
+              <AppButton
+                :variant="awaitingNewRoom ? 'primary' : 'secondary'"
+                block
+                :loading="roomFormSubmitting"
+                :aria-describedby="awaitingNewRoom ? 'room-mini-note' : undefined"
+                @click="handleCreateRoom"
+              >
                 {{ isNewVendor ? '지점·테마 등록하고 선택하기' : '테마 등록하고 선택하기' }}
               </AppButton>
             </div>
@@ -1475,6 +1495,22 @@ function navigateAfterSave(reviewId: string) {
 .review-form__field-error {
   font-size: var(--text-sm);
   color: var(--color-error);
+}
+
+/* 카드 안 안내가 오류로 바뀔 때: 색만이 아니라 띠·아이콘으로도 구분한다 */
+.review-form__field-error--banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-error-bg);
+}
+
+.review-form__error-icon {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
 /* ── 인라인 방 등록 ── */

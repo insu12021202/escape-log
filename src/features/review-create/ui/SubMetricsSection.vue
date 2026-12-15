@@ -66,8 +66,8 @@ function update(key: keyof SubMetrics, value: number) {
 }
 
 .sub-metrics__arrow {
-  width: 16px;
-  height: 16px;
+  width: var(--icon-xs);
+  height: var(--icon-xs);
   flex-shrink: 0;
   transition: transform 0.22s ease;
 }
