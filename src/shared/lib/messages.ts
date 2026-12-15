@@ -62,6 +62,10 @@ export const TOAST = {
   storeDeleted: '지점을 삭제했어요',
   storeDeleteFailed: '지점을 삭제하지 못했어요',
   storeHasRooms: '지점을 삭제하려면 테마를 먼저 모두 삭제해 주세요',
+  /** 서버(RLS)가 0건으로 돌려보냈을 때 — 내가 등록한 것만 고칠 수 있다 */
+  roomNotMine: '내가 등록한 테마만 수정할 수 있어요',
+  roomDeleteNotMine: '내가 등록한 테마만 삭제할 수 있어요',
+  storeDeleteNotMine: '내가 등록한 지점만 삭제할 수 있어요',
   posterSaved: '포스터를 등록했어요',
   posterUploadFailed: '포스터를 올리지 못했어요',
 } as const
