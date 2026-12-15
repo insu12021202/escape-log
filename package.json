@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "vue-tsc --noEmit",
     "shots": "node tools/ui-shots/capture.mjs",
-    "shots:compare": "node tools/ui-shots/compare.mjs"
+    "shots:compare": "node tools/ui-shots/compare.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@heroicons/vue": "^2.2.0",
@@ -35,6 +36,7 @@
     "typescript-eslint": "^8.56.0",
     "vite": "^7.3.1",
     "vite-plugin-pwa": "^1.2.0",
+    "vitest": "^4.1.12",
     "vue-tsc": "^3.1.5"
   }
 }

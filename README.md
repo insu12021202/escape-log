@@ -123,6 +123,7 @@ npm run dev
 npm run build        # 타입 체크 + 프로덕션 빌드
 npm run typecheck    # 타입 체크만
 npm run lint         # ESLint
+npm test             # Vitest (순수 로직 단위 테스트)
 ```
 
 ---
