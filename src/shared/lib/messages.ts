@@ -57,18 +57,19 @@ export const TOAST = {
   roomAdded: '테마를 추가했어요',
   roomDeleted: '테마를 삭제했어요',
   roomDeleteFailed: '테마를 삭제하지 못했어요',
-  roomHasReviews: '리뷰가 연결돼 있어 삭제할 수 없어요',
-  roomHasReviewCount: (count: number) => `리뷰 ${count}개가 연결돼 있어 삭제할 수 없어요`,
+  /** 딸린 자료가 남은 삭제 = FK 위반(23503). 리뷰가 달린 테마는 reviews.room_id RESTRICT가 막는다 */
+  roomHasReviews: '리뷰가 남아 있는 테마는 지울 수 없어요',
+  roomHasReviewCount: (count: number) => `리뷰 ${count}개가 남아 있어 테마를 지울 수 없어요`,
   storeDeleted: '지점을 삭제했어요',
   storeDeleteFailed: '지점을 삭제하지 못했어요',
-  storeHasRooms: '지점을 삭제하려면 테마를 먼저 모두 삭제해 주세요',
-  /** 남은 테마가 남의 것이면 지울 방법이 없다 — "먼저 지워 주세요"로 안내하지 않는다 */
+  /** 테마가 달린 지점은 rooms.vendor_id FK(NO ACTION)가 막는다 — 역시 23503 */
+  storeHasRooms: '테마를 먼저 정리해야 지점을 지울 수 있어요',
+  /** 남은 테마가 남의 것이면 내가 정리할 수 없다 — "먼저 정리해 주세요"로 안내하지 않는다 */
   storeHasOthersRooms: '다른 사람이 등록한 테마가 있어 삭제할 수 없어요',
-  /** 서버(RLS)가 0건으로 돌려보냈을 때 — 내가 등록한 것만 고칠 수 있다 */
+  /** 영향 행 0건 = RLS에 막힘(= 내 것이 아님). 오류가 아니라 조용히 0건으로 돌아온다 */
   roomNotMine: '내가 등록한 테마만 수정할 수 있어요',
   roomDeleteNotMine: '내가 등록한 테마만 삭제할 수 있어요',
-  /** 지점 삭제가 막히는 이유는 둘(내 지점이 아님 / 남의 테마가 달림)이고 구분되지 않는다 */
-  storeDeleteBlocked: '내가 등록하고 테마가 없는 지점만 삭제할 수 있어요',
+  storeDeleteNotMine: '내가 등록한 지점만 삭제할 수 있어요',
   posterSaved: '포스터를 등록했어요',
   posterUploadFailed: '포스터를 올리지 못했어요',
 } as const
