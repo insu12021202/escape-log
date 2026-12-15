@@ -30,7 +30,7 @@
 
 ## 완료 기준
 
-- [ ] rubric 통과 기준 (가중 평균 ≥ 8.0, 모든 기준 ≥ 7, 차단 0)
+- [x] rubric 통과 기준 (가중 평균 ≥ 8.0, 모든 기준 ≥ 7, 차단 0)
 - [x] 캡처 상태: detail default·long·loading·error / detail-spoiler default / shared default·error × mobile·desktop
 - [x] 모바일 첫 화면(844px)에 테마명·등급·결과가 보임
 - [x] 1440에서 2단, 왼쪽 요약이 스크롤 중에도 보임

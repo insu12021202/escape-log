@@ -35,6 +35,14 @@ shared → entities → features → widgets → pages → app
 | `/review/:id`   | ReviewDetailPage     |
 | `/room/search`  | RoomSearchPage       |
 | `/share/:token` | SharedReviewPage     |
+| `/review/:id/edit` | ReviewEditPage    |
+| `/profile`      | ProfilePage          |
+| `/author/:id`   | AuthorPage           |
+| `/login`        | LoginPage            |
+| `/terms`        | TermsPage            |
+| `/privacy`      | PrivacyPage          |
+
+라우트 정의의 기준은 `src/app/router.ts`다.
 
 ## Language Rules (HARD REQUIREMENT)
 - 사용자와의 대화: **항상 한국어**
