@@ -230,7 +230,7 @@ function toggleVendor(vendorId: string) {
 }
 
 const vendorOptions = computed(() => [
-  { value: '', label: '지점을 선택하세요' },
+  { value: '', label: '지점을 선택해 주세요' },
   ...vendors.value.map((v) => ({ value: v.id, label: `${v.name} (${v.region})` })),
 ])
 

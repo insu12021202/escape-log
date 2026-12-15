@@ -17,7 +17,7 @@ import AppStepper from '@/shared/ui/AppStepper.vue'
 import BigToggle from '@/shared/ui/BigToggle.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
 import IconButton from '@/shared/ui/IconButton.vue'
-import { CheckIcon, TicketIcon, XMarkIcon } from '@heroicons/vue/24/outline'
+import { CheckIcon, ExclamationCircleIcon, TicketIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 import SubMetricsSection from './SubMetricsSection.vue'
 import GenreTagSelector from './GenreTagSelector.vue'
 import PhotoUploader from './PhotoUploader.vue'
@@ -133,6 +133,7 @@ const submitting = ref(false)
 
 // 한줄평 textarea: 내용 높이에 맞춰 자동 확장 (긴 한줄평이 잘리지 않게)
 const summaryRef = ref<HTMLTextAreaElement | null>(null)
+const formRef = ref<HTMLFormElement | null>(null)
 function autoGrowSummary() {
   const el = summaryRef.value
   if (!el) return
@@ -159,6 +160,7 @@ const photoUploadState = ref<PhotoState[]>([])
 const pendingReviewId = ref<string | null>(null)
 
 const errors = reactive({
+  vendor: '',
   room: '',
   visitedAt: '',
   rating: '',
@@ -193,7 +195,7 @@ const form = reactive({
 })
 
 const vendorOptions = computed(() => [
-  { value: '', label: '지점을 선택하세요' },
+  { value: '', label: '지점을 선택해 주세요' },
   ...vendors.value.map((v) => ({ value: v.id, label: `${v.name} (${v.region})` })),
 ])
 
@@ -203,7 +205,8 @@ const awaitingNewRoom = computed(
 )
 
 const roomOptions = computed(() => [
-  { value: '', label: '테마를 선택하세요' },
+  // 직접 입력 카드가 열려 셀렉트가 꺼지면, 할 수 없는 행동 대신 지금 상태를 말한다
+  { value: '', label: showRoomForm.value ? '테마 직접 입력 중' : '테마를 선택해 주세요' },
   ...vendorRooms.value.map((r) => ({ value: r.id, label: r.themeName })),
 ])
 
@@ -231,6 +234,15 @@ const selectedRoom = computed(
     rooms.value.find((r) => r.id === form.roomId) ??
     null,
 )
+/** 직접 입력 중인 테마 — 데스크톱 왼쪽 카드 자리에 입력값을 미리 보여 준다 */
+const typedRoom = computed(() => {
+  const themeName = roomForm.themeName.trim()
+  if (!awaitingNewRoom.value || !themeName) return null
+  const vendorName = isNewVendor.value
+    ? newVendorName.value.trim()
+    : (vendors.value.find((v) => v.id === selectedVendorId.value)?.name ?? '')
+  return { themeName, vendorName }
+})
 const selectedPosterUrl = computed(() =>
   selectedRoom.value?.posterPath ? getRoomPosterUrl(selectedRoom.value.posterPath) : null,
 )
@@ -337,6 +349,7 @@ onMounted(async () => {
 // 지점 선택 시 해당 지점의 테마 목록 로드. 임시 저장 복원으로 지점을 채울 때는 고른 테마를 지우지 않는다
 let keepRoomOnVendorChange = false
 watch(selectedVendorId, async (vendorId) => {
+  if (vendorId) errors.vendor = ''
   if (props.mode === 'edit') return
   if (keepRoomOnVendorChange) keepRoomOnVendorChange = false
   else form.roomId = ''
@@ -417,10 +430,16 @@ async function handleCreateRoom() {
 function validateStep(step: number): boolean {
   switch (step) {
     case 1:
+      errors.vendor = ''
       errors.room = ''
       errors.visitedAt = ''
       if (props.mode === 'create' && !form.roomId) {
-        errors.room = '테마를 선택해 주세요'
+        // 지점을 안 골랐으면 꺼진 테마 칸이 아니라 지점 칸에서 알린다
+        if (!isNewVendor.value && !selectedVendorId.value && vendors.value.length) {
+          errors.vendor = '지점을 선택해 주세요'
+        } else {
+          errors.room = '테마를 선택해 주세요'
+        }
         return false
       }
       if (!form.visitedAt) {
@@ -467,8 +486,28 @@ function validateStep(step: number): boolean {
   return true
 }
 
+/**
+ * 막힌 이유를 보이게 한다 — 모바일에서 오류가 하단 바 뒤에 가려지던 문제.
+ * 첫 오류를 화면 가운데로 올리고 그 칸(직접 입력 카드면 카드의 등록 버튼)에 포커스한다.
+ */
+async function revealFirstError() {
+  await nextTick()
+  const error = formRef.value?.querySelector<HTMLElement>('.review-form__field-error')
+  if (!error) return
+  const card = error.closest('.review-form__room-mini')
+  const target = card
+    ? card.querySelector<HTMLElement>('button.app-btn')
+    : error.closest('.review-form__field')?.querySelector<HTMLElement>('input, textarea, select, button')
+  target?.focus({ preventScroll: true })
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  error.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+}
+
 function goNext() {
-  if (!validateStep(currentStep.value)) return
+  if (!validateStep(currentStep.value)) {
+    void revealFirstError()
+    return
+  }
   currentStep.value++
 }
 
@@ -488,7 +527,10 @@ function validateForm(): boolean {
 }
 
 async function handleSubmit() {
-  if (!validateForm()) return
+  if (!validateForm()) {
+    void revealFirstError()
+    return
+  }
   // 이미 리뷰가 생성된 상태라면 사진 재시도만 수행
   if (pendingReviewId.value) {
     await retryPhotoUpload()
@@ -646,7 +688,7 @@ function navigateAfterSave(reviewId: string) {
     </div>
   </Teleport>
 
-  <form class="review-form" :class="{ 'review-form--edit': mode === 'edit' }" @submit.prevent="handleSubmit">
+  <form ref="formRef" class="review-form" :class="{ 'review-form--edit': mode === 'edit' }" @submit.prevent="handleSubmit">
 
     <!-- 위자드: 닫기 + 진행 수 / 진행 길(데스크톱은 단계 목록) / 질문 -->
     <div v-if="mode === 'create'" class="wizard-bar">
@@ -681,7 +723,12 @@ function navigateAfterSave(reviewId: string) {
     <!-- 테마를 고르기 전에도 같은 자리를 지켜 단계 목록이 내려가지 않게 -->
     <div v-else-if="mode === 'create'" class="wizard-theme wizard-theme--side wizard-theme--slot">
       <span class="wizard-theme__slot" aria-hidden="true"><TicketIcon /></span>
-      <div class="wizard-theme__text">
+      <!-- 직접 입력 중이면 입력값을 미리 보여 준다(등록 전이라 포스터 자리는 그대로) -->
+      <div v-if="typedRoom" class="wizard-theme__text">
+        <p v-if="typedRoom.vendorName" class="wizard-theme__vendor">{{ typedRoom.vendorName }}</p>
+        <p class="wizard-theme__name">{{ typedRoom.themeName }}</p>
+      </div>
+      <div v-else class="wizard-theme__text">
         <p class="wizard-theme__vendor">다녀온 테마</p>
         <p class="wizard-theme__hint">고르면 여기에 포스터와 함께 보여요</p>
       </div>
@@ -740,7 +787,7 @@ function navigateAfterSave(reviewId: string) {
 
       <div class="review-form__field" :class="{ 'review-form__field--fixed-theme': mode === 'edit' }">
         <!-- 수정 모드 데스크톱은 왼쪽 칼럼 카드가 대신하므로 이 칸 전체를 숨긴다 -->
-        <label class="review-form__label">{{ mode === 'edit' ? '지점 · 테마' : '지점 선택 *' }}</label>
+        <label class="review-form__label">{{ mode === 'edit' ? '지점 · 테마' : isNewVendor ? '지점 정보' : '지점 선택 *' }}</label>
         <template v-if="mode === 'edit'">
           <!-- 데스크톱은 왼쪽 칼럼 카드가 보여 주므로 모바일에서만 -->
           <div v-if="selectedRoom" class="wizard-theme">
@@ -758,13 +805,14 @@ function navigateAfterSave(reviewId: string) {
           <p class="review-form__hint">테마는 바꿀 수 없어요</p>
         </template>
         <div v-else-if="!isNewVendor && vendors.length === 0" class="review-form__empty">
-          <p class="review-form__empty-text">아직 등록된 지점이 없어요. 다녀온 지점을 직접 등록해 주세요.</p>
-          <AppButton variant="secondary" @click="isNewVendor = true; showRoomForm = true">지점 직접 등록</AppButton>
+          <p class="review-form__empty-text">아직 등록된 지점이 없어요. 다녀온 지점을 직접 입력해 주세요.</p>
+          <AppButton variant="secondary" @click="isNewVendor = true; showRoomForm = true">지점 직접 입력하기</AppButton>
         </div>
         <template v-else-if="!isNewVendor">
           <BaseSelect v-model="selectedVendorId" :options="vendorOptions" variant="input" aria-label="지점" />
+          <p v-if="errors.vendor" class="review-form__field-error" role="alert">{{ errors.vendor }}</p>
           <button type="button" class="review-form__add-room-toggle" @click="isNewVendor = true; showRoomForm = true">
-            + 지점이 없어요? 직접 등록
+            지점 직접 입력하기
           </button>
         </template>
         <template v-else>
@@ -779,23 +827,24 @@ function navigateAfterSave(reviewId: string) {
             </div>
           </div>
           <button type="button" class="review-form__add-room-toggle" @click="isNewVendor = false; newVendorName = ''; newVendorRegion = ''; showRoomForm = false">
-            기존 지점에서 선택
+            등록된 지점에서 선택하기
           </button>
         </template>
       </div>
 
       <div v-if="mode !== 'edit'" class="review-form__field">
-        <label class="review-form__label">테마 선택 *</label>
-        <BaseSelect v-if="!isNewVendor" v-model="form.roomId" :options="roomOptions" variant="input" aria-label="테마" :disabled="!selectedVendorId" />
+        <label class="review-form__label">{{ isNewVendor ? '테마 정보' : '테마 선택 *' }}</label>
+        <!-- 직접 입력 카드가 열려 있으면 셀렉트와 카드가 경쟁하지 않게 끈다 -->
+        <BaseSelect v-if="!isNewVendor" v-model="form.roomId" :options="roomOptions" variant="input" aria-label="테마" :disabled="!selectedVendorId || showRoomForm" />
         <!-- 테마를 직접 입력 중이면 "선택" 오류 대신 카드 안 안내가 오류로 바뀐다 -->
         <p v-if="errors.room && !awaitingNewRoom" class="review-form__field-error" role="alert">{{ errors.room }}</p>
 
           <!-- 인라인 테마 추가 -->
           <button v-if="!showRoomForm && (selectedVendorId || isNewVendor)" type="button" class="review-form__add-room-toggle" @click="showRoomForm = true">
-            + 테마가 없어요? 직접 추가
+            테마 직접 입력하기
           </button>
           <button v-if="showRoomForm && !isNewVendor" type="button" class="review-form__add-room-toggle" @click="showRoomForm = false">
-            − 취소
+            직접 입력 닫기
           </button>
 
           <Transition name="expand">
@@ -811,15 +860,25 @@ function navigateAfterSave(reviewId: string) {
               <p v-if="roomFormError" class="review-form__field-error" role="alert">{{ roomFormError }}</p>
               <!-- 직접 입력한 테마는 등록해야 골라진다 — 이 단계의 다음 행동을 카드 안 주 버튼으로.
                    등록 전에 다음을 누르면 같은 안내가 오류로 바뀐다 -->
+              <!-- key로 요소를 바꿔 끼워야 role="alert"가 새로 읽힌다 -->
               <p
                 v-else-if="awaitingNewRoom"
-                :class="errors.room ? 'review-form__field-error' : 'review-form__hint'"
+                id="room-mini-note"
+                :key="errors.room ? 'error' : 'hint'"
+                :class="errors.room ? 'review-form__field-error review-form__field-error--banner' : 'review-form__hint'"
                 :role="errors.room ? 'alert' : undefined"
               >
-                다음 단계로 가려면 아래 버튼을 먼저 눌러 주세요.
+                <ExclamationCircleIcon v-if="errors.room" class="review-form__error-icon" aria-hidden="true" />
+                {{ isNewVendor ? '지점과 테마를 등록하고 선택해야 다음 단계로 갈 수 있어요.' : '테마를 등록하고 선택해야 다음 단계로 갈 수 있어요.' }}
               </p>
-              <AppButton :variant="awaitingNewRoom ? 'primary' : 'secondary'" block :loading="roomFormSubmitting" @click="handleCreateRoom">
-                {{ isNewVendor ? '지점 + 테마 등록' : '테마 추가' }}
+              <AppButton
+                :variant="awaitingNewRoom ? 'primary' : 'secondary'"
+                block
+                :loading="roomFormSubmitting"
+                :aria-describedby="awaitingNewRoom ? 'room-mini-note' : undefined"
+                @click="handleCreateRoom"
+              >
+                {{ isNewVendor ? '지점·테마 등록하고 선택하기' : '테마 등록하고 선택하기' }}
               </AppButton>
             </div>
           </Transition>
@@ -933,8 +992,8 @@ function navigateAfterSave(reviewId: string) {
       <div class="review-form__field">
         <label class="review-form__label">재방문 의사</label>
         <div class="review-form__chip-row">
-          <AppChip :active="form.wouldRevisit === true" @click="form.wouldRevisit = true">다시 가요</AppChip>
-          <AppChip :active="form.wouldRevisit === false" @click="form.wouldRevisit = false">충분해요</AppChip>
+          <AppChip :active="form.wouldRevisit === true" @click="form.wouldRevisit = true">다시 갈래요</AppChip>
+          <AppChip :active="form.wouldRevisit === false" @click="form.wouldRevisit = false">안 갈래요</AppChip>
         </div>
       </div>
     </section>
@@ -1436,6 +1495,22 @@ function navigateAfterSave(reviewId: string) {
 .review-form__field-error {
   font-size: var(--text-sm);
   color: var(--color-error);
+}
+
+/* 카드 안 안내가 오류로 바뀔 때: 색만이 아니라 띠·아이콘으로도 구분한다 */
+.review-form__field-error--banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-error-bg);
+}
+
+.review-form__error-icon {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
 /* ── 인라인 방 등록 ── */

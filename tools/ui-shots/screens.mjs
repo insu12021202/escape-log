@@ -59,6 +59,16 @@ export const screens = [
     },
   },
   { id: 'create-step1', path: '/review/new', states: ['default', 'empty'] },
+  // 지점을 고르지 않고 다음 — 오류가 꺼진 테마 칸이 아니라 지점 칸에 붙는다
+  {
+    id: 'create-step1-next',
+    path: '/review/new',
+    prepare: async (page) => {
+      await page.getByRole('button', { name: '다음', exact: true }).click()
+    },
+    keepScroll: true,
+    states: ['default'],
+  },
   { id: 'create-draft-prompt', path: '/review/new', draft: 2, frames: 1, states: ['default'] },
   // 1단계에서 이어 쓰기 — 복원한 지점·테마가 셀렉트에 다시 보여야 한다(F2)
   { id: 'create-resume-step1', path: '/review/new', draft: 1, prepare: resumeDraft, states: ['default'] },
@@ -80,7 +90,7 @@ export const screens = [
     prepare: resumeDraft,
     states: ['default'],
   },
-  // 위 상태에서 등록 전에 '다음'을 누름 — 카드 안 안내가 오류로 바뀐다
+  // 위 상태에서 등록 전에 '다음'을 누름 — 카드 안 안내가 오류로 바뀌고, 그 오류가 보이게 스크롤된다
   {
     id: 'create-add-room-next',
     path: '/review/new',
@@ -90,6 +100,7 @@ export const screens = [
       await resumeDraft(page)
       await page.getByRole('button', { name: '다음', exact: true }).click()
     },
+    keepScroll: true,
     states: ['default'],
   },
   { id: 'create-step2', path: '/review/new', draft: 2, prepare: resumeDraft, states: ['default'] },

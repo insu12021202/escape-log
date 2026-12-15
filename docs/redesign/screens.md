@@ -12,7 +12,7 @@
 | 0 | `foundation` | 전 화면 (회귀 확인) | `app/styles/global.css`, `shared/ui/*`, `widgets/layout/AppLayout.vue` | ✅ 통과 (차단 0 · E 7, 기반 기준) | #85 |
 | 1 | `list` | `list-mine` `list-all` `list-filtered` | `pages/review-list`, `features/review-list/*`, `entities/review/ui/TrailDots·SpeedBadge` | ✅ 통과 8.0 | #86, #94, #100(F1·F4) |
 | 2 | `detail` | `detail` `detail-spoiler` `detail-noposter` `detail-menu` `shared` | `pages/review-detail`, `pages/shared-review`, `features/review-detail/ReviewDetail.vue` | ✅ 통과 8.0 (polish-2) | #87, #94, #95 |
-| 3 | `create` | `create-step1~4` `create-draft-prompt` `create-resume-step1` `create-resume-new-vendor` `create-add-room(-next)` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | ⚠ 미통과 7.8 (polish-3 q2, 점수 정체로 멈춤) | #88, #95, #102(F2) |
+| 3 | `create` | `create-step1~4` `create-draft-prompt` `create-resume-step1` `create-resume-new-vendor` `create-add-room(-next)` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | ✅ 통과 8.0 (r2 라운드, 점수 정체로 종료) | #88, #95, #102(F2), r2 PR |
 | 4 | `room-search` | `room-search` `room-search-menu` `room-search-menu-bottom` | `pages/room-search`, `shared/ui/PosterPicker` | ✅ 통과 8.0 (polish-3 q2, 정류장 등급 색) | #89, #95, #101 |
 | 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `entities/review/ui/SubMetricSummary`, `shared/ui/StatCard` | ✅ 통과 8.0 (owner 허락 재채점 2, #103 막대 비율 수정본) | #90, #95, #103 |
 | 6 | `login` | `login` `signup` | `pages/login` | ✅ 통과 8.0 | #91 |
@@ -33,6 +33,7 @@
 | `detail-noposter` | `/review/:id` (포스터 없음) | ● | | | | | |
 | `detail-menu` | `/review/:id` (더보기 펼침) | ● | | | | | |
 | `create-step1` | `/review/new` | ● | ● | | | | |
+| `create-step1-next` | `/review/new` (지점을 고르지 않고 다음 — 지점 칸 오류) | ● | | | | | |
 | `create-draft-prompt` | `/review/new` (임시 저장 복원 시트) | ● | | | | | |
 | `create-resume-step1` | `/review/new` (1단계로 이어 쓰기 — 지점·테마 복원, F2) | ● | | | | | |
 | `create-resume-new-vendor` | `/review/new` (새 지점 입력 중 이어 쓰기, F2) | ● | | | | | |

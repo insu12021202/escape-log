@@ -77,10 +77,13 @@ function getPreviewUrl(file: File): string {
       <button
         type="button"
         class="poster-picker__remove"
+        aria-label="선택한 포스터 빼기"
         :disabled="disabled"
         @click="remove"
       >
-        <XMarkIcon class="poster-picker__remove-icon" />
+        <span class="poster-picker__remove-dot">
+          <XMarkIcon class="poster-picker__remove-icon" aria-hidden="true" />
+        </span>
       </button>
     </div>
 
@@ -112,8 +115,8 @@ function getPreviewUrl(file: File): string {
 <style scoped>
 .poster-picker__thumb {
   position: relative;
-  width: 72px;
-  height: 108px;
+  width: var(--poster-width-sm);
+  aspect-ratio: 2 / 3;
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -129,21 +132,40 @@ function getPreviewUrl(file: File): string {
   object-fit: cover;
 }
 
+/* 누름 영역은 44px, 보이는 원은 24px(썸네일을 가리지 않게) */
 .poster-picker__remove {
   position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--ink-1000) 64%, transparent);
+  top: 0;
+  right: 0;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  background: none;
   color: var(--paper);
   border: none;
   cursor: pointer;
   display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: var(--space-1);
+}
+
+.poster-picker__remove-dot {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink-1000) 64%, transparent);
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+}
+
+.poster-picker__remove:focus-visible {
+  outline: none;
+}
+
+.poster-picker__remove:focus-visible .poster-picker__remove-dot {
+  outline: 2px solid var(--paper);
+  outline-offset: 1px;
 }
 
 .poster-picker__remove:disabled {
@@ -152,13 +174,13 @@ function getPreviewUrl(file: File): string {
 }
 
 .poster-picker__remove-icon {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-xs);
+  height: var(--icon-xs);
 }
 
 .poster-picker__add {
-  width: 72px;
-  height: 108px;
+  width: var(--poster-width-sm);
+  aspect-ratio: 2 / 3;
   border: 1.5px dashed var(--color-control-border);
   border-radius: var(--radius-md);
   background: var(--color-bg);
@@ -192,8 +214,8 @@ function getPreviewUrl(file: File): string {
 }
 
 .poster-picker__add-icon {
-  width: 20px;
-  height: 20px;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
 }
 
 .poster-picker__hint {
