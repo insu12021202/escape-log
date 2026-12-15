@@ -188,3 +188,32 @@ export function getTrailMeta(rating: number): TrailGradeMeta {
 export function isLifeTheme(rating: number, wouldRevisit: boolean): boolean {
   return normalizeRating(rating) === 5 && wouldRevisit
 }
+
+/** 등급 비율 칠하기 순서 — 사다리 방향(흙 → 풀 → 꽃) */
+const SHARE_ORDER: TrailGrade[] = ['dirt', 'grass', 'flower']
+
+/** 기록 묶음(예: 한 달)의 3등급 개수 */
+export function countTrailGrades(ratings: number[]): Record<TrailGrade, number> {
+  const counts: Record<TrailGrade, number> = { flower: 0, grass: 0, dirt: 0 }
+  for (const rating of ratings) counts[getTrailGrade(rating)] += 1
+  return counts
+}
+
+/**
+ * 기록 묶음의 등급 비율 색 (CSS background 값) — 평균 하나로 뭉개지 않고
+ * 원을 비율대로 나눠 칠한다. 한 등급뿐이면 단색. 섞지 않고 딱 끊는다(direction §2.2).
+ */
+export function getTrailShareColor(counts: Record<TrailGrade, number>): string {
+  const total = SHARE_ORDER.reduce((sum, grade) => sum + counts[grade], 0)
+  const present = SHARE_ORDER.filter((grade) => counts[grade] > 0)
+  if (present.length <= 1) return TRAIL_META[present[0] ?? 'grass'].token
+  let from = 0
+  const stops = present.map((grade) => {
+    const to = from + (counts[grade] / total) * 100
+    const stop = `${TRAIL_META[grade].token} ${from.toFixed(1)}% ${to.toFixed(1)}%`
+    from = to
+    return stop
+  })
+  // 아래(180도)에서 시계 방향으로 — 낮은 등급이 왼쪽에 오게(노드·칩의 좌우 반반과 같은 방향)
+  return `conic-gradient(from 180deg, ${stops.join(', ')})`
+}

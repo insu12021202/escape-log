@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TRAIL_META, TRAIL_STEPS, getTrailGrade, getTrailStepLabel, isLifeTheme, normalizeRating } from './trail-grade'
+import { TRAIL_META, TRAIL_STEPS, countTrailGrades, getTrailGrade, getTrailShareColor, getTrailStepLabel, isLifeTheme, normalizeRating } from './trail-grade'
 
 describe('normalizeRating', () => {
   it('소수·문자열·범위 밖 값을 1~5 정수로 보정한다', () => {
@@ -44,5 +44,19 @@ describe('쉬운 말 (F4)', () => {
       ...Object.values(TRAIL_META).filter((m) => m.hint === '재밌었어요').map((m) => m.label),
     ]
     expect(owners).toEqual(['풀꽃길'])
+  })
+})
+
+describe('getTrailShareColor', () => {
+  it('한 등급뿐이면 그 등급 단색', () => {
+    expect(getTrailShareColor(countTrailGrades([4, 5, 5]))).toBe('var(--trail-flower)')
+  })
+
+  it('여러 등급이면 흙 → 풀 → 꽃 순서로 비율만큼 나눈다', () => {
+    const counts = countTrailGrades([1, 2, 3, 4])
+    expect(counts).toEqual({ dirt: 2, grass: 1, flower: 1 })
+    expect(getTrailShareColor(counts)).toBe(
+      'conic-gradient(from 180deg, var(--trail-dirt) 0.0% 50.0%, var(--trail-grass) 50.0% 75.0%, var(--trail-flower) 75.0% 100.0%)',
+    )
   })
 })
