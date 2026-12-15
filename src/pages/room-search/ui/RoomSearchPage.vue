@@ -620,6 +620,11 @@ async function submitNewRoom() {
   box-shadow: var(--control-focus-ring);
 }
 
+/* 세로 flex(.room-search__field) 안에서는 flex-basis 0이 height를 이겨 입력이 찌그러져요 */
+.room-search__field > .room-search__input {
+  flex: none;
+}
+
 .room-search__input--short {
   flex: 0 0 var(--region-input-width);
 }
