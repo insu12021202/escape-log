@@ -84,18 +84,19 @@ export function getTrailStepLabel(rating: number): string {
  * 흙풀길(2)=흙|풀, 풀꽃길(4)=풀|꽃. 나머지는 단색.
  *
  * 섞지 않고 딱 끊는다(direction §2.2). 혼색은 토큰에 없는 주황·올리브를
- * 만들어 등급 색 체계를 흐린다. 대각선 분할이라 작은 점에서도 두 색이 보인다.
+ * 만들어 등급 색 체계를 흐린다. 노드·칩 모두 좌우 반반(왼쪽 낮은 등급, direction §3)이다.
+ * 레일·쌓은 막대만 축 방향을 따른다(getTrailStepRailColor·getTrailStepStackColor).
  */
 export function getTrailStepColor(rating: number): string {
   switch (normalizeRating(rating)) {
     case 1:
       return 'var(--trail-dirt)'
     case 2:
-      return 'linear-gradient(135deg, var(--trail-dirt) 50%, var(--trail-grass) 50%)'
+      return 'linear-gradient(90deg, var(--trail-dirt) 50%, var(--trail-grass) 50%)'
     case 3:
       return 'var(--trail-grass)'
     case 4:
-      return 'linear-gradient(135deg, var(--trail-grass) 50%, var(--trail-flower) 50%)'
+      return 'linear-gradient(90deg, var(--trail-grass) 50%, var(--trail-flower) 50%)'
     default:
       return 'var(--trail-flower)'
   }
