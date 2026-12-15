@@ -21,7 +21,7 @@ export async function fetchVendors(): Promise<Vendor[]> {
   return (data ?? []).map(toVendor)
 }
 
-/** 지점 삭제 (하위 방도 함께 삭제됨 — FK CASCADE) */
+/** 지점 삭제. 테마가 남아 있으면 FK(rooms.vendor_id)가 막아 23503 오류가 난다 */
 export async function deleteVendor(vendorId: string): Promise<void> {
   const { error } = await supabase
     .from('vendors')
