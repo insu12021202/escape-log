@@ -104,7 +104,9 @@ const baseReviews = [
 
 function manyReviews() {
   return Array.from({ length: 40 }, (_, i) => {
-    const month = String((i % 12) + 1).padStart(2, '0')
+    // 앞 12개는 1~12월에 하나씩, 나머지는 최근 달일수록 적게(7월 4 · 8월 10 · 9월 8 · 10월 6 · 11월 4 · 12월 2)
+    // — 프로필 '최근 6개월' 막대 높이가 달마다 달라야 비율 버그가 캡처에 보인다
+    const month = String(i < 12 ? i + 1 : 12 - Math.floor(Math.sqrt(i - 12))).padStart(2, '0')
     return review(i, rooms[i % rooms.length].id, (i % 5) + 1, i % 3 !== 0, i % 2 === 0, {
       id: `00000000-0000-4000-8000-0000000003${String(i).padStart(2, '0')}`,
       // 2026년 1~12월 — 프로필 '최근 6개월' 차트가 채워진 상태도 캡처되게
