@@ -81,6 +81,30 @@ function filterByEq(rows, url, column) {
   return rows.filter((r) => r[column] === id || v.includes(r[column]))
 }
 
+/** PostgREST `order=col.desc.nullslast,col2.asc` 흉내 — 실제 서버처럼 정렬해야 최신순(F1)이 캡처에 보인다 */
+function sortByOrder(rows, url) {
+  const spec = url.searchParams.get('order')
+  if (!spec) return rows
+  const keys = spec.split(',').map((part) => {
+    const [col, ...mods] = part.split('.')
+    const desc = mods.includes('desc')
+    // PostgREST 기본: asc는 nulls last, desc는 nulls first
+    const nullsFirst = mods.includes('nullsfirst') || (desc && !mods.includes('nullslast'))
+    return { col, desc, nullsFirst }
+  })
+  return [...rows].sort((a, b) => {
+    for (const { col, desc, nullsFirst } of keys) {
+      const x = a[col] ?? null
+      const y = b[col] ?? null
+      if (x === y) continue
+      if (x === null) return nullsFirst ? -1 : 1
+      if (y === null) return nullsFirst ? 1 : -1
+      return (x < y ? -1 : 1) * (desc ? -1 : 1)
+    }
+    return 0
+  })
+}
+
 async function stubSupabase(context, state) {
   const data = dataset(state)
   await context.route(`**://${host}/**`, async (route) => {
@@ -113,7 +137,7 @@ async function stubSupabase(context, state) {
         rows = shared ? [sharedRow(shared)] : []
       } else if (p.startsWith('/rest/v1/reviews')) {
         rows = filterByEq(filterByEq(data.reviews, url, 'id'), url, 'user_id')
-        rows = filterByEq(rows, url, 'room_id')
+        rows = sortByOrder(filterByEq(rows, url, 'room_id'), url)
       } else if (p.startsWith('/rest/v1/rooms')) rows = filterByEq(data.rooms, url, 'id')
       else if (p.startsWith('/rest/v1/vendors')) rows = data.vendors
       else if (p.startsWith('/rest/v1/tags')) rows = data.tags

@@ -40,6 +40,7 @@ const rooms = [
   { id: 'r3', vendor_id: 'v3', theme_name: '마지막그날', poster_path: 'r3/poster.svg', created_at: '2026-03-01T00:00:00Z' },
   { id: 'r4', vendor_id: 'v1', theme_name: '엔드게임: 사라진 연구소의 마지막 밤', poster_path: 'r4/poster.svg', created_at: '2026-02-01T00:00:00Z' },
   { id: 'r5', vendor_id: 'v4', theme_name: '어느 겨울밤의 초대장', poster_path: null, created_at: '2026-01-01T00:00:00Z' },
+  { id: 'r6', vendor_id: 'v2', theme_name: '사라진 도서관', poster_path: null, created_at: '2025-12-01T00:00:00Z' },
 ].map((r) => ({ ...r, vendors: vendors.find((v) => v.id === r.vendor_id) }))
 
 // src/entities/review/lib/genre-tags.ts와 같은 12개
@@ -67,7 +68,8 @@ function review(i, roomId, rating, success, revisit, opts = {}) {
     fear: 2,
     puzzle_difficulty: 3,
     clear_difficulty: 3,
-    visited_at: opts.visitedAt ?? '2026-05-10',
+    // null을 넘기면 방문일 없는 기록 (최신순에서 맨 뒤, F1)
+    visited_at: 'visitedAt' in opts ? opts.visitedAt : '2026-05-10',
     success,
     time_left_min: success ? (opts.remain ?? 8) : null,
     party_size: opts.party ?? 3,
@@ -97,6 +99,7 @@ const baseReviews = [
     author: '탈출왕',
     id: '00000000-0000-4000-8000-000000000201',
   }),
+  review(7, 'r6', 3, true, false, { oneLiner: '방문일을 비워 두고 남긴 기록이에요.', visitedAt: null }),
 ]
 
 function manyReviews() {
