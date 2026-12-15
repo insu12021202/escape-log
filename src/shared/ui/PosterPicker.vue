@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { XMarkIcon, PhotoIcon } from '@heroicons/vue/24/outline'
-import { getRoomPosterUrl } from '@/shared/api/storage'
 
 const props = defineProps<{
   modelValue: File | null
-  existingPath?: string | null
+  /** 이미 올려 둔 포스터의 공개 URL(편집 모드). 경로가 아니라 URL을 받는다 */
+  existingUrl?: string | null
   disabled?: boolean
 }>()
 
@@ -66,10 +66,21 @@ function getPreviewUrl(file: File): string {
 
 <template>
   <div class="poster-picker" tabindex="0" @paste="onPaste">
-    <!-- 기존 포스터 (편집 모드) -->
-    <div v-if="existingPath && !modelValue" class="poster-picker__thumb poster-picker__thumb--existing">
-      <img :src="getRoomPosterUrl(existingPath)" alt="현재 포스터" class="poster-picker__img" />
-    </div>
+    <!-- 기존 포스터 (편집 모드) — 눌러서 다른 파일을 고를 수 있어야 한다 -->
+    <button
+      v-if="existingUrl && !modelValue"
+      type="button"
+      class="poster-picker__thumb poster-picker__thumb--existing"
+      aria-label="포스터 바꾸기"
+      :disabled="disabled"
+      @click="openPicker"
+    >
+      <img :src="existingUrl" alt="" class="poster-picker__img" />
+      <span class="poster-picker__swap">
+        <PhotoIcon class="poster-picker__swap-icon" aria-hidden="true" />
+        바꾸기
+      </span>
+    </button>
 
     <!-- 새로 선택한 포스터 -->
     <div v-else-if="modelValue" class="poster-picker__thumb">
@@ -122,8 +133,44 @@ function getPreviewUrl(file: File): string {
   border: 1px solid var(--color-border);
 }
 
+/* 기존 포스터는 버튼 — 누르면 파일 고르기가 열린다 */
 .poster-picker__thumb--existing {
-  opacity: 0.85;
+  display: block;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.poster-picker__thumb--existing:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.poster-picker__thumb--existing:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+/* 바꿀 수 있다는 단서를 썸네일 아래에 깔아 둔다 */
+.poster-picker__swap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: color-mix(in srgb, var(--ink-1000) 64%, transparent);
+  color: var(--paper);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.poster-picker__swap-icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
 }
 
 .poster-picker__img {

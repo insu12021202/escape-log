@@ -72,7 +72,13 @@ export const CONFIRM = {
   deleteReviewMessage: '한 번 지우면 되돌릴 수 없어요',
   logoutTitle: '로그아웃할까요?',
   deleteRoom: (themeName: string) => `'${themeName}' 테마를 삭제할까요?`,
+  deleteRoomMessage: '한 번 지우면 되돌릴 수 없어요',
   deleteStore: (vendorName: string) => `'${vendorName}' 지점을 삭제할까요?`,
+  deleteStoreMessage: '한 번 지우면 되돌릴 수 없어요',
+  draftTitle: '이어서 쓸까요?',
+  draftMessage: '이전에 쓰던 리뷰가 남아 있어요',
+  draftConfirm: '이어서 쓰기',
+  draftCancel: '새로 쓰기',
 } as const
 
 /** 빈 상태 */

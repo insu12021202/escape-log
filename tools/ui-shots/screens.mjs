@@ -134,6 +134,46 @@ export const screens = [
       await page.getByRole('button', { name: '어느 겨울밤의 초대장 더보기' }).click()
     },
   },
+  {
+    // 새 테마 등록 폼 펼친 상태 — 지점 셀렉트·테마명·포스터 고르기
+    id: 'room-search-form',
+    path: '/room/search',
+    states: ['default'],
+    prepare: async (page) => {
+      await page.getByRole('button', { name: '테마 등록', expanded: false }).click()
+    },
+  },
+  {
+    // 검색 결과가 없을 때 — 머리 요약이 "지점 0곳"으로 남지 않아야 한다
+    id: 'room-search-no-result',
+    path: '/room/search',
+    states: ['default'],
+    prepare: async (page) => {
+      await page.getByRole('searchbox', { name: '테마 검색' }).fill('없는테마이름')
+      await page.waitForTimeout(600)
+    },
+  },
+  {
+    // 기존 포스터 바꾸기 패널 — 파일을 고를 수 있어야 하고, 레일 노드가 행에 붙어 있어야 한다
+    id: 'room-search-poster-edit',
+    path: '/room/search',
+    states: ['default'],
+    prepare: async (page) => {
+      await page.getByRole('button', { name: '괴록 더보기' }).click()
+      await page.getByRole('menuitem', { name: '포스터 바꾸기' }).click()
+    },
+  },
+  {
+    // 테마 삭제 확인 — 브라우저 기본 confirm이 아니라 앱 확인 창이어야 한다
+    id: 'dialog-delete-room',
+    path: '/room/search',
+    frames: 1,
+    states: ['default'],
+    prepare: async (page) => {
+      await page.getByRole('button', { name: '괴록 더보기' }).click()
+      await page.getByRole('menuitem', { name: '테마 삭제' }).click()
+    },
+  },
   { id: 'shared', path: `/share/${SHARE_TOKEN}`, states: ['default', 'error'] },
   { id: 'profile', path: '/profile', states: ['default', 'empty', 'many'] },
   { id: 'author', path: '/author/00000000-0000-4000-8000-000000000002', states: ['default'] },
