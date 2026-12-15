@@ -17,9 +17,56 @@ import AppButton from '@/shared/ui/AppButton.vue'
 import PosterPicker from '@/shared/ui/PosterPicker.vue'
 import { uploadRoomPoster, getRoomPosterUrl } from '@/shared/api/storage'
 import { useToastStore } from '@/shared/model/toast'
-import { ERRORS, EMPTY, TOAST } from '@/shared/lib/messages'
+import { ERRORS, EMPTY, TOAST, CONFIRM, COMMON } from '@/shared/lib/messages'
+import { formatVisitedDate } from '@/shared/lib/date'
+import { fetchReviewsByUser } from '@/entities/review/api'
+import {
+  LIFE_THEME_LABEL,
+  getTrailMeta,
+  getTrailStepColor,
+  getTrailStepLabel,
+  isLifeTheme,
+} from '@/entities/review/lib/trail-grade'
+import { useSessionStore } from '@/app/stores/session'
 
 const toast = useToastStore()
+const session = useSessionStore()
+
+/**
+ * 내가 다녀온 테마 → 내 등급. 정류장 노드를 내 길 색으로 칠한다.
+ * owner 결정(2026-12-15): 테마 찾기에서 내 리뷰 조회 1회 추가 허용.
+ * 색은 덧붙임 정보라 조회가 실패해도 목록은 그대로 보여 준다.
+ */
+interface MyVisit {
+  /** 정류장 점 색 — 목록 노드와 같은 5단계 색·반반 분할 */
+  color: string
+  /** 등급 이름 — 목록과 같은 규칙(5단계 + 재방문이면 인생테마) */
+  label: string
+  labelColor: string
+  date: string | null
+}
+const myVisits = ref(new Map<string, MyVisit>())
+
+async function loadMyVisits() {
+  const userId = session.user?.id
+  if (!userId) return
+  try {
+    const mine = await fetchReviewsByUser(userId)
+    myVisits.value = new Map(
+      mine.map((r) => [
+        r.roomId,
+        {
+          color: getTrailStepColor(r.rating),
+          label: isLifeTheme(r.rating, r.visitMeta.wouldRevisit) ? LIFE_THEME_LABEL : getTrailStepLabel(r.rating),
+          labelColor: getTrailMeta(r.rating).strongToken,
+          date: r.visitedAt ? formatVisitedDate(r.visitedAt) : null,
+        },
+      ]),
+    )
+  } catch (e) {
+    console.error(e)
+  }
+}
 
 const keyword = ref('')
 const rooms = ref<Room[]>([])
@@ -86,11 +133,11 @@ function onRoomMenu(room: Room, key: string) {
 }
 
 async function handleDeleteRoom(room: Room) {
-  if (!confirm(`'${room.themeName}' 테마를 삭제할까요?`)) return
+  if (!confirm(CONFIRM.deleteRoom(room.themeName))) return
   try {
     const reviewCount = await countReviewsByRoom(room.id)
     if (reviewCount > 0) {
-      toast.error(`리뷰 ${reviewCount}개가 연결돼 있어 삭제할 수 없어요`)
+      toast.error(TOAST.roomHasReviewCount(reviewCount))
       return
     }
     await deleteRoom(room.id)
@@ -109,7 +156,7 @@ async function handleDeleteVendor(group: VendorGroup) {
     toast.error(TOAST.storeHasRooms)
     return
   }
-  if (!confirm(`'${group.vendorName}' 지점을 삭제할까요?`)) return
+  if (!confirm(CONFIRM.deleteStore(group.vendorName))) return
   try {
     await deleteVendor(group.vendorId)
     vendors.value = vendors.value.filter((v) => v.id !== group.vendorId)
@@ -163,8 +210,16 @@ const groupedRooms = computed<VendorGroup[]>(() => {
 })
 
 const themeCount = computed(() => groupedRooms.value.reduce((n, g) => n + g.rooms.length, 0))
+const visitedCount = computed(() =>
+  groupedRooms.value.reduce((n, g) => n + g.rooms.filter((r) => myVisits.value.has(r.id)).length, 0),
+)
 
 const collapsedVendors = ref(new Set<string>())
+
+/** 행마다 내 방문 정보를 한 번만 찾는다 */
+function withVisits(list: Room[]) {
+  return list.map((room) => ({ room, visit: myVisits.value.get(room.id) }))
+}
 
 function toggleVendor(vendorId: string) {
   const next = new Set(collapsedVendors.value)
@@ -179,6 +234,7 @@ const vendorOptions = computed(() => [
 ])
 
 onMounted(async () => {
+  loadMyVisits()
   vendors.value = await fetchVendors()
 })
 
@@ -212,8 +268,8 @@ async function submitNewRoom() {
 
   if (!hasVendor || !newThemeName.value.trim()) {
     registerError.value = isNewVendor.value
-      ? '지점명, 지역, 테마명을 모두 입력해 주세요'
-      : '지점을 선택하고 테마명을 입력해 주세요'
+      ? ERRORS.registerRoomNewVendorRequired
+      : ERRORS.registerRoomRequired
     return
   }
   registering.value = true
@@ -270,7 +326,7 @@ async function submitNewRoom() {
       <div>
         <h1 class="page-title">테마 찾기</h1>
         <p class="room-search__sub tnum" :class="{ 'is-hidden': loading || searchError || (isEmpty && !isSearching) }">
-          지점 {{ groupedRooms.length }}곳 · 테마 {{ themeCount }}개
+          지점 {{ groupedRooms.length }}곳 · 테마 {{ themeCount }}개<template v-if="visitedCount"> · 다녀온 {{ visitedCount }}개</template>
         </p>
       </div>
       <AppButton
@@ -282,7 +338,7 @@ async function submitNewRoom() {
       >
         <XMarkIcon v-if="showForm" class="room-search__btn-icon" aria-hidden="true" />
         <PlusIcon v-else class="room-search__btn-icon" aria-hidden="true" />
-        {{ showForm ? '닫기' : '테마 등록' }}
+        {{ showForm ? COMMON.close : '테마 등록' }}
       </AppButton>
     </header>
 
@@ -360,7 +416,10 @@ async function submitNewRoom() {
         </div>
         <div v-for="j in 2" :key="j" class="room-search__skel-row">
           <SkeletonBlock class="room-search__skel-poster" width="var(--row-poster)" height="auto" />
-          <SkeletonBlock width="40%" height="var(--text-md)" />
+          <div class="room-search__skel-text">
+            <SkeletonBlock width="40%" height="var(--text-md)" />
+            <SkeletonBlock v-if="j === 1" width="var(--space-16)" height="var(--text-sm)" />
+          </div>
         </div>
       </div>
     </div>
@@ -370,7 +429,7 @@ async function submitNewRoom() {
       :title="ERRORS.loadRoomsTitle"
       :description="ERRORS.retryLater"
     >
-      <AppButton @click="doSearch">다시 시도</AppButton>
+      <AppButton @click="doSearch">{{ COMMON.retry }}</AppButton>
     </StateBlock>
     <div v-else-if="groupedRooms.length" class="room-search__groups">
       <section v-for="group in groupedRooms" :key="group.vendorId" class="room-search__group">
@@ -407,8 +466,14 @@ async function submitNewRoom() {
 
         <!-- 테마 목록 -->
         <ul v-if="!collapsedVendors.has(group.vendorId)" class="room-search__themes">
-          <li v-for="room in group.rooms" :key="room.id" class="room-search__theme-item">
-            <span class="room-search__stop" aria-hidden="true" />
+          <li v-for="{ room, visit } in withVisits(group.rooms)" :key="room.id" class="room-search__theme-item">
+            <!-- 정류장 점: 다녀온 테마는 내 등급 색(경계 단계는 반반), 아직이면 빈 점 -->
+            <span
+              class="room-search__stop"
+              :class="{ 'is-visited': visit }"
+              :style="visit ? { '--stop-color': visit.color } : undefined"
+              aria-hidden="true"
+            />
             <div class="room-search__theme-row">
               <RoomPoster
                 :src="room.posterPath ? getRoomPosterUrl(room.posterPath) : null"
@@ -416,7 +481,13 @@ async function submitNewRoom() {
                 size="sm"
                 :placeholder="room.themeName.slice(0, 1)"
               />
-              <span class="room-search__theme-name">{{ room.themeName }}</span>
+              <span class="room-search__theme-text">
+                <span class="room-search__theme-name">{{ room.themeName }}</span>
+                <span v-if="visit" class="room-search__theme-visit tnum">
+                  <span class="room-search__theme-grade" :style="{ color: visit.labelColor }">{{ visit.label }}</span>
+                  <template v-if="visit.date"> · {{ visit.date }}</template>
+                </span>
+              </span>
               <MoreMenu
                 class="room-search__row-btn"
                 :label="`${room.themeName} 더보기`"
@@ -745,20 +816,40 @@ async function submitNewRoom() {
   content: '';
   position: absolute;
   top: 50%;
-  left: 0;
+  left: 50%;
   width: var(--stop);
   height: var(--stop);
   border-radius: var(--radius-pill);
-  /* 정류장 점은 레일(border-strong)보다 한 단계 진하게 — 점과 선이 나뉘어 읽히게 */
-  background: var(--color-control-border);
+  /* 아직 안 간 정류장은 빈 점 — 레일(border-strong)보다 한 단계 진한 테두리 */
+  background: var(--color-surface);
+  box-shadow:
+    inset 0 0 0 var(--rail-w) var(--color-control-border),
+    0 0 0 var(--node-ring-w) var(--color-surface);
+  transform: translate(-50%, -50%);
+}
+
+/* 다녀온 정류장은 내 등급 색으로 채운 큰 점 — 목록 노드와 같은 크기·색·반반 분할.
+   간 곳 = 큰 색 점, 안 간 곳 = 작은 빈 점 */
+.room-search__stop.is-visited::after {
+  width: var(--node-size);
+  height: var(--node-size);
+  background: var(--stop-color);
+  background-origin: border-box;
+  background-repeat: no-repeat;
   box-shadow: 0 0 0 var(--node-ring-w) var(--color-surface);
-  transform: translateY(-50%);
 }
 
 .room-search__skel-row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+
+.room-search__skel-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .room-search__skel-poster {
@@ -789,9 +880,24 @@ async function submitNewRoom() {
 }
 
 
-.room-search__theme-name {
+.room-search__theme-text {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
   min-width: 0;
+}
+
+.room-search__theme-visit {
+  font-size: var(--text-sm);
+  color: var(--color-text-sub);
+}
+
+.room-search__theme-grade {
+  font-weight: var(--weight-bold);
+}
+
+.room-search__theme-name {
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   color: var(--color-text);

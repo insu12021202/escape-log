@@ -122,13 +122,19 @@ function longReviews() {
   }))
 }
 
+/** 아무도 리뷰하지 않은 테마 — 테마 찾기에서 "아직 안 간 정류장"(빈 점)이 함께 찍히게 */
+const unvisitedRooms = [
+  { id: 'r7', vendor_id: 'v1', theme_name: '시간을 달리는 열차', poster_path: null, created_at: '2025-11-01T00:00:00Z' },
+  { id: 'r8', vendor_id: 'v3', theme_name: '검은 숲의 저택', poster_path: null, created_at: '2025-10-01T00:00:00Z' },
+].map((r) => ({ ...r, vendors: vendors.find((v) => v.id === r.vendor_id) }))
+
 /** 시나리오별 데이터셋. capture.mjs가 요청 경로에 맞춰 골라 응답한다. */
 export function dataset(state) {
   const reviews = state === 'many' ? manyReviews() : state === 'long' ? longReviews() : baseReviews
   const empty = state === 'empty'
   return {
     reviews: empty ? [] : reviews,
-    rooms: empty ? [] : rooms,
+    rooms: empty ? [] : [...rooms, ...unvisitedRooms],
     vendors: empty ? [] : vendors,
     tags,
   }
