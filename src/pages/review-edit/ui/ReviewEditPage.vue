@@ -57,7 +57,7 @@ const initialData = computed(() => {
 <template>
   <div class="review-edit-page">
     <RouterLink :to="`/review/${$route.params.id}`" class="review-edit-page__back">
-      <ArrowLeftIcon class="review-edit-page__back-icon" aria-hidden="true" /> 상세로 돌아가기
+      <ArrowLeftIcon class="review-edit-page__back-icon" aria-hidden="true" /> 리뷰 상세
     </RouterLink>
     <h1 class="page-title review-edit-page__title">리뷰 수정</h1>
     <div v-if="loading" class="review-edit-page__skeleton" aria-busy="true">

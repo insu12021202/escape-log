@@ -77,7 +77,7 @@ onBeforeUnmount(() => window.removeEventListener("scroll", updateActive));
 
     <article ref="bodyRef" class="policy__body">
       <button type="button" class="policy__back" @click="router.back()">
-        <ArrowLeftIcon class="policy__back-icon" aria-hidden="true" /> 돌아가기
+        <ArrowLeftIcon class="policy__back-icon" aria-hidden="true" /> 뒤로
       </button>
       <h1 class="page-title">{{ title }}</h1>
       <p class="policy__updated tnum">최종 개정일 {{ updated }}</p>

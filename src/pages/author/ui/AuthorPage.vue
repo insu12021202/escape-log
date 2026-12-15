@@ -65,7 +65,7 @@ onMounted(load);
   <div class="author-page">
     <button type="button" class="author-page__back" @click="router.back()">
       <ArrowLeftIcon class="author-page__back-icon" aria-hidden="true" />
-      돌아가기
+      뒤로
     </button>
 
     <header class="author-page__head">

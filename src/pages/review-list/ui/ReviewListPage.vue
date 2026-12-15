@@ -484,7 +484,7 @@ onMounted(load);
           <StateBlock
             v-else
             title="아직 리뷰가 없어요"
-            description="가장 먼저 기록을 남겨 보세요"
+            description="가장 먼저 기록을 남겨 보세요."
           >
             <template #icon><TrailIcon /></template>
             <AppButton to="/review/new">첫 리뷰 작성하기</AppButton>

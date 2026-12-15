@@ -26,6 +26,15 @@ const NO_POSTER_ID = '00000000-0000-4000-8000-000000000105'
 export const screens = [
   { id: 'login', path: '/login', auth: false, states: ['default'] },
   {
+    id: 'signup',
+    path: '/login',
+    auth: false,
+    states: ['default'],
+    prepare: async (page) => {
+      await page.getByRole('button', { name: '계정이 없으신가요? 회원가입' }).click()
+    },
+  },
+  {
     id: 'list-mine',
     path: '/',
     states: ['default', 'empty', 'loading', 'error', 'many'],
