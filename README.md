@@ -154,7 +154,7 @@ DB 스키마(테이블·RLS·RPC·Storage 정책)의 기준은 이 레포의 `su
 | 항목 | 내용 |
 |------|------|
 | Storage 버킷 | `review-photos` (Public) |
-| Storage 정책 | `authenticated` 사용자 INSERT 허용 |
+| Storage 정책 | `review-photos`: 내 리뷰 폴더(`{reviewId}/...`)에만 업로드·삭제 (`supabase/migrations` 참고) |
 | Auth Provider | Google OAuth + 이메일 로그인 활성화 |
 | Email 설정 | Confirm email OFF 권장 (즉시 로그인) |
 
