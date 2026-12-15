@@ -179,7 +179,7 @@ export function wizardDraft(step, vendor) {
     ...(vendor ? { vendor } : {}),
     form: {
       // 새 지점을 입력하던 중이면 아직 고른 테마가 없다
-      roomId: vendor?.isNewVendor ? '' : 'r1',
+      roomId: vendor?.isNewVendor || vendor?.showRoomForm ? '' : 'r1',
       visitedAt: '2026-05-10',
       rating: 4,
       summary: '스토리가 좋아서 끝나고도 한참 이야기했어요.',

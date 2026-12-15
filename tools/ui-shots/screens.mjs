@@ -62,6 +62,27 @@ export const screens = [
     prepare: resumeDraft,
     states: ['default'],
   },
+  // 기존 지점에서 테마를 직접 추가하던 중 이어 쓰기 — 카드 안 등록이 주 행동
+  {
+    id: 'create-add-room',
+    path: '/review/new',
+    draft: 1,
+    draftVendor: { selectedVendorId: 'v1', isNewVendor: false, newVendorName: '', newVendorRegion: '', showRoomForm: true, themeName: '비밀의 정원' },
+    prepare: resumeDraft,
+    states: ['default'],
+  },
+  // 위 상태에서 등록 전에 '다음'을 누름 — 카드 안 안내가 오류로 바뀐다
+  {
+    id: 'create-add-room-next',
+    path: '/review/new',
+    draft: 1,
+    draftVendor: { selectedVendorId: 'v1', isNewVendor: false, newVendorName: '', newVendorRegion: '', showRoomForm: true, themeName: '비밀의 정원' },
+    prepare: async (page) => {
+      await resumeDraft(page)
+      await page.getByRole('button', { name: '다음', exact: true }).click()
+    },
+    states: ['default'],
+  },
   { id: 'create-step2', path: '/review/new', draft: 2, prepare: resumeDraft, states: ['default'] },
   { id: 'create-step3', path: '/review/new', draft: 3, prepare: resumeDraft, states: ['default'] },
   { id: 'create-step4', path: '/review/new', draft: 4, prepare: resumeDraft, states: ['default'] },

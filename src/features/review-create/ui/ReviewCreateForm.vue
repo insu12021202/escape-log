@@ -196,6 +196,11 @@ const vendorOptions = computed(() => [
   ...vendors.value.map((v) => ({ value: v.id, label: `${v.name} (${v.region})` })),
 ])
 
+/** 테마를 직접 입력 중이고 아직 등록하지 않음(새 지점·기존 지점 모두) — 이때 주 행동은 카드 안 등록 버튼이다 */
+const awaitingNewRoom = computed(
+  () => props.mode === 'create' && currentStep.value === 1 && showRoomForm.value && !form.roomId,
+)
+
 const roomOptions = computed(() => [
   { value: '', label: '테마를 선택하세요' },
   ...vendorRooms.value.map((r) => ({ value: r.id, label: r.themeName })),
@@ -757,10 +762,12 @@ function navigateAfterSave(reviewId: string) {
         <template v-else>
           <div class="review-form__row">
             <div class="review-form__field review-form__field--inline review-form__field--grow">
-              <input v-model="newVendorName" class="review-form__input" type="text" placeholder="지점명 (예: 키이스케이프)" />
+              <label class="review-form__sublabel" for="new-vendor-name">지점명 *</label>
+              <input id="new-vendor-name" v-model="newVendorName" class="review-form__input" type="text" placeholder="예: 키이스케이프" />
             </div>
             <div class="review-form__field review-form__field--inline">
-              <input v-model="newVendorRegion" class="review-form__input" type="text" placeholder="지역 (예: 홍대)" />
+              <label class="review-form__sublabel" for="new-vendor-region">지역 *</label>
+              <input id="new-vendor-region" v-model="newVendorRegion" class="review-form__input" type="text" placeholder="예: 홍대" />
             </div>
           </div>
           <button type="button" class="review-form__add-room-toggle" @click="isNewVendor = false; newVendorName = ''; newVendorRegion = ''; showRoomForm = false">
@@ -772,7 +779,8 @@ function navigateAfterSave(reviewId: string) {
       <div v-if="mode !== 'edit'" class="review-form__field">
         <label class="review-form__label">테마 선택 *</label>
         <BaseSelect v-if="!isNewVendor" v-model="form.roomId" :options="roomOptions" variant="input" aria-label="테마" :disabled="!selectedVendorId" />
-        <p v-if="errors.room" class="review-form__field-error" role="alert">{{ errors.room }}</p>
+        <!-- 테마를 직접 입력 중이면 "선택" 오류 대신 카드 안 안내가 오류로 바뀐다 -->
+        <p v-if="errors.room && !awaitingNewRoom" class="review-form__field-error" role="alert">{{ errors.room }}</p>
 
           <!-- 인라인 테마 추가 -->
           <button v-if="!showRoomForm && (selectedVendorId || isNewVendor)" type="button" class="review-form__add-room-toggle" @click="showRoomForm = true">
@@ -785,15 +793,24 @@ function navigateAfterSave(reviewId: string) {
           <Transition name="expand">
             <div v-if="showRoomForm" class="review-form__room-mini">
               <div class="review-form__field">
-                <label class="review-form__label">테마명 *</label>
-                <input v-model="roomForm.themeName" class="review-form__input" type="text" placeholder="예: 탈옥" />
+                <label class="review-form__sublabel" for="new-room-theme">테마명 *</label>
+                <input id="new-room-theme" v-model="roomForm.themeName" class="review-form__input" type="text" placeholder="예: 탈옥" />
               </div>
               <div class="review-form__field">
-                <label class="review-form__label">포스터 (선택)</label>
+                <p class="review-form__sublabel">포스터 (선택)</p>
                 <PosterPicker v-model="roomPosterFile" :disabled="roomFormSubmitting" />
               </div>
               <p v-if="roomFormError" class="review-form__field-error" role="alert">{{ roomFormError }}</p>
-              <AppButton variant="secondary" block :loading="roomFormSubmitting" @click="handleCreateRoom">
+              <!-- 직접 입력한 테마는 등록해야 골라진다 — 이 단계의 다음 행동을 카드 안 주 버튼으로.
+                   등록 전에 다음을 누르면 같은 안내가 오류로 바뀐다 -->
+              <p
+                v-else-if="awaitingNewRoom"
+                :class="errors.room ? 'review-form__field-error' : 'review-form__hint'"
+                :role="errors.room ? 'alert' : undefined"
+              >
+                다음 단계로 가려면 아래 버튼을 먼저 눌러 주세요.
+              </p>
+              <AppButton :variant="awaitingNewRoom ? 'primary' : 'secondary'" block :loading="roomFormSubmitting" @click="handleCreateRoom">
                 {{ isNewVendor ? '지점 + 테마 등록' : '테마 추가' }}
               </AppButton>
             </div>
@@ -982,6 +999,7 @@ function navigateAfterSave(reviewId: string) {
       <AppButton
         v-if="mode === 'create' && currentStep < TOTAL_STEPS"
         size="lg"
+        :variant="awaitingNewRoom ? 'secondary' : 'primary'"
         class="review-form__next"
         @click="goNext"
       >
@@ -1141,6 +1159,13 @@ function navigateAfterSave(reviewId: string) {
 
 .review-form__field--grow {
   flex: 2;
+}
+
+/* 한 줄에 선 입력칸들의 작은 라벨 — 값이 채워져도 칸이 무엇인지 보이게 */
+.review-form__sublabel {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-sub);
 }
 
 .review-form__field--stepper {
@@ -1574,7 +1599,7 @@ function navigateAfterSave(reviewId: string) {
     display: flex;
     align-items: center;
     min-height: var(--touch-min);
-    margin-left: calc(var(--space-3) * -1);
+    /* 활성 막대가 포스터 왼쪽 끝과 같은 선에 서도록 바깥으로 빼지 않는다 */
     padding: 0 var(--space-3);
     border-radius: var(--control-radius);
     font-size: var(--text-md);
