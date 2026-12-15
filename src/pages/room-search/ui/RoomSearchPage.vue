@@ -502,7 +502,7 @@ async function submitNewRoom() {
             <div v-if="editingRoomId === room.id" class="room-search__poster-edit">
               <PosterPicker
                 v-model="editingPosterFile"
-                :existing-path="room.posterPath ? getRoomPosterUrl(room.posterPath) : null"
+                :existing-url="room.posterPath ? getRoomPosterUrl(room.posterPath) : null"
                 :disabled="uploadingPoster"
               />
               <div class="room-search__poster-actions">
