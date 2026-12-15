@@ -30,8 +30,12 @@ const items = computed(() =>
     .filter((it): it is { review: Review; room: Room } => !!it.room),
 )
 
+/** 방문일이 없는 기록 묶음 — 최신순에서 맨 뒤에 모인다 (F1) */
+const NO_VISIT = 'none'
+
 /** "2026.05" → "2026년 5월" — 레일 위 월 표지 */
 function monthLabel(month: string): string {
+  if (month === NO_VISIT) return '방문일 없음'
   const [y, m] = month.split('.')
   return `${y}년 ${Number(m)}월`
 }
@@ -41,7 +45,9 @@ const sections = computed(() => {
   const out: Array<{ label: string | null; items: TimelineItem[] }> = []
   items.value.forEach(({ review, room }, index) => {
     const label = props.groupByMonth
-      ? formatMonth(review.visitedAt ?? review.createdAt)
+      ? review.visitedAt
+        ? formatMonth(review.visitedAt)
+        : NO_VISIT
       : null
     const last = out[out.length - 1]
     if (last && last.label === label) last.items.push({ review, room, index })
