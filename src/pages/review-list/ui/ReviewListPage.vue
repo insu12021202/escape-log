@@ -302,19 +302,6 @@ onMounted(load);
       </div>
     </div>
 
-    <template v-else-if="error">
-      <header class="review-list__head">
-        <h1 class="page-title">{{ pageTitle }}</h1>
-      </header>
-      <StateBlock
-        kind="error"
-        title="기록을 불러오지 못했어요"
-        description="잠시 후 다시 시도해 주세요."
-      >
-        <AppButton @click="load">다시 시도</AppButton>
-      </StateBlock>
-    </template>
-
     <template v-else>
       <!-- 제목 + 범위 세그먼트 -->
       <header class="review-list__head">
@@ -346,7 +333,20 @@ onMounted(load);
         </div>
       </header>
 
-      <div class="review-list__layout">
+      <!-- 에러도 빈 상태와 같은 머리·같은 본문 칼럼에 둔다(G4: 상태 블록 폭·시작선 통일) -->
+      <div v-if="error" class="review-list__layout">
+        <div class="review-list__main">
+          <StateBlock
+            kind="error"
+            title="기록을 불러오지 못했어요"
+            description="잠시 후 다시 시도해 주세요."
+          >
+            <AppButton @click="load">다시 시도</AppButton>
+          </StateBlock>
+        </div>
+      </div>
+
+      <div v-else class="review-list__layout">
         <!-- 보조 영역: 모바일은 본문 흐름에 섞이고, 데스크톱은 우측 sticky 패널 -->
         <aside class="review-list__aside" aria-label="여정 요약과 필터">
           <TrailPath
