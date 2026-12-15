@@ -12,6 +12,7 @@ import MoreMenu, { type MoreMenuItem } from '@/shared/ui/MoreMenu.vue'
 import SearchInput from '@/shared/ui/SearchInput.vue'
 import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
 import StateBlock from '@/shared/ui/StateBlock.vue'
+import { useYieldShellCta } from '@/shared/lib/shellCta'
 import AppBadge from '@/shared/ui/AppBadge.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
 import PosterPicker from '@/shared/ui/PosterPicker.vue'
@@ -232,6 +233,9 @@ const vendorOptions = computed(() => [
   { value: '', label: '지점을 선택하세요' },
   ...vendors.value.map((v) => ({ value: v.id, label: `${v.name} (${v.region})` })),
 ])
+
+// 다시 시도·테마 등록이 보이면 셸 리뷰 쓰기를 낮춘다
+useYieldShellCta(() => searchError.value || isEmpty.value || showForm.value)
 
 onMounted(async () => {
   loadMyVisits()
