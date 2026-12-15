@@ -67,7 +67,7 @@
   --trail-flower: #e2638f;
   --trail-flower-strong: #b0335f;
   --trail-flower-soft: #fce9f0;
-  --trail-grass: #6fa64f;
+  --trail-grass: #5f9a40; /* 흰 면 3.4:1 · 바탕 3.1:1 (비텍스트 3:1 이상) */
   --trail-grass-strong: #46742b;
   --trail-grass-soft: #ecf4e5;
   --trail-dirt: #a97c52;
