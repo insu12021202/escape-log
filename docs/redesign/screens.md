@@ -1,7 +1,7 @@
 # 화면 인벤토리 & 진행 현황
 
 > 캡처 대상의 코드판은 `tools/ui-shots/screens.mjs`다. 화면을 추가하면 두 곳을 같이 갱신한다.
-> 상태: ⬜ 대기 · 🔍 진단 완료 · 🛠 스프린트 중 · ✅ 머지 완료
+> 상태: ⬜ 대기 · 🔍 진단 완료 · 🛠 스프린트 중 · ✅ 통과·머지 완료 · ⚠ 머지 완료·통과 기준 미달
 
 ## 스프린트 단위와 순서
 
@@ -9,14 +9,15 @@
 
 | # | 스프린트 id | 캡처 id | 주요 코드 | 상태 | PR |
 |---|---|---|---|---|---|
-| 0 | `foundation` | 전 화면 (회귀 확인) | `app/styles/global.css`, `shared/ui/*`, `widgets/layout/AppLayout.vue` | 🛠 통과(PR 대기) | |
-| 1 | `list` | `list-mine` `list-all` `list-filtered` | `pages/review-list`, `features/review-list/*`, `entities/review/ui/TrailDots·SpeedBadge` | 🛠 통과 8.0 (PR 대기) | `feature/redesign-list` |
-| 2 | `detail` | `detail` `detail-spoiler` `detail-noposter` `detail-menu` `shared` | `pages/review-detail`, `pages/shared-review`, `features/review-detail/ReviewDetail.vue` | ✅ 통과 8.0 (polish-2) | `feature/redesign-detail` → `feature/redesign-polish-2` |
-| 3 | `create` | `create-step1~4` `create-draft-prompt` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | ⚠ 미통과 7.7 (polish-2 3회, 차단은 해소) | `feature/redesign-create` → `feature/redesign-polish-2` |
-| 4 | `room-search` | `room-search` `room-search-menu` `room-search-menu-bottom` | `pages/room-search`, `shared/ui/PosterPicker` | ⚠ 미통과 7.4 (polish-2 3회, B 천장 — 범위 밖 데이터 필요) | `feature/redesign-room-search` → `feature/redesign-polish-2` |
-| 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `entities/review/ui/SubMetricSummary`, `shared/ui/StatCard` | ⚠ 미통과 7.9 (polish-2 3회) | `feature/redesign-profile` → `feature/redesign-polish-2` |
-| 6 | `login` | `login` | `pages/login` | ✅ 통과 8.0 (PR 대기) | `feature/redesign-login` |
-| 7 | `policy` | `terms` `privacy` | `pages/policy/*` | ✅ 통과 8.0 (PR 대기) | `feature/redesign-policy` |
+| 0 | `foundation` | 전 화면 (회귀 확인) | `app/styles/global.css`, `shared/ui/*`, `widgets/layout/AppLayout.vue` | ✅ 통과 (차단 0 · E 7, 기반 기준) | #85 |
+| 1 | `list` | `list-mine` `list-all` `list-filtered` | `pages/review-list`, `features/review-list/*`, `entities/review/ui/TrailDots·SpeedBadge` | ✅ 통과 8.0 | #86, #94, #100(F1·F4) |
+| 2 | `detail` | `detail` `detail-spoiler` `detail-noposter` `detail-menu` `shared` | `pages/review-detail`, `pages/shared-review`, `features/review-detail/ReviewDetail.vue` | ✅ 통과 8.0 (polish-2) | #87, #94, #95 |
+| 3 | `create` | `create-step1~4` `create-draft-prompt` `create-resume-step1` `create-resume-new-vendor` `create-add-room(-next)` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | ⚠ 미통과 7.8 (polish-3 q2, 점수 정체로 멈춤) | #88, #95, #102(F2) |
+| 4 | `room-search` | `room-search` `room-search-menu` `room-search-menu-bottom` | `pages/room-search`, `shared/ui/PosterPicker` | ✅ 통과 8.0 (polish-3 q2, 정류장 등급 색) | #89, #95, #101 |
+| 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `entities/review/ui/SubMetricSummary`, `shared/ui/StatCard` | ✅ 통과 8.0 (owner 허락 재채점 2, #103 막대 비율 수정본) | #90, #95, #103 |
+| 6 | `login` | `login` | `pages/login` | ✅ 통과 8.0 | #91 |
+| 7 | `policy` | `terms` `privacy` | `pages/policy/*` | ✅ 통과 8.0 | #92 |
+| + | `poster` (사용자 보정) | `list-*` `detail*` | `entities/room/ui/RoomPoster`, 목록·상세 | ✅ 머지 (보정 반영) | #94 |
 
 ## 캡처 상태 매트릭스
 
@@ -32,6 +33,9 @@
 | `detail-menu` | `/review/:id` (더보기 펼침) | ● | | | | | |
 | `create-step1` | `/review/new` | ● | ● | | | | |
 | `create-draft-prompt` | `/review/new` (임시 저장 복원 시트) | ● | | | | | |
+| `create-resume-step1` | `/review/new` (1단계로 이어 쓰기 — 지점·테마 복원, F2) | ● | | | | | |
+| `create-resume-new-vendor` | `/review/new` (새 지점 입력 중 이어 쓰기, F2) | ● | | | | | |
+| `create-add-room` · `create-add-room-next` | `/review/new` (기존 지점에 테마 직접 추가 / 등록 전 다음) | ● | | | | | |
 | `create-step2~4` | `/review/new` (임시 저장으로 단계 진입) | ● | | | | | |
 | `edit` | `/review/:id/edit` | ● | | | | | |
 | `room-search` | `/room/search` | ● | ● | ● | ● | | |
@@ -52,3 +56,6 @@
 | P0 하네스 | ✅ | 이 폴더, `tools/ui-shots`, `.claude/agents/ui-evaluator.md`, `/redesign-*` 커맨드 | |
 | P1 진단 | ✅ | `audit.md` | 전체 평균 4.0 (2026-12-13, 자동 실행) |
 | P2 방향 | ✅ | `direction.md` | 시안 3개 중 "길 위의 기록" 자동 선택(6.70) |
+| P3 기반 | ✅ | 토큰 v4, `shared/ui`, `AppLayout` | #85 |
+| P4 화면 | ⚠ | 화면별 계약서·점수 (`sprints/*.md`) | 통과 6/7 (목록·상세·테마 찾기·프로필·로그인·약관). 쓰기 7.8 |
+| P5 마감 | ✅ | `audit-final.md` | 1차 #93: 평균 7.4·일관성 6.7. 다시 실행(2026-12-15, #103까지): 평균 7.4·일관성 7.1, 진단 차단 2(풀길 대비·약관 "이미지") |

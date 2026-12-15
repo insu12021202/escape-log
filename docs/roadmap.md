@@ -434,7 +434,7 @@ Claude Code는 **아래 Phase 중 현재 프로젝트가 어디에 속하는지 
 - 목록 탭·필터 상태 URL 쿼리 동기화(`tab`/`q`/`region`/`grade`/`sort`): 새로고침·상세에서 뒤로가기 시 초기화되던 문제 해소, 필터된 목록 링크 공유 가능. 기본값 생략·`replace` 사용·검색어 300ms 디바운스 — PR #80
 - 전역 스크롤바 얇게(8px) + 위아래 화살표 버튼 제거. Chromium 121+에서 표준 `scrollbar-*` 병행 선언 시 `::-webkit-scrollbar`가 무시되는 문제를 `@supports not selector(...)`로 회피 — PR #78
 
-#### Phase 16 — UI/UX 전면 리디자인 (진행 중)
+#### Phase 16 — UI/UX 전면 리디자인 (마무리 — 최종 재진단 반영)
 - 공유 링크(`/share/:token`) 열람 시 리뷰 본문이 렌더되지 않던 버그 수정: 공유 RPC 매핑의 빈 `createdAt`을 `formatFullDate`가 `toISOString()`하며 RangeError → 빈 값 폴백 + 푸터 날짜 숨김 — PR #81
 - 리디자인 하네스 구축: 화면×상태×뷰포트 캡처 도구(`tools/ui-shots`, Supabase 스텁), 방법론·평가 기준·보정 기록·화면 인벤토리(`docs/redesign`), 독립 평가 에이전트(`ui-evaluator`), `/redesign-audit`·`/redesign-direction`·`/redesign-screen` 커맨드 — PR #82
 - 자동 실행 모드 `/redesign-all` — PR #83
@@ -443,12 +443,18 @@ Claude Code는 **아래 Phase 중 현재 프로젝트가 어디에 속하는지 
 - 화면 스프린트(P4): 목록 #86(통과 8.0), 상세 #87, 쓰기 #88, 테마 찾기 #89, 프로필 #90, 로그인 #91(통과 8.0), 약관·개인정보 #92(통과 8.0) / 최종 재진단(P5) #93
 - 포스터를 목록·상세의 핵심 시각 요소로 복원(사용자 검토 반영, 첫 보정 기록) — PR #94(통과 8.0)
 - 미통과 4화면 추가 다듬기: 공용 MoreMenu·SubMetricSummary, 상세 통과 8.0 / 프로필 7.9 / 쓰기 7.7 / 테마 찾기 7.4(3회 상한) — PR #95
+- owner 결정 반영(2026-12-15): 목록 최신순을 방문일 기준으로(F1), "재밌었어요"를 풀꽃길 전용으로(F4), 캡처 스텁 정렬 — PR #100
+- 테마 찾기 정류장에 내 등급 색(내 리뷰 조회 1회 추가 허용), 통과 8.0 — PR #101
+- 임시 저장 복원 시 지점·새 지점 입력값 유지(F2) + 쓰기 화면 다듬기, 쓰기 7.8(미통과) — PR #102
+- 프로필 최근 6개월 막대 비율 버그 수정 + 재채점, 프로필 통과 8.0 — PR #103
+- 문서 정리 + P5 최종 재진단 다시 실행 — 이 PR
 
 ### 미완료 항목
-- [x] UI 리디자인 진행: 진단(P1) → 방향(P2) → 기반(P3) → 화면 스프린트(P4) → 최종 재진단(P5) — Phase 16 (PR #83~#95)
-- [ ] 리디자인 미통과 3화면(프로필 7.9·쓰기 7.7·테마 찾기 7.4) 후속 판단 — 남은 지적은 `docs/redesign/sprints/*.md`
-- [ ] (결정 필요) 테마 찾기 정류장 노드에 내가 다녀온 테마의 등급 색 표시 — 리뷰 조회 추가가 필요해 리디자인 범위 밖
-- [ ] 하드코딩된 등록 실패 문구 5곳을 messages 키로(AuthorPage·ProfilePage·ReviewDetailPage·ReviewEditPage·ReviewListPage)
+- [x] UI 리디자인 진행: 진단(P1) → 방향(P2) → 기반(P3) → 화면 스프린트(P4) → 최종 재진단(P5) — Phase 16 (PR #83~#95, 마무리 #100~#103)
+- [x] (결정) 테마 찾기 정류장 노드에 내가 다녀온 테마의 등급 색 표시 — PR #101 (통과 8.0)
+- [x] 리디자인 후속 F1(최신순 방문일)·F4(등급 쉬운 말) — PR #100, F2(임시 저장 지점) — PR #102
+- [ ] 리디자인 미통과 쓰기 화면(7.8) 후속 + P5 재진단 지적 — `docs/redesign/sprints/create.md`, `docs/redesign/audit-final.md`
+- [ ] 하드코딩된 등록 실패 문구 5곳을 messages 키로(AuthorPage·ProfilePage·ReviewDetailPage·ReviewEditPage·ReviewListPage) — 테마 찾기 화면 문구는 #101에서 키로 옮김
 - [x] README 정리 — Phase 6
 - [ ] Vercel 배포 최종 확인
 - [ ] UX 라이팅 토스화 잔여 화면: 로그인/레이아웃, 리뷰 목록, 리뷰 작성/수정, 방 검색, 프로필, 공유/정책, 작성자 프로필 — Phase 10

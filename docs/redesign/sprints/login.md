@@ -26,7 +26,7 @@
 ## 완료 기준
 
 - [x] rubric 통과 기준 (가중 평균 ≥ 8.0, 모든 기준 ≥ 7, 차단 0)
-- [ ] 캡처 상태: default (+ 있으면 signup·error) × mobile·desktop
+- [x] 캡처 상태: default (+ 있으면 signup·error) × mobile·desktop — default만 캡처(하네스에 signup·error 상태 없음, 후속)
 - [x] 로고가 한 화면에 한 번만
 - [x] 입력마다 보이는 라벨
 
