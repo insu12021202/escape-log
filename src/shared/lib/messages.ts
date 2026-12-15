@@ -62,10 +62,13 @@ export const TOAST = {
   storeDeleted: '지점을 삭제했어요',
   storeDeleteFailed: '지점을 삭제하지 못했어요',
   storeHasRooms: '지점을 삭제하려면 테마를 먼저 모두 삭제해 주세요',
+  /** 남은 테마가 남의 것이면 지울 방법이 없다 — "먼저 지워 주세요"로 안내하지 않는다 */
+  storeHasOthersRooms: '다른 사람이 등록한 테마가 있어 삭제할 수 없어요',
   /** 서버(RLS)가 0건으로 돌려보냈을 때 — 내가 등록한 것만 고칠 수 있다 */
   roomNotMine: '내가 등록한 테마만 수정할 수 있어요',
   roomDeleteNotMine: '내가 등록한 테마만 삭제할 수 있어요',
-  storeDeleteNotMine: '내가 등록한 지점만 삭제할 수 있어요',
+  /** 지점 삭제가 막히는 이유는 둘(내 지점이 아님 / 남의 테마가 달림)이고 구분되지 않는다 */
+  storeDeleteBlocked: '내가 등록하고 테마가 없는 지점만 삭제할 수 있어요',
   posterSaved: '포스터를 등록했어요',
   posterUploadFailed: '포스터를 올리지 못했어요',
 } as const

@@ -196,9 +196,12 @@ async function deleteRoomNow(room: Room) {
 }
 
 function handleDeleteVendor(group: VendorGroup) {
-  // 테마가 남은 지점은 FK(rooms.vendor_id)로 삭제되지 않는다. 확인 창 전에 막는다
+  // 테마가 남은 지점은 FK(rooms.vendor_id)로 삭제되지 않는다. 확인 창 전에 막는다.
+  // 남의 테마는 내가 지울 수 없으니 "먼저 지워 주세요"라고 하지 않는다
   if (group.rooms.length) {
-    toast.error(TOAST.storeHasRooms)
+    toast.error(
+      group.rooms.every((r) => isMine(r.createdBy)) ? TOAST.storeHasRooms : TOAST.storeHasOthersRooms,
+    )
     return
   }
   pendingDelete.value = { kind: 'store', group }
@@ -207,7 +210,9 @@ function handleDeleteVendor(group: VendorGroup) {
 async function deleteVendorNow(group: VendorGroup) {
   try {
     if (!(await deleteVendor(group.vendorId))) {
-      toast.error(TOAST.storeDeleteNotMine)
+      // 0건으로 돌아오는 이유는 둘 — 내 지점이 아니거나, 남이 등록한 테마가 달려 있다.
+      // 서버는 둘을 구분해 주지 않으므로 둘을 아우르는 안내를 띄운다
+      toast.error(TOAST.storeDeleteBlocked)
       return
     }
     vendors.value = vendors.value.filter((v) => v.id !== group.vendorId)
