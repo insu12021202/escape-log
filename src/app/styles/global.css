@@ -64,7 +64,7 @@
 
   /* ── Trail grade — 꽃길/풀길/흙길. 기본(노드·막대) · strong(글자) · soft(칩 바탕)
    * strong on soft ≥ 4.9:1. rating 매핑은 entities/review/lib/trail-grade.ts 가 SSOT */
-  --trail-flower: #e2638f;
+  --trail-flower: #de5e8b; /* 흰 면 3.45:1 · 바탕 3.15:1 (비텍스트 3:1 이상) */
   --trail-flower-strong: #b0335f;
   --trail-flower-soft: #fce9f0;
   --trail-grass: #5f9a40; /* 흰 면 3.4:1 · 바탕 3.1:1 (비텍스트 3:1 이상) */
