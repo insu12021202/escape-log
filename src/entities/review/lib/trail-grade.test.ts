@@ -56,7 +56,7 @@ describe('getTrailShareColor', () => {
     const counts = countTrailGrades([1, 2, 3, 4])
     expect(counts).toEqual({ dirt: 2, grass: 1, flower: 1 })
     expect(getTrailShareColor(counts)).toBe(
-      'conic-gradient(var(--trail-dirt) 0.0% 50.0%, var(--trail-grass) 50.0% 75.0%, var(--trail-flower) 75.0% 100.0%)',
+      'conic-gradient(from 180deg, var(--trail-dirt) 0.0% 50.0%, var(--trail-grass) 50.0% 75.0%, var(--trail-flower) 75.0% 100.0%)',
     )
   })
 })

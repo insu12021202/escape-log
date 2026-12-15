@@ -214,5 +214,6 @@ export function getTrailShareColor(counts: Record<TrailGrade, number>): string {
     from = to
     return stop
   })
-  return `conic-gradient(${stops.join(', ')})`
+  // 아래(180도)에서 시계 방향으로 — 낮은 등급이 왼쪽에 오게(노드·칩의 좌우 반반과 같은 방향)
+  return `conic-gradient(from 180deg, ${stops.join(', ')})`
 }
