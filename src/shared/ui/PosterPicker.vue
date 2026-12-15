@@ -202,6 +202,13 @@ function getPreviewUrl(file: File): string {
   color: var(--color-text-muted);
 }
 
+/* 붙여넣기 단축키 힌트는 키보드가 있는 기기에서만 */
+@media (hover: none), (pointer: coarse) {
+  .poster-picker__hint {
+    display: none;
+  }
+}
+
 .poster-picker__hidden {
   display: none;
 }

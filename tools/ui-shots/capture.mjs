@@ -207,7 +207,7 @@ for (const screen of targets) {
 
       const init = {}
       if (screen.auth !== false) init[storageKey] = JSON.stringify(makeSession())
-      if (screen.draft) init[DRAFT_KEY] = JSON.stringify(wizardDraft(screen.draft))
+      if (screen.draft) init[DRAFT_KEY] = JSON.stringify(wizardDraft(screen.draft, screen.draftVendor))
       await context.addInitScript((entries) => {
         if (sessionStorage.getItem('__shots_seeded')) return
         sessionStorage.setItem('__shots_seeded', '1')
