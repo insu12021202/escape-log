@@ -144,6 +144,12 @@ npm run lint         # ESLint
 
 ### Supabase 사전 설정
 
+DB 스키마(테이블·RLS·RPC·Storage 정책)의 기준은 이 레포의 `supabase/migrations`입니다. `escape-log-backend` 레포의 SQL은 초기 스냅샷이라 운영과 다릅니다.
+
+- `20261215000000_baseline.sql`: 2026-12-15 운영 스냅샷. 운영에는 이미 있는 상태라 적용하지 않습니다(새 환경 구성용).
+- 이후 파일: 운영에 순서대로 적용합니다. supabase CLI로 push한다면 먼저 `supabase migration repair --status applied 20261215000000`으로 기준선을 적용됨으로 표시합니다.
+- Dashboard에서 스키마를 직접 바꾸지 말고, 바꿀 때는 새 마이그레이션 파일을 추가합니다.
+
 | 항목 | 내용 |
 |------|------|
 | Storage 버킷 | `review-photos` (Public) |
