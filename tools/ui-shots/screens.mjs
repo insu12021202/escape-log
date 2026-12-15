@@ -51,6 +51,17 @@ export const screens = [
   },
   { id: 'create-step1', path: '/review/new', states: ['default', 'empty'] },
   { id: 'create-draft-prompt', path: '/review/new', draft: 2, frames: 1, states: ['default'] },
+  // 1단계에서 이어 쓰기 — 복원한 지점·테마가 셀렉트에 다시 보여야 한다(F2)
+  { id: 'create-resume-step1', path: '/review/new', draft: 1, prepare: resumeDraft, states: ['default'] },
+  // 새 지점을 직접 입력하던 중 이어 쓰기 — 지점명·지역·테마명 입력값이 남아야 한다(F2)
+  {
+    id: 'create-resume-new-vendor',
+    path: '/review/new',
+    draft: 1,
+    draftVendor: { selectedVendorId: '', isNewVendor: true, newVendorName: '룸즈에이', newVendorRegion: '신촌', showRoomForm: true, themeName: '비밀의 정원' },
+    prepare: resumeDraft,
+    states: ['default'],
+  },
   { id: 'create-step2', path: '/review/new', draft: 2, prepare: resumeDraft, states: ['default'] },
   { id: 'create-step3', path: '/review/new', draft: 3, prepare: resumeDraft, states: ['default'] },
   { id: 'create-step4', path: '/review/new', draft: 4, prepare: resumeDraft, states: ['default'] },

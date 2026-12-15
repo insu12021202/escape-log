@@ -173,11 +173,13 @@ export function sharedRow(r) {
 }
 
 /** 작성 위자드 N단계를 바로 열기 위한 임시 저장(draft) 값 */
-export function wizardDraft(step) {
+export function wizardDraft(step, vendor) {
   return {
     currentStep: step,
+    ...(vendor ? { vendor } : {}),
     form: {
-      roomId: 'r1',
+      // 새 지점을 입력하던 중이면 아직 고른 테마가 없다
+      roomId: vendor?.isNewVendor ? '' : 'r1',
       visitedAt: '2026-05-10',
       rating: 4,
       summary: '스토리가 좋아서 끝나고도 한참 이야기했어요.',

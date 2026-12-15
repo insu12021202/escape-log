@@ -58,32 +58,65 @@ const toast = useToastStore()
 // ── 임시 저장 (create 모드 전용) ──────────────────────
 const showRestoreDialog = ref(false)
 
+/** 지점 고르기 상태 — form 밖에 있어서 따로 저장해야 복원 때 지점·새 지점 입력값이 살아난다 (F2) */
+interface DraftVendor {
+  selectedVendorId: string
+  isNewVendor: boolean
+  newVendorName: string
+  newVendorRegion: string
+  showRoomForm: boolean
+  themeName: string
+}
+
 function saveDraft() {
   if (props.mode !== 'create') return
-  localStorage.setItem(REVIEW_DRAFT_KEY, JSON.stringify({ form, currentStep: currentStep.value }))
+  const vendor: DraftVendor = {
+    selectedVendorId: selectedVendorId.value,
+    isNewVendor: isNewVendor.value,
+    newVendorName: newVendorName.value,
+    newVendorRegion: newVendorRegion.value,
+    showRoomForm: showRoomForm.value,
+    themeName: roomForm.themeName,
+  }
+  localStorage.setItem(REVIEW_DRAFT_KEY, JSON.stringify({ form, currentStep: currentStep.value, vendor }))
 }
 
 function clearDraft() {
   localStorage.removeItem(REVIEW_DRAFT_KEY)
 }
 
-function loadDraft() {
+async function loadDraft() {
+  let saved: { form: typeof form; currentStep: number; vendor?: Partial<DraftVendor> }
   try {
     const raw = localStorage.getItem(REVIEW_DRAFT_KEY)
     if (!raw) return
-    const saved = JSON.parse(raw) as { form: typeof form; currentStep: number }
-    Object.assign(form, saved.form)
-    currentStep.value = saved.currentStep ?? 1
-    // 임시 저장에는 테마 id만 있다 — 기록 중인 테마(이름·포스터)를 보여 주려고 테마 정보를 채운다
-    if (form.roomId) {
-      searchRooms('')
-        .then((list) => {
-          rooms.value = list
-        })
-        .catch(() => {})
-    }
+    saved = JSON.parse(raw)
   } catch {
     clearDraft()
+    return
+  }
+  Object.assign(form, saved.form)
+  currentStep.value = saved.currentStep ?? 1
+  const v = saved.vendor ?? {}
+  isNewVendor.value = !!v.isNewVendor
+  newVendorName.value = v.newVendorName ?? ''
+  newVendorRegion.value = v.newVendorRegion ?? ''
+  showRoomForm.value = !!v.showRoomForm
+  roomForm.themeName = v.themeName ?? ''
+
+  // 기록 중인 테마(이름·포스터)와, 지점이 저장되지 않은 옛 임시 저장의 지점을 테마 id로 되찾는다
+  let vendorId = v.selectedVendorId ?? ''
+  if (form.roomId) {
+    try {
+      rooms.value = await searchRooms('')
+      if (!isNewVendor.value) vendorId ||= rooms.value.find((r) => r.id === form.roomId)?.vendorId ?? ''
+    } catch {
+      // 테마 정보를 못 불러와도 나머지 복원은 그대로 둔다
+    }
+  }
+  if (vendorId && vendorId !== selectedVendorId.value) {
+    keepRoomOnVendorChange = !!form.roomId
+    selectedVendorId.value = vendorId
   }
 }
 // ────────────────────────────────────────────────────
@@ -295,10 +328,12 @@ onMounted(async () => {
   }
 })
 
-// 지점 선택 시 해당 지점의 테마 목록 로드
+// 지점 선택 시 해당 지점의 테마 목록 로드. 임시 저장 복원으로 지점을 채울 때는 고른 테마를 지우지 않는다
+let keepRoomOnVendorChange = false
 watch(selectedVendorId, async (vendorId) => {
   if (props.mode === 'edit') return
-  form.roomId = ''
+  if (keepRoomOnVendorChange) keepRoomOnVendorChange = false
+  else form.roomId = ''
   if (!vendorId) {
     vendorRooms.value = []
     return
@@ -306,7 +341,11 @@ watch(selectedVendorId, async (vendorId) => {
   vendorRooms.value = await fetchRoomsByVendor(vendorId)
 })
 
-watch([() => ({ ...form }), currentStep], saveDraft, { deep: true })
+watch(
+  [() => ({ ...form }), currentStep, selectedVendorId, isNewVendor, newVendorName, newVendorRegion, showRoomForm, () => roomForm.themeName],
+  saveDraft,
+  { deep: true },
+)
 
 // 한줄평 값/스텝 변화 시 textarea 높이 재계산 (타이핑·임시저장 복원·edit 초기값 모두 커버)
 watch([() => form.summary, currentStep], () => nextTick(autoGrowSummary))
