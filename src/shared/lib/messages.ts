@@ -33,6 +33,8 @@ export const ERRORS = {
   loadReviews: '리뷰 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.',
   loadRooms: '테마 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.',
   registerRoom: '테마를 등록하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  registerRoomRequired: '지점을 선택하고 테마명을 입력해 주세요',
+  registerRoomNewVendorRequired: '지점명, 지역, 테마명을 모두 입력해 주세요',
   /** 상태 블록 제목용(설명은 retryLater) */
   loadRoomsTitle: '테마 목록을 불러오지 못했어요',
   /** 상태 블록 설명 공용 */
@@ -56,6 +58,7 @@ export const TOAST = {
   roomDeleted: '테마를 삭제했어요',
   roomDeleteFailed: '테마를 삭제하지 못했어요',
   roomHasReviews: '리뷰가 연결돼 있어 삭제할 수 없어요',
+  roomHasReviewCount: (count: number) => `리뷰 ${count}개가 연결돼 있어 삭제할 수 없어요`,
   storeDeleted: '지점을 삭제했어요',
   storeDeleteFailed: '지점을 삭제하지 못했어요',
   storeHasRooms: '지점을 삭제하려면 테마를 먼저 모두 삭제해 주세요',
@@ -68,6 +71,8 @@ export const CONFIRM = {
   deleteReviewTitle: '이 리뷰를 삭제할까요?',
   deleteReviewMessage: '한 번 지우면 되돌릴 수 없어요',
   logoutTitle: '로그아웃할까요?',
+  deleteRoom: (themeName: string) => `'${themeName}' 테마를 삭제할까요?`,
+  deleteStore: (vendorName: string) => `'${vendorName}' 지점을 삭제할까요?`,
 } as const
 
 /** 빈 상태 */
