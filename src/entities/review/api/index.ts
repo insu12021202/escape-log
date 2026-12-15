@@ -277,6 +277,8 @@ export async function getSharedReview(
     region: row.region as string,
     posterPath: (row.poster_path as string | null) ?? null,
     createdAt: "",
+    // 공유 보기(비로그인)는 테마를 고칠 수 없다. RPC도 등록자를 돌려주지 않는다
+    createdBy: null,
   };
   const review: Review = {
     id: row.review_id as string,
