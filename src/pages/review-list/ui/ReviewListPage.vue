@@ -96,7 +96,7 @@ const journey = computed<JourneyPoint[]>(() =>
     id: r.id,
     rating: r.rating,
     isSuccess: r.visitMeta.isSuccess,
-    date: (r.visitedAt ?? r.createdAt).slice(0, 10),
+    date: r.visitedAt,
   })),
 );
 
