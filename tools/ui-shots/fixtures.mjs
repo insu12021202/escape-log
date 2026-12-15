@@ -24,23 +24,25 @@ export function makeSession() {
   }
 }
 
+// created_by: 수정·삭제는 등록한 사람만 할 수 있다(RLS). 내 것(USER_ID)과 남의 것을
+// 섞어, 더보기 메뉴가 내 것에만 보이는지 한 화면에서 확인한다.
 const vendors = [
-  { id: 'v1', name: '키이스케이프 후즈데어', region: '강남' },
-  { id: 'v2', name: '비트포비아 던전루나', region: '홍대' },
-  { id: 'v3', name: '넥스트에디션 강남점', region: '강남' },
-  { id: 'v4', name: '셜록홈즈 잠실점', region: '잠실' },
+  { id: 'v1', name: '키이스케이프 후즈데어', region: '강남', created_by: USER_ID },
+  { id: 'v2', name: '비트포비아 던전루나', region: '홍대', created_by: OTHER_USER_ID },
+  { id: 'v3', name: '넥스트에디션 강남점', region: '강남', created_by: OTHER_USER_ID },
+  { id: 'v4', name: '셜록홈즈 잠실점', region: '잠실', created_by: USER_ID },
 ]
 
 // 포스터는 방탈출 기록의 핵심 시각 요소다. r1~r4는 포스터가 있고, r5는 없는 경우를 확인하려고 비워 둔다.
 // r4는 긴 테마명 + 포스터 조합(상세 머리 줄바꿈 확인용, detail-spoiler 화면).
 // 이미지는 capture.mjs가 Storage 요청에 posterSvg()로 응답한다.
 const rooms = [
-  { id: 'r1', vendor_id: 'v1', theme_name: '괴록', poster_path: 'r1/poster.svg', created_at: '2026-05-01T00:00:00Z' },
-  { id: 'r2', vendor_id: 'v2', theme_name: '제로타임', poster_path: 'r2/poster.svg', created_at: '2026-04-01T00:00:00Z' },
-  { id: 'r3', vendor_id: 'v3', theme_name: '마지막그날', poster_path: 'r3/poster.svg', created_at: '2026-03-01T00:00:00Z' },
-  { id: 'r4', vendor_id: 'v1', theme_name: '엔드게임: 사라진 연구소의 마지막 밤', poster_path: 'r4/poster.svg', created_at: '2026-02-01T00:00:00Z' },
-  { id: 'r5', vendor_id: 'v4', theme_name: '어느 겨울밤의 초대장', poster_path: null, created_at: '2026-01-01T00:00:00Z' },
-  { id: 'r6', vendor_id: 'v2', theme_name: '사라진 도서관', poster_path: null, created_at: '2025-12-01T00:00:00Z' },
+  { id: 'r1', vendor_id: 'v1', theme_name: '괴록', poster_path: 'r1/poster.svg', created_at: '2026-05-01T00:00:00Z', created_by: USER_ID },
+  { id: 'r2', vendor_id: 'v2', theme_name: '제로타임', poster_path: 'r2/poster.svg', created_at: '2026-04-01T00:00:00Z', created_by: OTHER_USER_ID },
+  { id: 'r3', vendor_id: 'v3', theme_name: '마지막그날', poster_path: 'r3/poster.svg', created_at: '2026-03-01T00:00:00Z', created_by: OTHER_USER_ID },
+  { id: 'r4', vendor_id: 'v1', theme_name: '엔드게임: 사라진 연구소의 마지막 밤', poster_path: 'r4/poster.svg', created_at: '2026-02-01T00:00:00Z', created_by: USER_ID },
+  { id: 'r5', vendor_id: 'v4', theme_name: '어느 겨울밤의 초대장', poster_path: null, created_at: '2026-01-01T00:00:00Z', created_by: USER_ID },
+  { id: 'r6', vendor_id: 'v2', theme_name: '사라진 도서관', poster_path: null, created_at: '2025-12-01T00:00:00Z', created_by: OTHER_USER_ID },
 ].map((r) => ({ ...r, vendors: vendors.find((v) => v.id === r.vendor_id) }))
 
 // src/entities/review/lib/genre-tags.ts와 같은 12개
@@ -126,8 +128,8 @@ function longReviews() {
 
 /** 아무도 리뷰하지 않은 테마 — 테마 찾기에서 "아직 안 간 정류장"(빈 점)이 함께 찍히게 */
 const unvisitedRooms = [
-  { id: 'r7', vendor_id: 'v1', theme_name: '시간을 달리는 열차', poster_path: null, created_at: '2025-11-01T00:00:00Z' },
-  { id: 'r8', vendor_id: 'v3', theme_name: '검은 숲의 저택', poster_path: null, created_at: '2025-10-01T00:00:00Z' },
+  { id: 'r7', vendor_id: 'v1', theme_name: '시간을 달리는 열차', poster_path: null, created_at: '2025-11-01T00:00:00Z', created_by: USER_ID },
+  { id: 'r8', vendor_id: 'v3', theme_name: '검은 숲의 저택', poster_path: null, created_at: '2025-10-01T00:00:00Z', created_by: OTHER_USER_ID },
 ].map((r) => ({ ...r, vendors: vendors.find((v) => v.id === r.vendor_id) }))
 
 /** 시나리오별 데이터셋. capture.mjs가 요청 경로에 맞춰 골라 응답한다. */
