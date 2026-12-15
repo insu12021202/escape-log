@@ -103,7 +103,8 @@ const isOwner = () =>
   review.value && currentUserId.value && review.value.userId === currentUserId.value
 
 // 공유하기·다시 시도가 이 화면의 주요 행동이라 셸 리뷰 쓰기를 낮춘다
-useYieldShellCta(() => !loading.value && (fetchError.value || (!!room.value && !!isOwner())))
+// 로딩 중에도 양보해요: 대부분 내 리뷰라 불러온 뒤 셸 버튼이 채움→테두리로 바뀌는 깜빡임을 막아요
+useYieldShellCta(() => loading.value || fetchError.value || (!!room.value && !!isOwner()))
 
 async function load() {
   loading.value = true

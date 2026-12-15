@@ -9,6 +9,7 @@ import { LinkIcon } from '@heroicons/vue/24/outline'
 import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
 import StateBlock from '@/shared/ui/StateBlock.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
+import { useYieldShellCta } from '@/shared/lib/shellCta'
 
 const props = defineProps<{ token: string }>()
 
@@ -16,6 +17,8 @@ const review = ref<Review | null>(null)
 const room = ref<Room | null>(null)
 const loading = ref(true)
 const fetchError = ref(false)
+// 에러 화면의 "다시 시도"가 화면의 유일한 채운 버튼이 되게 셸 버튼을 낮춰요
+useYieldShellCta(() => !loading.value && fetchError.value)
 
 async function load() {
   loading.value = true
