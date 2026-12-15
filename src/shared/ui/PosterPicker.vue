@@ -71,7 +71,7 @@ function getPreviewUrl(file: File): string {
       v-if="existingUrl && !modelValue"
       type="button"
       class="poster-picker__thumb poster-picker__thumb--existing"
-      aria-label="다른 포스터 고르기"
+      aria-label="포스터 바꾸기"
       :disabled="disabled"
       @click="openPicker"
     >
