@@ -71,7 +71,7 @@ export const screens = [
     prepare: resumeDraft,
     states: ['default'],
   },
-  // 위 상태에서 등록 전에 '다음'을 누름 — 카드 안 안내가 오류로 바뀐다
+  // 위 상태에서 등록 전에 '다음'을 누름 — 카드 안 안내가 오류로 바뀌고, 그 오류가 보이게 스크롤된다
   {
     id: 'create-add-room-next',
     path: '/review/new',
@@ -81,6 +81,7 @@ export const screens = [
       await resumeDraft(page)
       await page.getByRole('button', { name: '다음', exact: true }).click()
     },
+    keepScroll: true,
     states: ['default'],
   },
   { id: 'create-step2', path: '/review/new', draft: 2, prepare: resumeDraft, states: ['default'] },

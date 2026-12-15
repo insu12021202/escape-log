@@ -147,6 +147,7 @@
   --metric-label-width: 96px;
   --menu-min-width: 180px;
   /* 포스터 — 방탈출 기록의 핵심 시각 요소. 상세 머리는 크게, 목록 카드는 훑어볼 만큼 */
+  --poster-width-sm: 72px; /* 포스터 고르기 칸(2:3) */
   --poster-width: 120px;
   --poster-width-lg: 144px;
   /* 지금이 아닌 등급 칸을 옅게 */
