@@ -59,7 +59,7 @@ function toReview(row: Record<string, unknown>): Review {
       customGenre: row.custom_genre as string | null,
       wouldRevisit: row.revisit_intent as boolean,
     },
-    visitedAt: (row.visited_at as string | null) ?? null,
+    visitedAt: row.visited_at as string,
     body: (row.content as string) ?? "",
     hasSpoiler: (row.has_spoiler as boolean) ?? false,
     photos,
@@ -81,9 +81,9 @@ export async function fetchReviews(opts?: {
   let query = supabase
     .from("reviews")
     .select(REVIEW_SELECT)
-    // 최신순 = 방문일 내림차순, 방문일 없는 리뷰는 뒤로, 같은 날은 작성일 내림차순 (F1).
+    // 최신순 = 방문일 내림차순, 같은 날은 작성일 내림차순 (F1).
     // range 페이지네이션이 이 순서를 따라야 해서 서버에서 정렬한다.
-    .order("visited_at", { ascending: false, nullsFirst: false })
+    .order("visited_at", { ascending: false })
     .order("created_at", { ascending: false });
 
   if (opts?.limit != null) {
@@ -103,7 +103,7 @@ export async function fetchReviewsByUser(userId: string): Promise<Review[]> {
     .from("reviews")
     .select(REVIEW_SELECT)
     .eq("user_id", userId)
-    .order("visited_at", { ascending: false, nullsFirst: false }) // fetchReviews와 같은 최신순 (F1)
+    .order("visited_at", { ascending: false }) // fetchReviews와 같은 최신순 (F1)
     .order("created_at", { ascending: false });
   if (error) throw error;
   return ((data ?? []) as unknown as Record<string, unknown>[]).map(toReview);
@@ -125,7 +125,7 @@ export async function fetchReviewById(id: string): Promise<Review | null> {
 export async function createReview(params: {
   roomId: string;
   groupId: string;
-  visitedAt: string | null;
+  visitedAt: string;
   rating: number;
   summary: string;
   subMetrics: Review["subMetrics"];
@@ -145,7 +145,7 @@ export async function createReview(params: {
       user_id: user?.id,
       room_id: params.roomId,
       group_id: params.groupId,
-      visited_at: params.visitedAt || null,
+      visited_at: params.visitedAt,
       overall_rating: params.rating,
       one_liner: params.summary,
       has_spoiler: params.hasSpoiler,
@@ -192,7 +192,7 @@ export async function createReview(params: {
 export async function updateReview(
   id: string,
   params: {
-    visitedAt: string | null;
+    visitedAt: string;
     rating: number;
     summary: string;
     subMetrics: Review["subMetrics"];
@@ -207,7 +207,7 @@ export async function updateReview(
   const { error: updateError } = await supabase
     .from("reviews")
     .update({
-      visited_at: params.visitedAt || null,
+      visited_at: params.visitedAt,
       overall_rating: params.rating,
       one_liner: params.summary,
       has_spoiler: params.hasSpoiler,
@@ -301,7 +301,8 @@ export async function getSharedReview(
       customGenre: row.custom_genre as string | null,
       wouldRevisit: row.revisit_intent as boolean,
     },
-    visitedAt: (row.visited_at as string | null) ?? null,
+    // 외부(RPC) 응답이라 비어 와도 깨지지 않게 둔다. 빈 값이면 상세에서 날짜를 숨긴다
+    visitedAt: (row.visited_at as string | null) ?? "",
     body: (row.content as string) ?? "",
     hasSpoiler: (row.has_spoiler as boolean) ?? false,
     photos: (row.photo_paths as string[]) ?? [],
