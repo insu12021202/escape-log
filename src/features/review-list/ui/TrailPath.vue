@@ -2,9 +2,11 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import type { JourneyPoint } from '@/entities/review/types'
 import {
+  TRAIL_META,
+  countTrailGrades,
+  getTrailShareColor,
   getTrailStepColor,
   getTrailStepLabel,
-  normalizeRating,
 } from '@/entities/review/lib/trail-grade'
 import { formatMonth } from '@/shared/lib/date'
 
@@ -34,27 +36,31 @@ const monthGroups = computed(() => {
   return groups
 })
 
-/* ── 줌아웃: 월 점 (대표 등급 색 + 개수 비례 크기) ── */
+/* ── 줌아웃: 월 점 (등급 비율로 나눠 칠함 + 개수 비례 크기) ── */
 const monthDots = computed(() => {
-  const agg = new Map<string, { sum: number; count: number }>()
+  const ratingsByMonth = new Map<string, number[]>()
   for (const point of journey.value) {
     const label = formatMonth(point.date)
-    const cur = agg.get(label) ?? { sum: 0, count: 0 }
-    cur.sum += normalizeRating(point.rating)
-    cur.count += 1
-    agg.set(label, cur)
+    const list = ratingsByMonth.get(label) ?? []
+    list.push(point.rating)
+    ratingsByMonth.set(label, list)
   }
-  const entries = [...agg.entries()]
-  const maxCount = Math.max(...entries.map(([, v]) => v.count), 1)
-  return entries.map(([label, { sum, count }]) => {
-    const avg = Math.round(sum / count)
+  const entries = [...ratingsByMonth.entries()]
+  const maxCount = Math.max(...entries.map(([, ratings]) => ratings.length), 1)
+  return entries.map(([label, ratings]) => {
+    const counts = countTrailGrades(ratings)
+    // 0개인 등급은 읽지 않는다
+    const share = (['flower', 'grass', 'dirt'] as const)
+      .filter((grade) => counts[grade] > 0)
+      .map((grade) => `${TRAIL_META[grade].label} ${counts[grade]}개`)
+      .join(', ')
     return {
       label,
-      count,
-      avgLabel: getTrailStepLabel(avg),
-      color: getTrailStepColor(avg),
+      count: ratings.length,
+      share,
+      color: getTrailShareColor(counts),
       // 12px ~ 22px, 개수 비례
-      size: 12 + Math.round((count / maxCount) * 10),
+      size: 12 + Math.round((ratings.length / maxCount) * 10),
     }
   })
 })
@@ -114,7 +120,7 @@ function scrollToId(id: string) {
                 width: `${dot.size}px`,
                 height: `${dot.size}px`,
               }"
-              :aria-label="`${dot.label} 기록 ${dot.count}개 · 평균 ${dot.avgLabel} — 해당 월로 이동`"
+              :aria-label="`${dot.label} 기록 ${dot.count}개, ${dot.share}. 이 달 기록으로 이동`"
               @click="scrollToId(`month-${dot.label}`)"
             />
           </div>
