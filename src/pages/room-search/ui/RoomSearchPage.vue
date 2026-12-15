@@ -15,6 +15,7 @@ import StateBlock from '@/shared/ui/StateBlock.vue'
 import { useYieldShellCta } from '@/shared/lib/shellCta'
 import AppBadge from '@/shared/ui/AppBadge.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
+import ConfirmDialog from '@/shared/ui/ConfirmDialog.vue'
 import PosterPicker from '@/shared/ui/PosterPicker.vue'
 import { uploadRoomPoster, getRoomPosterUrl } from '@/shared/api/storage'
 import { useToastStore } from '@/shared/model/toast'
@@ -130,11 +131,38 @@ const VENDOR_MENU: MoreMenuItem[] = [{ key: 'delete', label: '지점 삭제', ic
 
 function onRoomMenu(room: Room, key: string) {
   if (key === 'poster') togglePosterEdit(room.id)
-  else if (key === 'delete') handleDeleteRoom(room)
+  else if (key === 'delete') pendingDelete.value = { kind: 'room', room }
 }
 
-async function handleDeleteRoom(room: Room) {
-  if (!confirm(CONFIRM.deleteRoom(room.themeName))) return
+/**
+ * 삭제 확인 — 되돌릴 수 없는 행동이라 앱 공용 확인 창(ConfirmDialog) 하나로 받는다.
+ * 테마와 지점이 같은 창을 쓰고, 무엇을 지우는지만 바뀐다.
+ */
+type PendingDelete =
+  | { kind: 'room'; room: Room }
+  | { kind: 'store'; group: VendorGroup }
+
+const pendingDelete = ref<PendingDelete | null>(null)
+
+const deleteTitle = computed(() => {
+  const p = pendingDelete.value
+  if (!p) return ''
+  return p.kind === 'room' ? CONFIRM.deleteRoom(p.room.themeName) : CONFIRM.deleteStore(p.group.vendorName)
+})
+
+const deleteMessage = computed(() =>
+  pendingDelete.value?.kind === 'store' ? CONFIRM.deleteStoreMessage : CONFIRM.deleteRoomMessage,
+)
+
+function confirmDelete() {
+  const p = pendingDelete.value
+  pendingDelete.value = null
+  if (!p) return
+  if (p.kind === 'room') deleteRoomNow(p.room)
+  else deleteVendorNow(p.group)
+}
+
+async function deleteRoomNow(room: Room) {
   try {
     const reviewCount = await countReviewsByRoom(room.id)
     if (reviewCount > 0) {
@@ -151,13 +179,16 @@ async function handleDeleteRoom(room: Room) {
   }
 }
 
-async function handleDeleteVendor(group: VendorGroup) {
+function handleDeleteVendor(group: VendorGroup) {
   // 테마가 남은 지점은 FK(rooms.vendor_id)로 삭제되지 않는다. 확인 창 전에 막는다
   if (group.rooms.length) {
     toast.error(TOAST.storeHasRooms)
     return
   }
-  if (!confirm(CONFIRM.deleteStore(group.vendorName))) return
+  pendingDelete.value = { kind: 'store', group }
+}
+
+async function deleteVendorNow(group: VendorGroup) {
   try {
     await deleteVendor(group.vendorId)
     vendors.value = vendors.value.filter((v) => v.id !== group.vendorId)
@@ -329,7 +360,9 @@ async function submitNewRoom() {
     <header class="room-search__head">
       <div>
         <h1 class="page-title">테마 찾기</h1>
-        <p class="room-search__sub tnum" :class="{ 'is-hidden': loading || searchError || (isEmpty && !isSearching) }">
+        <!-- 셀 것이 없으면 숫자를 지운다. "지점 0곳"은 아래 빈 상태 문구와 같은 말을 거짓 숫자로 되풀이한다.
+             자리는 그대로 비워 둬(visibility) 결과가 바뀔 때 제목 아래가 들썩이지 않게 한다 -->
+        <p class="room-search__sub tnum" :class="{ 'is-hidden': loading || searchError || isEmpty }">
           지점 {{ groupedRooms.length }}곳 · 테마 {{ themeCount }}개<template v-if="visitedCount"> · 다녀온 {{ visitedCount }}개</template>
         </p>
       </div>
@@ -470,14 +503,15 @@ async function submitNewRoom() {
 
         <!-- 테마 목록 -->
         <ul v-if="!collapsedVendors.has(group.vendorId)" class="room-search__themes">
-          <li v-for="{ room, visit } in withVisits(group.rooms)" :key="room.id" class="room-search__theme-item">
-            <!-- 정류장 점: 다녀온 테마는 내 등급 색(경계 단계는 반반), 아직이면 빈 점 -->
-            <span
-              class="room-search__stop"
-              :class="{ 'is-visited': visit }"
-              :style="visit ? { '--stop-color': visit.color } : undefined"
-              aria-hidden="true"
-            />
+          <li
+            v-for="{ room, visit } in withVisits(group.rooms)"
+            :key="room.id"
+            class="room-search__theme-item"
+            :class="{ 'is-visited': visit }"
+            :style="visit ? { '--stop-color': visit.color } : undefined"
+          >
+            <!-- 정류장 점·레일은 테마 행이 기준이다. 아래 편집 패널이 열려도 점이 따라 내려가지 않는다.
+                 다녀온 테마는 내 등급 색(경계 단계는 반반), 아직이면 빈 점 -->
             <div class="room-search__theme-row">
               <RoomPoster
                 :src="room.posterPath ? getRoomPosterUrl(room.posterPath) : null"
@@ -537,6 +571,17 @@ async function submitNewRoom() {
     >
       <AppButton v-if="!showForm" @click="showForm = true">테마 등록</AppButton>
     </StateBlock>
+
+    <!-- 삭제 확인 — 테마·지점이 같은 공용 확인 창을 쓴다 -->
+    <ConfirmDialog
+      :visible="!!pendingDelete"
+      :title="deleteTitle"
+      :message="deleteMessage"
+      :confirm-label="COMMON.delete"
+      variant="danger"
+      @confirm="confirmDelete"
+      @cancel="pendingDelete = null"
+    />
   </div>
 </template>
 
@@ -798,34 +843,43 @@ async function submitNewRoom() {
   padding-left: var(--gutter);
 }
 
-/* 정류장: 레일(위→아래, 마지막은 노드까지) + 노드 */
-.room-search__stop {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--gutter) * -1);
-  width: var(--stop);
-}
-
-.room-search__stop::before {
+/* 레일·정류장 노드는 테마 행이 기준이다. 행 아래로 편집 패널이 열려도 노드가 따라 내려가지 않는다.
+   레일은 ::before(먼저 그림), 노드는 ::after(위에 덮음) — 노드가 레일을 가린다 */
+.room-search__theme-row::before {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(50% - var(--rail-w) / 2);
+  left: calc(var(--gutter) * -1 + var(--stop) / 2 - var(--rail-w) / 2);
   width: var(--rail-w);
   background: var(--color-border-strong);
 }
 
-.room-search__theme-item:last-child .room-search__stop::before {
+/* 마지막 정류장 아래로는 길이 없다 — 노드 중심에서 끊는다 */
+.room-search__theme-item:last-child .room-search__theme-row::before {
   bottom: 50%;
 }
 
-.room-search__stop::after {
+/* 열린 편집 패널 구간에도 레일을 이어 그린다(마지막 정류장은 제외) */
+.room-search__poster-edit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gutter) * -1 + var(--stop) / 2 - var(--rail-w) / 2);
+  width: var(--rail-w);
+  background: var(--color-border-strong);
+}
+
+.room-search__theme-item:last-child .room-search__poster-edit::before {
+  display: none;
+}
+
+.room-search__theme-row::after {
   content: '';
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: calc(var(--gutter) * -1 + var(--stop) / 2);
   width: var(--stop);
   height: var(--stop);
   border-radius: var(--radius-pill);
@@ -839,7 +893,7 @@ async function submitNewRoom() {
 
 /* 다녀온 정류장은 내 등급 색으로 채운 큰 점 — 목록 노드와 같은 크기·색·반반 분할.
    간 곳 = 큰 색 점, 안 간 곳 = 작은 빈 점 */
-.room-search__stop.is-visited::after {
+.room-search__theme-item.is-visited .room-search__theme-row::after {
   width: var(--node-size);
   height: var(--node-size);
   background: var(--stop-color);
@@ -881,6 +935,7 @@ async function submitNewRoom() {
 }
 
 .room-search__theme-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -920,6 +975,7 @@ async function submitNewRoom() {
 }
 
 .room-search__poster-edit {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
