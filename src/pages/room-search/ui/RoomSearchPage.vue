@@ -3,7 +3,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { PlusIcon, XMarkIcon, CameraIcon, TrashIcon, ChevronDownIcon } from '@heroicons/vue/24/outline'
 import RoomPoster from '@/entities/room/ui/RoomPoster.vue'
-import { searchRooms, createRoom, updateRoomPosterPath, deleteRoom, countReviewsByRoom, countReviewsByVendor } from '@/entities/room/api'
+import { searchRooms, createRoom, updateRoomPosterPath, deleteRoom, countReviewsByRoom } from '@/entities/room/api'
 import type { Room } from '@/entities/room/types'
 import { fetchVendors, findOrCreateVendor, deleteVendor } from '@/entities/vendor/api'
 import type { Vendor } from '@/entities/vendor/types'
@@ -97,29 +97,31 @@ async function handleDeleteRoom(room: Room) {
     rooms.value = rooms.value.filter((r) => r.id !== room.id)
     if (editingRoomId.value === room.id) editingRoomId.value = null
     toast.success(TOAST.roomDeleted)
-  } catch {
-    toast.error(TOAST.roomDeleteFailed)
+  } catch (e) {
+    // 위 리뷰 수는 RLS에 가려 남의 비공개 리뷰를 세지 못한다. 그 경우 서버 FK(RESTRICT)가 막는다
+    toast.error(isForeignKeyViolation(e) ? TOAST.roomHasReviews : TOAST.roomDeleteFailed)
   }
 }
 
 async function handleDeleteVendor(group: VendorGroup) {
-  const msg = group.rooms.length
-    ? `'${group.vendorName}' 지점과 테마 ${group.rooms.length}개를 모두 삭제할까요?`
-    : `'${group.vendorName}' 지점을 삭제할까요?`
-  if (!confirm(msg)) return
+  // 테마가 남은 지점은 FK(rooms.vendor_id)로 삭제되지 않는다. 확인 창 전에 막는다
+  if (group.rooms.length) {
+    toast.error(TOAST.storeHasRooms)
+    return
+  }
+  if (!confirm(`'${group.vendorName}' 지점을 삭제할까요?`)) return
   try {
-    const reviewCount = await countReviewsByVendor(group.vendorId)
-    if (reviewCount > 0) {
-      toast.error(`리뷰 ${reviewCount}개가 연결돼 있어 삭제할 수 없어요`)
-      return
-    }
     await deleteVendor(group.vendorId)
-    rooms.value = rooms.value.filter((r) => r.vendorId !== group.vendorId)
     vendors.value = vendors.value.filter((v) => v.id !== group.vendorId)
     toast.success(TOAST.storeDeleted)
-  } catch {
-    toast.error(TOAST.storeDeleteFailed)
+  } catch (e) {
+    toast.error(isForeignKeyViolation(e) ? TOAST.storeHasRooms : TOAST.storeDeleteFailed)
   }
+}
+
+/** Postgres 23503: 참조하는 행이 남아 있어 삭제가 막힘 */
+function isForeignKeyViolation(e: unknown): boolean {
+  return (e as { code?: string } | null)?.code === '23503'
 }
 
 // 지점별 그룹핑

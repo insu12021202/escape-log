@@ -55,8 +55,10 @@ export const TOAST = {
   roomAdded: '테마를 추가했어요',
   roomDeleted: '테마를 삭제했어요',
   roomDeleteFailed: '테마를 삭제하지 못했어요',
+  roomHasReviews: '리뷰가 연결돼 있어 삭제할 수 없어요',
   storeDeleted: '지점을 삭제했어요',
   storeDeleteFailed: '지점을 삭제하지 못했어요',
+  storeHasRooms: '지점을 삭제하려면 테마를 먼저 모두 삭제해 주세요',
   posterSaved: '포스터를 등록했어요',
   posterUploadFailed: '포스터를 올리지 못했어요',
 } as const
