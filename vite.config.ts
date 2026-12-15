@@ -32,7 +32,7 @@ export default defineConfig({
             type: 'image/png',
             purpose: 'any',
           },
-          // maskable 전용 — 페이퍼 배경 베이크 + 세이프존 78% (다크모드 스플래시에서 로고 묻힘 방지)
+          // maskable 전용 — 페이퍼 배경 베이크 + 로고 전체가 지름 64% 원 안 (Android 12+ 스플래시·런처가 원형으로 크게 잘라도 로고가 남도록 여유)
           {
             src: 'pwa-maskable-512x512.png',
             sizes: '512x512',
