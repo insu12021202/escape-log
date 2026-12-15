@@ -251,7 +251,8 @@
 - [x] 포스터를 목록·상세 핵심 시각 요소로 복원 (PR #94)
 - [x] 리디자인 미통과 화면 추가 다듬기 — 상세 통과, 공용 MoreMenu·SubMetricSummary (PR #95)
 - [x] 테마 찾기 노드에 다녀온 테마 등급 색 표시 — owner 결정, 리뷰 조회 1회 추가 (PR #101, 통과 8.0)
-- [x] 리디자인 후속 F1·F4 (PR #100), F2 (PR #102), 프로필 6개월 막대 비율 버그 (PR #103)
+- [x] 리디자인 후속 F1 목록 정렬·F4 (PR #100), F2 (PR #102), 프로필 6개월 막대 비율 버그 (PR #103)
+- [ ] (결정 필요) F1 잔여: 여정 요약이 방문일 없는 기록을 작성일 달에 넣음 — 요약 제외 또는 "방문일 없음" 자리 (docs/redesign/audit-final.md)
 - [x] 프로필 재채점 통과 8.0 (PR #103 수정본)
 - [ ] 리디자인 미통과 쓰기 화면(7.8) 후속 + P5 재진단 지적 — docs/redesign/sprints/create.md, audit-final.md
 - [ ] 공유 RPC `get_shared_review`가 작성일(created_at)을 반환하도록 확장 (PR #81 범위 제외, DB 변경)
