@@ -298,6 +298,8 @@ function toggleMode() {
 .login__trail {
   position: relative;
   display: flex;
+  /* 모바일 가로 사다리는 상세·작성과 같이 흙(왼쪽) → 꽃(오른쪽). DOM은 꽃이 먼저(데스크톱 세로: 꽃이 위) */
+  flex-direction: row-reverse;
   gap: var(--space-6);
   width: fit-content;
   margin-bottom: var(--space-5);
@@ -315,7 +317,7 @@ function toggleMode() {
   height: var(--rail-w);
   border-radius: var(--radius-pill);
   background: linear-gradient(
-    var(--trail-direction, to right),
+    var(--trail-direction, to left),
     var(--trail-flower) 0 25%,
     var(--trail-grass) 25% 75%,
     var(--trail-dirt) 75% 100%
@@ -348,7 +350,7 @@ function toggleMode() {
   color: var(--color-text-sub);
 }
 
-.login__trail-step:last-child .login__trail-name {
+.login__trail-step:first-child .login__trail-name {
   left: auto;
   right: 0;
 }
