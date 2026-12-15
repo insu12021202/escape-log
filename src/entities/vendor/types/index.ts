@@ -4,4 +4,6 @@ export interface Vendor {
   name: string
   region: string
   createdAt: string
+  /** 등록한 사용자 id. 수정·삭제는 이 사용자만 가능하다(vendors RLS) */
+  createdBy: string | null
 }

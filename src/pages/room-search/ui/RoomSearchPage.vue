@@ -35,6 +35,15 @@ const toast = useToastStore()
 const session = useSessionStore()
 
 /**
+ * 테마·지점의 수정·삭제는 등록한 사람만 할 수 있다(rooms/vendors RLS, 2026-12 백엔드 적용).
+ * 서버는 남의 행을 오류 없이 0건으로 돌려보내므로, 화면에서도 내 것에만 메뉴를 보여 준다.
+ */
+function isMine(createdBy: string | null): boolean {
+  const userId = session.user?.id
+  return !!userId && createdBy === userId
+}
+
+/**
  * 내가 다녀온 테마 → 내 등급. 정류장 노드를 내 길 색으로 칠한다.
  * owner 결정(2026-12-15): 테마 찾기에서 내 리뷰 조회 1회 추가 허용.
  * 색은 덧붙임 정보라 조회가 실패해도 목록은 그대로 보여 준다.
@@ -97,7 +106,11 @@ async function handlePosterUpload(room: Room) {
   uploadingPoster.value = true
   try {
     const posterPath = await uploadRoomPoster(room.id, editingPosterFile.value)
-    await updateRoomPosterPath(room.id, posterPath)
+    // RLS에 막히면 오류 없이 0건으로 돌아온다. 그때는 성공했다고 말하지 않는다
+    if (!(await updateRoomPosterPath(room.id, posterPath))) {
+      toast.error(TOAST.roomNotMine)
+      return
+    }
     room.posterPath = posterPath
     editingRoomId.value = null
     editingPosterFile.value = null
@@ -169,7 +182,10 @@ async function deleteRoomNow(room: Room) {
       toast.error(TOAST.roomHasReviewCount(reviewCount))
       return
     }
-    await deleteRoom(room.id)
+    if (!(await deleteRoom(room.id))) {
+      toast.error(TOAST.roomDeleteNotMine)
+      return
+    }
     rooms.value = rooms.value.filter((r) => r.id !== room.id)
     if (editingRoomId.value === room.id) editingRoomId.value = null
     toast.success(TOAST.roomDeleted)
@@ -190,7 +206,10 @@ function handleDeleteVendor(group: VendorGroup) {
 
 async function deleteVendorNow(group: VendorGroup) {
   try {
-    await deleteVendor(group.vendorId)
+    if (!(await deleteVendor(group.vendorId))) {
+      toast.error(TOAST.storeDeleteNotMine)
+      return
+    }
     vendors.value = vendors.value.filter((v) => v.id !== group.vendorId)
     toast.success(TOAST.storeDeleted)
   } catch (e) {
@@ -208,6 +227,8 @@ interface VendorGroup {
   vendorId: string
   vendorName: string
   region: string
+  /** 지점을 등록한 사용자 id. 목록에 없는 지점(테마로만 아는 경우)은 알 수 없어 null */
+  createdBy: string | null
   rooms: Room[]
 }
 
@@ -220,14 +241,20 @@ const groupedRooms = computed<VendorGroup[]>(() => {
 
   // 모든 지점을 빈 그룹으로 먼저 등록
   for (const v of vendors.value) {
-    map.set(v.id, { vendorId: v.id, vendorName: v.name, region: v.region, rooms: [] })
+    map.set(v.id, { vendorId: v.id, vendorName: v.name, region: v.region, createdBy: v.createdBy, rooms: [] })
   }
 
   // 방을 해당 지점 그룹에 추가
   for (const room of rooms.value) {
     let group = map.get(room.vendorId)
     if (!group) {
-      group = { vendorId: room.vendorId, vendorName: room.vendorName, region: room.region, rooms: [] }
+      group = {
+        vendorId: room.vendorId,
+        vendorName: room.vendorName,
+        region: room.region,
+        createdBy: null,
+        rooms: [],
+      }
       map.set(room.vendorId, group)
     }
     group.rooms.push(room)
@@ -493,7 +520,9 @@ async function submitNewRoom() {
               aria-hidden="true"
             />
           </button>
+          <!-- 지점 관리는 등록한 사람만 — 남의 지점에는 메뉴를 내지 않는다 -->
           <MoreMenu
+            v-if="isMine(group.createdBy)"
             class="room-search__row-btn"
             :label="`${group.vendorName} 지점 더보기`"
             :items="VENDOR_MENU"
@@ -526,7 +555,9 @@ async function submitNewRoom() {
                   · {{ visit.date }}
                 </span>
               </span>
+              <!-- 테마 관리도 등록한 사람만 -->
               <MoreMenu
+                v-if="isMine(room.createdBy)"
                 class="room-search__row-btn"
                 :label="`${room.themeName} 더보기`"
                 :items="roomMenu(room)"
@@ -818,9 +849,11 @@ async function submitNewRoom() {
   align-self: center;
 }
 
-/* 오른쪽 끝 아이콘 버튼은 안쪽 여백만큼 밀어 시각 가장자리를 왼쪽과 맞춘다 */
-.room-search__group-header > :last-child,
-.room-search__theme-row > :last-child {
+/* 오른쪽 끝 아이콘 버튼은 안쪽 여백만큼 밀어 시각 가장자리를 왼쪽과 맞춘다.
+   더보기 버튼만 당긴다 — 내가 등록한 것이 아니라 버튼이 없는 행에서
+   마지막 요소(셰브런·테마 이름)가 대신 당겨지면 안 된다 */
+.room-search__group-header > .room-search__row-btn,
+.room-search__theme-row > .room-search__row-btn {
   margin-right: calc(var(--space-3) * -1);
 }
 

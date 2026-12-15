@@ -127,9 +127,11 @@ async function stubSupabase(context, state) {
     if (p.startsWith('/rest/v1/')) {
       if (state === 'loading') return new Promise(() => {}) // 영원히 대기 → 스켈레톤/스피너 노출
       if (state === 'error') return json({ message: 'stubbed failure', code: 'XX000' }, 500)
-      // RPC는 POST로 오는 조회다 — 쓰기 차단 가드보다 먼저 처리한다
       const isRpc = p.startsWith('/rest/v1/rpc/')
-      if (!isRpc && req.method() !== 'GET' && req.method() !== 'HEAD') return json([], 201)
+      // 쓰기(POST/PATCH/DELETE)는 스텁 데이터에 반영하지 않는다. 다만 조건에 맞는 행을
+      // 그대로 돌려준다 — 영향 행 수 0건을 RLS 차단으로 읽는 코드(테마·지점 수정·삭제)가
+      // 캡처에서 늘 "내 것이 아니에요"로 빠지지 않게 한다.
+      const isWrite = !isRpc && req.method() !== 'GET' && req.method() !== 'HEAD'
 
       let rows = []
       if (p.startsWith('/rest/v1/rpc/get_shared_review')) {
@@ -139,14 +141,15 @@ async function stubSupabase(context, state) {
         rows = filterByEq(filterByEq(data.reviews, url, 'id'), url, 'user_id')
         rows = sortByOrder(filterByEq(rows, url, 'room_id'), url)
       } else if (p.startsWith('/rest/v1/rooms')) rows = filterByEq(data.rooms, url, 'id')
-      else if (p.startsWith('/rest/v1/vendors')) rows = data.vendors
+      else if (p.startsWith('/rest/v1/vendors')) rows = filterByEq(data.vendors, url, 'id')
       else if (p.startsWith('/rest/v1/tags')) rows = data.tags
 
       // .single()/.maybeSingle()은 객체를 기대한다
       const accept = req.headers()['accept'] ?? ''
       if (accept.includes('vnd.pgrst.object')) {
-        return rows.length ? json(rows[0]) : json({ message: 'not found', code: 'PGRST116' }, 406)
+        return rows.length ? json(rows[0], isWrite ? 201 : 200) : json({ message: 'not found', code: 'PGRST116' }, 406)
       }
+      if (isWrite) return json(rows, 201)
       return json(rows, 200, { 'content-range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}` })
     }
     return json({})

@@ -9,6 +9,7 @@ export const MOCK_ROOMS: Room[] = [
     region: '강남',
     posterPath: null,
     createdAt: '2026-01-01T00:00:00Z',
+    createdBy: null,
   },
   {
     id: 'room-2',
@@ -18,6 +19,7 @@ export const MOCK_ROOMS: Room[] = [
     region: '홍대',
     posterPath: null,
     createdAt: '2026-01-01T00:00:00Z',
+    createdBy: null,
   },
   {
     id: 'room-3',
@@ -27,5 +29,6 @@ export const MOCK_ROOMS: Room[] = [
     region: '건대',
     posterPath: null,
     createdAt: '2026-01-01T00:00:00Z',
+    createdBy: null,
   },
 ]
