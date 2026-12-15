@@ -16,6 +16,7 @@ import AppChip from '@/shared/ui/AppChip.vue'
 import AppStepper from '@/shared/ui/AppStepper.vue'
 import BigToggle from '@/shared/ui/BigToggle.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
+import ConfirmDialog from '@/shared/ui/ConfirmDialog.vue'
 import IconButton from '@/shared/ui/IconButton.vue'
 import { CheckIcon, ExclamationCircleIcon, TicketIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 import SubMetricsSection from './SubMetricsSection.vue'
@@ -24,7 +25,7 @@ import PhotoUploader from './PhotoUploader.vue'
 import { uploadRoomPoster } from '@/shared/api/storage'
 import { useToastStore } from '@/shared/model/toast'
 import { REVIEW_DRAFT_KEY } from '@/shared/lib/storage-keys'
-import { TOAST } from '@/shared/lib/messages'
+import { CONFIRM, TOAST } from '@/shared/lib/messages'
 import { getTrailStepLabel, getTrailStepColor, getTrailStepRailColor } from '@/entities/review/lib/trail-grade'
 
 const props = withDefaults(
@@ -660,33 +661,31 @@ function navigateAfterSave(reviewId: string) {
 </script>
 
 <template>
-  <!-- 임시 저장 복원 다이얼로그 -->
-  <Teleport to="body">
-    <div v-if="showRestoreDialog" class="draft-overlay">
-      <div class="draft-dialog" role="dialog" aria-modal="true" aria-labelledby="draft-dialog-title">
-        <p id="draft-dialog-title" class="draft-dialog__title">이전에 작성하던 리뷰가 있어요</p>
-        <div v-if="draftInfo?.room" class="wizard-theme draft-dialog__theme">
-          <RoomPoster
-            :src="draftPosterUrl"
-            :alt="`${draftInfo.room.themeName} 포스터`"
-            size="sm"
-            :placeholder="draftInfo.room.themeName.slice(0, 1)"
-          />
-          <div class="wizard-theme__text">
-            <p class="wizard-theme__name">{{ draftInfo.room.themeName }}</p>
-            <p class="wizard-theme__vendor">{{ draftInfo.room.vendorName }} · {{ draftInfo.step }}단계까지 썼어요</p>
-          </div>
-        </div>
-        <p class="draft-dialog__desc">이어서 작성하시겠어요?</p>
-        <div class="draft-dialog__actions">
-          <AppButton variant="secondary" block @click="clearDraft(); showRestoreDialog = false">
-            새로 쓰기
-          </AppButton>
-          <AppButton block @click="loadDraft(); showRestoreDialog = false">이어서 쓰기</AppButton>
-        </div>
+  <!-- 임시 저장 복원 — 되돌릴 수 없는 선택이라 앜 공용 확인 창을 그대로 쓴다.
+       둘 다 끝내는 선택이라 Esc·바깥 누름으로 닫지 않는다(dismissible=false) — 지금 동작 그대로 -->
+  <ConfirmDialog
+    :visible="showRestoreDialog"
+    :title="CONFIRM.draftTitle"
+    :message="CONFIRM.draftMessage"
+    :cancel-label="CONFIRM.draftCancel"
+    :confirm-label="CONFIRM.draftConfirm"
+    :dismissible="false"
+    @cancel="clearDraft(); showRestoreDialog = false"
+    @confirm="loadDraft(); showRestoreDialog = false"
+  >
+    <div v-if="draftInfo?.room" class="wizard-theme">
+      <RoomPoster
+        :src="draftPosterUrl"
+        :alt="`${draftInfo.room.themeName} 포스터`"
+        size="sm"
+        :placeholder="draftInfo.room.themeName.slice(0, 1)"
+      />
+      <div class="wizard-theme__text">
+        <p class="wizard-theme__name">{{ draftInfo.room.themeName }}</p>
+        <p class="wizard-theme__vendor">{{ draftInfo.room.vendorName }} · {{ draftInfo.step }}단계까지 썼어요</p>
       </div>
     </div>
-  </Teleport>
+  </ConfirmDialog>
 
   <form ref="formRef" class="review-form" :class="{ 'review-form--edit': mode === 'edit' }" @submit.prevent="handleSubmit">
 
@@ -1380,9 +1379,6 @@ function navigateAfterSave(reviewId: string) {
   color: var(--color-text-muted);
 }
 
-.draft-dialog__theme {
-  margin-block: var(--space-4);
-}
 
 .wizard-theme {
   display: flex;
@@ -1598,53 +1594,6 @@ function navigateAfterSave(reviewId: string) {
   gap: var(--space-2);
 }
 
-/* ── 임시 저장 복원 — 모바일 하단 시트, 데스크톱 중앙 ── */
-.draft-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: var(--color-overlay);
-}
-
-.draft-dialog {
-  width: 100%;
-  padding: var(--space-6) var(--page-gutter) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  background: var(--color-surface);
-}
-
-.draft-dialog__title {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  color: var(--color-text);
-}
-
-.draft-dialog__desc {
-  margin-top: var(--space-1);
-  font-size: var(--text-md);
-  color: var(--color-text-sub);
-}
-
-.draft-dialog__actions {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: var(--space-6);
-}
-
-@media (min-width: 640px) {
-  .draft-overlay {
-    align-items: center;
-  }
-
-  .draft-dialog {
-    max-width: var(--dialog-width);
-    padding: var(--space-6);
-    border-radius: var(--radius-xl);
-  }
-}
 
 /* ── 데스크톱: 왼쪽 단계 목록 + 오른쪽 질문·입력 ── */
 @media (min-width: 1024px) {
