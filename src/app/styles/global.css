@@ -163,7 +163,8 @@
   /* 마커 테두리 굵기 */
   --border-strong-w: 1.5px;
   --footer-prev-width: 96px;
-  --dialog-width: 400px;
+  /* 확인 창(ConfirmDialog) 폭 — 앱 안 모든 확인 창이 이 한 값을 쓴다 */
+  --dialog-width: 360px;
   --expand-max: 400px;
   --region-input-width: 120px;
   --thumb-width-sm: 48px;
