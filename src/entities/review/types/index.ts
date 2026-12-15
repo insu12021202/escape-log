@@ -29,7 +29,7 @@ export interface JourneyPoint {
   id: string
   rating: number
   isSuccess: boolean
-  /** visited_at ?? created_at */
+  /** visited_at */
   date: string
 }
 
@@ -43,7 +43,7 @@ export interface Review {
   summary: string
   subMetrics: SubMetrics
   visitMeta: VisitMeta
-  visitedAt: string | null
+  visitedAt: string
   body: string
   hasSpoiler: boolean
   photos: string[]

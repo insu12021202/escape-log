@@ -99,7 +99,7 @@ const baseReviews = [
     author: '탈출왕',
     id: '00000000-0000-4000-8000-000000000201',
   }),
-  review(7, 'r6', 3, true, false, { oneLiner: '방문일을 비워 두고 남긴 기록이에요.', visitedAt: null }),
+  review(7, 'r6', 3, true, false, { oneLiner: '작년 겨울에 다녀온 기록이에요.', visitedAt: '2025-12-20' }),
 ]
 
 function manyReviews() {

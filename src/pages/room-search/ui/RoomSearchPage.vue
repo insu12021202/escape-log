@@ -43,7 +43,7 @@ interface MyVisit {
   /** 등급 이름 — 목록과 같은 규칙(5단계 + 재방문이면 인생테마) */
   label: string
   labelColor: string
-  date: string | null
+  date: string
 }
 const myVisits = ref(new Map<string, MyVisit>())
 
@@ -59,7 +59,7 @@ async function loadMyVisits() {
           color: getTrailStepColor(r.rating),
           label: isLifeTheme(r.rating, r.visitMeta.wouldRevisit) ? LIFE_THEME_LABEL : getTrailStepLabel(r.rating),
           labelColor: getTrailMeta(r.rating).strongToken,
-          date: r.visitedAt ? formatVisitedDate(r.visitedAt) : null,
+          date: formatVisitedDate(r.visitedAt),
         },
       ]),
     )
@@ -485,7 +485,7 @@ async function submitNewRoom() {
                 <span class="room-search__theme-name">{{ room.themeName }}</span>
                 <span v-if="visit" class="room-search__theme-visit tnum">
                   <span class="room-search__theme-grade" :style="{ color: visit.labelColor }">{{ visit.label }}</span>
-                  <template v-if="visit.date"> · {{ visit.date }}</template>
+                  · {{ visit.date }}
                 </span>
               </span>
               <MoreMenu

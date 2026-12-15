@@ -33,7 +33,7 @@ const props = withDefaults(
     reviewId?: string
     initialData?: Partial<{
       roomId: string
-      visitedAt: string | null
+      visitedAt: string
       rating: number
       summary: string
       subMetrics: SubMetrics
@@ -160,6 +160,7 @@ const pendingReviewId = ref<string | null>(null)
 
 const errors = reactive({
   room: '',
+  visitedAt: '',
   rating: '',
   summary: '',
   isSuccess: '',
@@ -417,8 +418,13 @@ function validateStep(step: number): boolean {
   switch (step) {
     case 1:
       errors.room = ''
+      errors.visitedAt = ''
       if (props.mode === 'create' && !form.roomId) {
         errors.room = '테마를 선택해 주세요'
+        return false
+      }
+      if (!form.visitedAt) {
+        errors.visitedAt = '방문일을 선택해 주세요'
         return false
       }
       return true
@@ -470,13 +476,15 @@ function goPrev() {
   currentStep.value--
 }
 
+// 실패한 단계로 돌아가 오류를 보여 준다 — 옛 임시 저장은 방문일이 빈 채로 뒤 단계에서 이어질 수 있다
 function validateForm(): boolean {
-  return (
-    validateStep(1) &&
-    validateStep(2) &&
-    validateStep(3) &&
-    validateStep(4)
-  )
+  for (let step = 1; step <= TOTAL_STEPS; step++) {
+    if (!validateStep(step)) {
+      if (props.mode === 'create') currentStep.value = step
+      return false
+    }
+  }
+  return true
 }
 
 async function handleSubmit() {
@@ -496,7 +504,7 @@ async function handleSubmit() {
       .filter((id): id is string => !!id)
 
     const payload = {
-      visitedAt: form.visitedAt || null,
+      visitedAt: form.visitedAt,
       rating: form.rating,
       summary: form.summary,
       subMetrics: form.subMetrics as Review['subMetrics'],
@@ -818,13 +826,22 @@ function navigateAfterSave(reviewId: string) {
       </div>
 
       <div class="review-form__field">
-        <label class="review-form__label" for="visited-at-input">방문일</label>
+        <label class="review-form__label" for="visited-at-input">방문일 *</label>
         <input
           id="visited-at-input"
           v-model="form.visitedAt"
           class="review-form__input"
           type="date"
+          aria-required="true"
+          :aria-invalid="!!errors.visitedAt"
+          :aria-describedby="errors.visitedAt ? 'visited-at-error' : undefined"
         />
+        <p
+          v-if="errors.visitedAt"
+          id="visited-at-error"
+          class="review-form__field-error"
+          role="alert"
+        >{{ errors.visitedAt }}</p>
       </div>
     </section>
 

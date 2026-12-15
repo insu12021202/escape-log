@@ -23,7 +23,7 @@ const props = defineProps<{
   region: string
   isSuccess: boolean
   wouldRevisit: boolean
-  visitedAt?: string | null
+  visitedAt: string
   remainingMinutes?: number | null
   hasSpoiler?: boolean
   posterUrl?: string | null
@@ -116,10 +116,10 @@ const revealDelay = computed(() => `${(props.index % 6) * 45}ms`)
         <p v-if="place" class="trail-milestone__place">{{ place }}</p>
       </div>
 
-      <p v-if="outcome || visitedAt" class="trail-milestone__meta tnum">
+      <p class="trail-milestone__meta tnum">
         <span v-if="outcome">{{ outcome }}</span>
-        <span v-if="outcome && visitedAt" aria-hidden="true"> · </span>
-        <time v-if="visitedAt" :datetime="visitedAt">{{ formatVisitedDate(visitedAt) }}</time>
+        <span v-if="outcome" aria-hidden="true"> · </span>
+        <time :datetime="visitedAt">{{ formatVisitedDate(visitedAt) }}</time>
       </p>
 
       <RoomPoster :src="posterUrl" :alt="`${themeName} 포스터`" class="trail-milestone__poster" />

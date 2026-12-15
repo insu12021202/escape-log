@@ -121,7 +121,6 @@ const monthlyTrend = computed(() => {
     months.map((m) => [m, 0]),
   );
   for (const r of props.reviews) {
-    if (!r.visitedAt) continue;
     const ym = r.visitedAt.slice(0, 7);
     if (ym in counts) counts[ym] = (counts[ym] ?? 0) + 1;
   }
@@ -130,7 +129,6 @@ const monthlyTrend = computed(() => {
     months.map((m) => [m, [0, 0, 0, 0, 0]]),
   );
   for (const r of props.reviews) {
-    if (!r.visitedAt) continue;
     const ym = r.visitedAt.slice(0, 7);
     const idx = Math.round(r.rating) - 1;
     if (ym in steps && idx >= 0 && idx < 5) steps[ym]![idx]! += 1;
@@ -150,10 +148,7 @@ const monthlyEmpty = computed(() =>
 
 /** 가장 최근 방문 — 최근 6개월이 비었을 때 맥락으로 보여 준다 */
 const lastVisit = computed(() => {
-  const dates = props.reviews
-    .map((r) => r.visitedAt)
-    .filter((d): d is string => !!d)
-    .sort();
+  const dates = props.reviews.map((r) => r.visitedAt).sort();
   const last = dates[dates.length - 1];
   // 목록 레일의 월 표지와 같은 "2026년 5월" 형식
   return last ? `${last.slice(0, 4)}년 ${Number(last.slice(5, 7))}월` : "";

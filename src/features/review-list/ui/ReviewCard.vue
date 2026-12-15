@@ -23,7 +23,7 @@ const props = defineProps<{
   wouldRevisit: boolean
   genreTags: string[]
   authorName?: string | null
-  visitedAt?: string | null
+  visitedAt: string
   remainingMinutes?: number | null
   hasSpoiler?: boolean
   posterUrl?: string | null
@@ -82,10 +82,10 @@ const extraTagCount = computed(() => Math.max(0, props.genreTags.length - 3))
       </p>
     </div>
 
-    <p v-if="outcome || visitedAt" class="review-card__meta tnum">
+    <p class="review-card__meta tnum">
       <span v-if="outcome">{{ outcome }}</span>
-      <span v-if="outcome && visitedAt" aria-hidden="true"> · </span>
-      <time v-if="visitedAt" :datetime="visitedAt">{{ formatVisitedDate(visitedAt) }}</time>
+      <span v-if="outcome" aria-hidden="true"> · </span>
+      <time :datetime="visitedAt">{{ formatVisitedDate(visitedAt) }}</time>
     </p>
 
     <RoomPoster :src="posterUrl" :alt="`${themeName} 포스터`" class="review-card__poster" />

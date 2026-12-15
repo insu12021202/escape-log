@@ -453,7 +453,7 @@ Claude Code는 **아래 Phase 중 현재 프로젝트가 어디에 속하는지 
 - [x] UI 리디자인 진행: 진단(P1) → 방향(P2) → 기반(P3) → 화면 스프린트(P4) → 최종 재진단(P5) — Phase 16 (PR #83~#95, 마무리 #100~#103)
 - [x] (결정) 테마 찾기 정류장 노드에 내가 다녀온 테마의 등급 색 표시 — PR #101 (통과 8.0)
 - [x] 리디자인 후속 F1(최신순 방문일, 목록 정렬)·F4(등급 쉬운 말) — PR #100, F2(임시 저장 지점) — PR #102
-- [ ] (결정 필요) F1 잔여: 여정 요약 "내가 걸어온 길"이 방문일 없는 기록을 작성일 달에 넣음(`ReviewListPage.vue` `journey`의 `visitedAt ?? createdAt`). 요약에서 뺄지, "방문일 없음" 자리를 따로 둘지 정해야 함. 전체 탭 타임라인에도 "방문일 없음" 표지 없음
+- [ ] F1 잔여: 여정 요약 "내가 걸어온 길"이 방문일 없는 기록을 작성일 달에 넣던 문제 → owner 결정(2026-12-15) 방문일 필수(`visited_at` NOT NULL)로 해소, 머지 대기. 작성일 폴백과 "방문일 없음" 표지를 없앰
 - [ ] 리디자인 미통과 쓰기 화면(7.8) 후속 + P5 재진단 지적 — `docs/redesign/sprints/create.md`, `docs/redesign/audit-final.md`
 - [ ] 하드코딩된 등록 실패 문구 5곳을 messages 키로(AuthorPage·ProfilePage·ReviewDetailPage·ReviewEditPage·ReviewListPage) — 테마 찾기 화면 문구는 #101에서 키로 옮김
 - [x] README 정리 — Phase 6
