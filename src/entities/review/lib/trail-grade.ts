@@ -23,7 +23,8 @@ export const TRAIL_META: Record<TrailGrade, TrailGradeMeta> = {
   flower: {
     grade: 'flower',
     label: '꽃길',
-    hint: '재밌었어요',
+    // 꽃길 묶음 = 풀꽃길(재밌었어요) + 꽃길(최고였어요). '재밌었어요'는 풀꽃길 전용 (F4)
+    hint: '좋았어요',
     token: 'var(--trail-flower)',
     strongToken: 'var(--trail-flower-strong)',
     softToken: 'var(--trail-flower-soft)',

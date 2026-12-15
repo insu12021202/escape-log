@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getTrailGrade, getTrailStepLabel, isLifeTheme, normalizeRating } from './trail-grade'
+import { TRAIL_META, TRAIL_STEPS, getTrailGrade, getTrailStepLabel, isLifeTheme, normalizeRating } from './trail-grade'
 
 describe('normalizeRating', () => {
   it('소수·문자열·범위 밖 값을 1~5 정수로 보정한다', () => {
@@ -34,5 +34,15 @@ describe('isLifeTheme', () => {
     expect(isLifeTheme(5, true)).toBe(true)
     expect(isLifeTheme(5, false)).toBe(false)
     expect(isLifeTheme(4, true)).toBe(false)
+  })
+})
+
+describe('쉬운 말 (F4)', () => {
+  it("'재밌었어요'는 풀꽃길(4)에만 붙는다", () => {
+    const owners = [
+      ...TRAIL_STEPS.filter((s) => s.hint === '재밌었어요').map((s) => s.label),
+      ...Object.values(TRAIL_META).filter((m) => m.hint === '재밌었어요').map((m) => m.label),
+    ]
+    expect(owners).toEqual(['풀꽃길'])
   })
 })
