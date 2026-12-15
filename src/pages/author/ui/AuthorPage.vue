@@ -13,6 +13,7 @@ import { ERRORS } from "@/shared/lib/messages";
 import { ArrowLeftIcon } from "@heroicons/vue/24/outline";
 import AppButton from "@/shared/ui/AppButton.vue";
 import StateBlock from "@/shared/ui/StateBlock.vue";
+import { useYieldShellCta } from "@/shared/lib/shellCta";
 
 const route = useRoute();
 const router = useRouter();
@@ -22,6 +23,7 @@ const reviews = ref<Review[]>([]);
 const rooms = ref<Record<string, Room>>({});
 const loading = ref(true);
 const error = ref<string | null>(null);
+useYieldShellCta(() => !loading.value && !!error.value);
 
 const authorName = computed(() => reviews.value[0]?.authorName ?? "익명");
 

@@ -24,6 +24,7 @@ import ConfirmDialog from '@/shared/ui/ConfirmDialog.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
 import MoreMenu, { type MoreMenuItem } from '@/shared/ui/MoreMenu.vue'
 import StateBlock from '@/shared/ui/StateBlock.vue'
+import { useYieldShellCta } from '@/shared/lib/shellCta'
 import { useToastStore } from '@/shared/model/toast'
 import { COMMON, CONFIRM, ERRORS, TOAST } from '@/shared/lib/messages'
 
@@ -100,6 +101,10 @@ async function handleDelete() {
 
 const isOwner = () =>
   review.value && currentUserId.value && review.value.userId === currentUserId.value
+
+// 공유하기·다시 시도가 이 화면의 주요 행동이라 셸 리뷰 쓰기를 낮춘다
+// 로딩 중에도 양보해요: 대부분 내 리뷰라 불러온 뒤 셸 버튼이 채움→테두리로 바뀌는 깜빡임을 막아요
+useYieldShellCta(() => loading.value || fetchError.value || (!!room.value && !!isOwner()))
 
 async function load() {
   loading.value = true

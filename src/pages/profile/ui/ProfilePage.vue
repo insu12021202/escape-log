@@ -12,6 +12,7 @@ import ConfirmDialog from '@/shared/ui/ConfirmDialog.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
 import SkeletonBlock from '@/shared/ui/SkeletonBlock.vue'
 import StateBlock from '@/shared/ui/StateBlock.vue'
+import { useYieldShellCta } from '@/shared/lib/shellCta'
 import { CONFIRM } from '@/shared/lib/messages'
 
 const session = useSessionStore()
@@ -27,6 +28,9 @@ const statsError = ref(false)
 const myReviews = computed(() =>
   reviews.value.filter((r) => r.userId === session.user?.id),
 )
+
+// 빈·에러 상태의 다음 행동이 보이면 셸 리뷰 쓰기를 낮춘다
+useYieldShellCta(() => !statsLoading.value && (statsError.value || !myReviews.value.length))
 
 async function load() {
   statsLoading.value = true
@@ -103,8 +107,8 @@ async function handleSignOut() {
       title="아직 통계가 없어요"
       description="리뷰를 남기면 길 분포와 성공률을 모아 보여 드려요."
     >
-      <!-- 셸에 채운 "리뷰 쓰기"가 이미 있으니 여기는 보조 버튼(direction §2.3) -->
-      <AppButton variant="secondary" to="/review/new">첫 리뷰 작성하기</AppButton>
+      <!-- 빈 상태의 다음 행동이 주인공. 셸 리뷰 쓰기는 낮춘다(direction §2-3, shellCta) -->
+      <AppButton to="/review/new">첫 리뷰 작성하기</AppButton>
     </StateBlock>
 
     <!-- 메뉴 -->

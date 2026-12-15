@@ -13,6 +13,7 @@ import { AdjustmentsHorizontalIcon } from "@heroicons/vue/24/outline";
 import BaseSelect from "@/shared/ui/BaseSelect.vue";
 import AppButton from "@/shared/ui/AppButton.vue";
 import StateBlock from "@/shared/ui/StateBlock.vue";
+import { useYieldShellCta } from "@/shared/lib/shellCta";
 import SearchInput from "@/shared/ui/SearchInput.vue";
 import TrailIcon from "@/shared/ui/TrailIcon.vue";
 import { getRoomPosterUrl } from "@/shared/api/storage";
@@ -226,6 +227,11 @@ onUnmounted(() => clearTimeout(syncTimer));
 
 // 페이지네이션 — 초기 50건 fetch, '더 보기'로 50건씩 추가.
 const PAGE_SIZE = 50;
+// 빈·에러 상태의 다음 행동이 보이면 셸 리뷰 쓰기를 낮춘다
+useYieldShellCta(
+  () => !loading.value && (!!error.value || (!filteredReviews.value.length && !hasActiveFilter.value)),
+);
+
 const loadingMore = ref(false);
 const hasMore = ref(true);
 

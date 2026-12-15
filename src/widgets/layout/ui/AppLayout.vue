@@ -2,6 +2,7 @@
 /**
  * 앱 셸 — direction.md §4·§5
  * - ≥1024px: 좌측 사이드 내비(내 기록·테마 찾기·프로필) + 채운 '리뷰 쓰기' + 하단 계정
+ * - 화면에 자기 주요 행동이 보이면 리뷰 쓰기를 한 단계 낮춘다(shared/lib/shellCta)
  * - <1024px: 상단 헤더(로고 + 테마 찾기) + 하단 탭(내 기록 · 리뷰 쓰기 · 프로필)
  * - 로그아웃은 프로필의 계정 묶음에만 둔다(헤더 주요 자리에서 제거)
  * - 화면이 넓은 본문을 원하면 route.meta.wide = true (기본은 --content-max)
@@ -21,6 +22,7 @@ import AppButton from '@/shared/ui/AppButton.vue'
 import IconButton from '@/shared/ui/IconButton.vue'
 import TrailIcon from '@/shared/ui/TrailIcon.vue'
 import PwaUpdatePrompt from '@/shared/ui/PwaUpdatePrompt.vue'
+import { shellCtaYielded } from '@/shared/lib/shellCta'
 
 const route = useRoute()
 const session = useSessionStore()
@@ -69,7 +71,13 @@ const accountLetter = computed(() => accountName.value.charAt(0).toUpperCase() |
         </RouterLink>
       </nav>
 
-      <AppButton v-if="!isImmersive" to="/review/new" block class="app-side__write">
+      <AppButton
+        v-if="!isImmersive"
+        to="/review/new"
+        :variant="shellCtaYielded ? 'secondary' : 'primary'"
+        block
+        class="app-side__write"
+      >
         <PencilSquareIcon class="app-side__write-icon" aria-hidden="true" />
         리뷰 쓰기
       </AppButton>
@@ -115,7 +123,7 @@ const accountLetter = computed(() => accountName.value.charAt(0).toUpperCase() |
         <TrailIcon class="app-tab__icon" :filled="isHome" />
         <span class="app-tab__label">내 기록</span>
       </RouterLink>
-      <RouterLink to="/review/new" class="app-tab-write">
+      <RouterLink to="/review/new" class="app-tab-write" :class="{ 'is-quiet': shellCtaYielded }">
         <PencilSquareIcon class="app-tab-write__icon" aria-hidden="true" />
         리뷰 쓰기
       </RouterLink>
@@ -257,6 +265,18 @@ const accountLetter = computed(() => accountName.value.charAt(0).toUpperCase() |
 
 .app-tab-write:hover {
   background: var(--brand-600);
+}
+
+/* 화면에 자기 주요 행동이 있을 때: 테두리 버튼으로 한 단계 낮춘다 */
+.app-tab-write.is-quiet {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: none;
+}
+
+.app-tab-write.is-quiet:hover {
+  background: var(--color-bg);
 }
 
 .app-tab-write:active {
