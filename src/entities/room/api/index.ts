@@ -1,7 +1,8 @@
 import { supabase } from '@/shared/api/supabase'
 import type { Room } from '../types'
 
-const ROOM_SELECT = 'id, vendor_id, theme_name, poster_path, created_at, vendors(id, name, region)'
+const ROOM_SELECT =
+  'id, vendor_id, theme_name, poster_path, created_at, created_by, vendors(id, name, region)'
 
 /** DB 행 → Room 엔티티 변환 (vendors JOIN 포함) */
 function toRoom(row: Record<string, unknown>): Room {
@@ -14,6 +15,7 @@ function toRoom(row: Record<string, unknown>): Room {
     region: vendor?.region ?? '',
     posterPath: (row.poster_path as string | null) ?? null,
     createdAt: row.created_at as string,
+    createdBy: (row.created_by as string | null) ?? null,
   }
 }
 
@@ -82,20 +84,33 @@ export async function countReviewsByRoom(roomId: string): Promise<number> {
   return count ?? 0
 }
 
-/** 방 삭제. 리뷰가 달려 있으면 FK(reviews.room_id, RESTRICT)가 막아 23503 오류가 난다 */
-export async function deleteRoom(roomId: string): Promise<void> {
-  const { error } = await supabase
+/**
+ * 방 삭제. 리뷰가 달려 있으면 FK(reviews.room_id, RESTRICT)가 막아 23503 오류가 난다.
+ *
+ * RLS(rooms_delete_owner)는 내가 등록하지 않은 테마를 오류 없이 0건 삭제로 돌려보낸다.
+ * 지운 행을 돌려받아 실제로 지워졌는지 호출 쪽이 판단하게 한다.
+ * @returns 실제로 삭제됐으면 true, RLS에 막혀 0건이면 false
+ */
+export async function deleteRoom(roomId: string): Promise<boolean> {
+  const { data, error } = await supabase
     .from('rooms')
     .delete()
     .eq('id', roomId)
+    .select('id')
   if (error) throw error
+  return (data ?? []).length > 0
 }
 
-/** 방 포스터 경로 업데이트 */
-export async function updateRoomPosterPath(roomId: string, posterPath: string): Promise<void> {
-  const { error } = await supabase
+/**
+ * 방 포스터 경로 업데이트.
+ * @returns 실제로 수정됐으면 true, RLS(rooms_update_owner)에 막혀 0건이면 false
+ */
+export async function updateRoomPosterPath(roomId: string, posterPath: string): Promise<boolean> {
+  const { data, error } = await supabase
     .from('rooms')
     .update({ poster_path: posterPath })
     .eq('id', roomId)
+    .select('id')
   if (error) throw error
+  return (data ?? []).length > 0
 }
