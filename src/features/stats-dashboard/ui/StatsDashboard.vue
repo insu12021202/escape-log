@@ -234,18 +234,21 @@ const ratingDistribution = computed(() => {
               class="monthly-chart__col"
             >
               <span class="monthly-chart__value tnum">{{ m.value || "" }}</span>
-              <!-- 그 달 기록의 길 색으로 쌓은 막대 — 아래가 흙길, 위가 꽃길 -->
-              <div
-                class="monthly-chart__bar"
-                :class="{ 'monthly-chart__bar--zero': !m.value }"
-                :style="{ height: `${(m.value / monthlyMax) * 100}%` }"
-              >
-                <span
-                  v-for="seg in m.segments"
-                  :key="seg.step"
-                  class="monthly-chart__seg"
-                  :style="{ flexGrow: seg.n, background: seg.color }"
-                />
+              <!-- 막대 %는 값·월 라벨을 뺀 그림 영역 기준이어야 비율이 맞는다 -->
+              <div class="monthly-chart__plot">
+                <!-- 그 달 기록의 길 색으로 쌓은 막대 — 아래가 흙길, 위가 꽃길 -->
+                <div
+                  class="monthly-chart__bar"
+                  :class="{ 'monthly-chart__bar--zero': !m.value }"
+                  :style="{ height: `${(m.value / monthlyMax) * 100}%` }"
+                >
+                  <span
+                    v-for="seg in m.segments"
+                    :key="seg.step"
+                    class="monthly-chart__seg"
+                    :style="{ flexGrow: seg.n, background: seg.color }"
+                  />
+                </div>
               </div>
               <span class="monthly-chart__label tnum">{{ m.label }}</span>
             </div>
@@ -418,7 +421,18 @@ const ratingDistribution = computed(() => {
   color: var(--color-text-sub);
 }
 
+/* 그림 영역 — 열에서 값·라벨을 뺀 남은 높이. 막대는 줄어들지 않는다 */
+.monthly-chart__plot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+}
+
 .monthly-chart__bar {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column-reverse;
   width: 100%;
