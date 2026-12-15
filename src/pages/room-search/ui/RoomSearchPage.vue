@@ -183,6 +183,7 @@ async function deleteRoomNow(room: Room) {
       return
     }
     if (!(await deleteRoom(room.id))) {
+      // 0건 = RLS에 막힘 = 내가 등록한 테마가 아니다 (리뷰가 달린 경우는 아래 FK 오류)
       toast.error(TOAST.roomDeleteNotMine)
       return
     }
@@ -190,15 +191,19 @@ async function deleteRoomNow(room: Room) {
     if (editingRoomId.value === room.id) editingRoomId.value = null
     toast.success(TOAST.roomDeleted)
   } catch (e) {
-    // 위 리뷰 수는 RLS에 가려 남의 비공개 리뷰를 세지 못한다. 그 경우 서버 FK(RESTRICT)가 막는다
+    // 위 리뷰 수는 RLS에 가려 남의 비공개 리뷰를 세지 못한다.
+    // 그 경우 서버 FK(reviews.room_id, RESTRICT)가 23503으로 막는다
     toast.error(isForeignKeyViolation(e) ? TOAST.roomHasReviews : TOAST.roomDeleteFailed)
   }
 }
 
 function handleDeleteVendor(group: VendorGroup) {
-  // 테마가 남은 지점은 FK(rooms.vendor_id)로 삭제되지 않는다. 확인 창 전에 막는다
+  // 테마가 남은 지점은 FK(rooms.vendor_id, NO ACTION)가 막는다. 확인 창 전에 미리 알린다.
+  // 남의 테마는 내가 정리할 수 없으니 "먼저 정리해 주세요"라고 하지 않는다
   if (group.rooms.length) {
-    toast.error(TOAST.storeHasRooms)
+    toast.error(
+      group.rooms.every((r) => isMine(r.createdBy)) ? TOAST.storeHasRooms : TOAST.storeHasOthersRooms,
+    )
     return
   }
   pendingDelete.value = { kind: 'store', group }
@@ -207,6 +212,8 @@ function handleDeleteVendor(group: VendorGroup) {
 async function deleteVendorNow(group: VendorGroup) {
   try {
     if (!(await deleteVendor(group.vendorId))) {
+      // 0건 = RLS에 막힘 = 내가 등록한 지점이 아니다.
+      // 테마가 달린 지점은 0건이 아니라 FK 오류(23503)로 돌아온다(아래 catch)
       toast.error(TOAST.storeDeleteNotMine)
       return
     }
