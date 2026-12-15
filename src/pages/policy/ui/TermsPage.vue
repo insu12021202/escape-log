@@ -27,7 +27,7 @@ import PolicyDocument from "./PolicyDocument.vue";
         <li>
           타인의 명예를 훼손하거나 권리를 침해하는 게시물을 작성하지 않을 것
         </li>
-        <li>저작권을 침해하는 이미지를 업로드하지 않을 것</li>
+        <li>저작권을 침해하는 사진을 업로드하지 않을 것</li>
         <li>스팸·광고성 콘텐츠를 게시하지 않을 것</li>
       </ul>
     </section>

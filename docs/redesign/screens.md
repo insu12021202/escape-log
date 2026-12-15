@@ -15,7 +15,7 @@
 | 3 | `create` | `create-step1~4` `create-draft-prompt` `create-resume-step1` `create-resume-new-vendor` `create-add-room(-next)` `edit` | `pages/review-create·review-edit`, `features/review-create/*`, `entities/review/ui/TrailRatingInput` | ⚠ 미통과 7.8 (polish-3 q2, 점수 정체로 멈춤) | #88, #95, #102(F2) |
 | 4 | `room-search` | `room-search` `room-search-menu` `room-search-menu-bottom` | `pages/room-search`, `shared/ui/PosterPicker` | ✅ 통과 8.0 (polish-3 q2, 정류장 등급 색) | #89, #95, #101 |
 | 5 | `profile` | `profile` `author` `dialog-logout` | `pages/profile·author`, `features/stats-dashboard/*`, `entities/review/ui/SubMetricSummary`, `shared/ui/StatCard` | ✅ 통과 8.0 (owner 허락 재채점 2, #103 막대 비율 수정본) | #90, #95, #103 |
-| 6 | `login` | `login` | `pages/login` | ✅ 통과 8.0 | #91 |
+| 6 | `login` | `login` `signup` | `pages/login` | ✅ 통과 8.0 | #91 |
 | 7 | `policy` | `terms` `privacy` | `pages/policy/*` | ✅ 통과 8.0 | #92 |
 | + | `poster` (사용자 보정) | `list-*` `detail*` | `entities/room/ui/RoomPoster`, 목록·상세 | ✅ 머지 (보정 반영) | #94 |
 
@@ -24,6 +24,7 @@
 | 캡처 id | 경로 | default | empty | loading | error | many | long |
 |---|---|---|---|---|---|---|---|
 | `login` | `/login` | ● | | | | | |
+| `signup` | `/login` (회원가입 전환 — 동의 줄 확인) | ● | | | | | |
 | `list-mine` | `/` | ● | ● | ● | ● | ● | |
 | `list-all` | `/?tab=all` | ● | ● | | | | ● |
 | `list-filtered` | `/?tab=all&grade=flower` | ● | | | | | |

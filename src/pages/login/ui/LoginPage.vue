@@ -182,10 +182,7 @@ function toggleMode() {
                 target="_blank"
                 rel="noopener"
                 class="login__policy-link"
-              >
-                이용약관
-              </RouterLink>
-              에 동의해요 (필수)
+              >이용약관</RouterLink>에 동의해요 (필수)
             </span>
           </label>
           <label class="login__consent-row">
@@ -196,10 +193,7 @@ function toggleMode() {
                 target="_blank"
                 rel="noopener"
                 class="login__policy-link"
-              >
-                개인정보 처리방침
-              </RouterLink>
-              에 동의해요 (필수)
+              >개인정보 처리방침</RouterLink>에 동의해요 (필수)
             </span>
           </label>
         </div>
