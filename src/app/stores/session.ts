@@ -40,6 +40,8 @@ export const useSessionStore = defineStore('session', () => {
     await supabase.auth.signOut()
     user.value = null
     clearUserScopedStorage()
+    // 서비스 워커가 저장한 REST 응답(이전 사용자 데이터)을 지운다. 이름은 vite.config.ts runtimeCaching과 같아야 한다
+    if ('caches' in globalThis) await caches.delete('supabase-api-cache').catch(() => false)
   }
 
   return { user, ready, init, signInWithGoogle, signInWithEmail, signUpWithEmail, signOut }
