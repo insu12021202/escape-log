@@ -408,6 +408,7 @@ async function submitNewRoom() {
         v-if="!isEmpty || showForm"
         class="room-search__register"
         variant="secondary"
+        size="sm"
         :aria-expanded="showForm"
         aria-controls="room-register-form"
         @click="showForm = !showForm"
@@ -641,7 +642,7 @@ async function submitNewRoom() {
   grid-template-columns: minmax(0, 1fr) auto;
   /* 첫 줄은 버튼이 없을 때(빈 상태·검색 결과 없음)도 버튼 높이를 지킨다.
      안 그러면 결과 없는 검색어를 치는 순간 제목과 입력 중인 검색창이 위로 튄다 */
-  grid-template-rows: minmax(var(--control-height), auto) auto;
+  grid-template-rows: minmax(var(--control-height-sm), auto) auto;
   grid-template-areas:
     'title action'
     'sub   sub';
@@ -650,16 +651,28 @@ async function submitNewRoom() {
   padding-top: var(--space-2);
 }
 
-/* 버튼(48px)이 첫 줄 높이를 정하므로 제목을 줄 바닥에 붙이고, 요약 줄은 바로 아래에 둔다.
+/* 제목과 버튼은 첫 줄 세로 가운데에 나란히, 요약 줄은 바로 아래에 둔다.
    제목 줄 상자 아래 여백이 이미 있어 margin을 더하면 둘이 떨어져 보인다 */
 .room-search__title {
   grid-area: title;
-  align-self: end;
   min-width: 0;
 }
 
+/* 머리의 보조 버튼은 작게(sm 40px) — 제목보다 위로 튀어나와 무거워 보이지 않게.
+   보이는 높이만 줄이고 누르는 영역은 위아래로 넓혀 44px(--touch-min)을 지킨다 */
 .room-search__register {
   grid-area: action;
+}
+
+.room-search__register::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--control-height-sm) - var(--touch-min)) / 2) 0;
+}
+
+.room-search__register .room-search__btn-icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
 }
 
 .room-search__sub.is-hidden {
