@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="760" viewBox="0 0 900 760" font-family="Pretendard, 'Malgun Gothic', sans-serif">
+  <rect width="900" height="760" fill="#f4f4f0"/>
+  <text x="30" y="40" font-size="20" font-weight="700" fill="#1d2a26">와이어 ① 내 기록 → 지도 보기 (모바일 390)</text>
+
+  <!-- Phone A: list/map toggle + map -->
+  <g transform="translate(30,60)">
+    <rect width="390" height="680" rx="28" fill="#fff" stroke="#c9ccc4" stroke-width="2"/>
+    <text x="20" y="40" font-size="13" font-weight="800" letter-spacing="1" fill="#1d2a26">ESCAPELOG</text>
+    <text x="20" y="90" font-size="28" font-weight="800" fill="#1d2a26">내 기록</text>
+    <text x="20" y="116" font-size="14" fill="#5b6661">테마 6개를 다녀왔어요</text>
+    <!-- segment list/map -->
+    <rect x="232" y="70" width="140" height="40" rx="20" fill="#eceee8"/>
+    <rect x="236" y="74" width="64" height="32" rx="16" fill="#eceee8"/>
+    <text x="250" y="96" font-size="14" fill="#5b6661">목록</text>
+    <rect x="304" y="74" width="64" height="32" rx="16" fill="#fff" stroke="#c9ccc4"/>
+    <text x="320" y="96" font-size="14" font-weight="700" fill="#1d2a26">지도</text>
+    <!-- filter chips -->
+    <g font-size="13">
+      <rect x="20" y="132" width="86" height="32" rx="16" fill="#fff" stroke="#c9ccc4"/><text x="34" y="153" fill="#1d2a26">기간: 전체 ▾</text>
+      <rect x="114" y="132" width="86" height="32" rx="16" fill="#fff" stroke="#c9ccc4"/><text x="128" y="153" fill="#1d2a26">지역: 전체 ▾</text>
+      <rect x="208" y="132" width="86" height="32" rx="16" fill="#e3efe9" stroke="#1b6b5a"/><text x="226" y="153" fill="#1b6b5a">꽃길만 ✕</text>
+    </g>
+    <!-- map area -->
+    <rect x="0" y="176" width="390" height="504" fill="#e8ece4"/>
+    <path d="M0 300 C 120 280, 200 360, 390 330" stroke="#fff" stroke-width="10" fill="none"/>
+    <path d="M160 176 L 200 680" stroke="#fff" stroke-width="8" fill="none"/>
+    <path d="M0 520 C 140 500, 260 560, 390 540" stroke="#cfe0ef" stroke-width="22" fill="none"/>
+    <!-- cluster -->
+    <circle cx="250" cy="390" r="26" fill="#1b6b5a" opacity="0.9"/>
+    <text x="250" y="396" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+    <text x="250" y="430" font-size="11" fill="#1d2a26" text-anchor="middle">클러스터(강남)</text>
+    <!-- pins colored by grade -->
+    <g>
+      <path d="M90 250 a14 14 0 1 1 28 0 c0 12 -14 24 -14 24 s-14 -12 -14 -24z" fill="#d95d8c"/>
+      <circle cx="104" cy="250" r="5" fill="#fff"/>
+      <text x="124" y="255" font-size="12" fill="#1d2a26">비트포비아 홍대</text>
+      <path d="M300 300 a14 14 0 1 1 28 0 c0 12 -14 24 -14 24 s-14 -12 -14 -24z" fill="#5f9c3e"/>
+      <circle cx="314" cy="300" r="5" fill="#fff"/>
+      <path d="M70 470 a14 14 0 1 1 28 0 c0 12 -14 24 -14 24 s-14 -12 -14 -24z" fill="#a87a52"/>
+      <circle cx="84" cy="470" r="5" fill="#fff"/>
+    </g>
+    <!-- unplaced notice -->
+    <rect x="20" y="612" width="350" height="44" rx="12" fill="#fff" stroke="#c9ccc4"/>
+    <text x="36" y="640" font-size="13" fill="#5b6661">위치를 모르는 지점 2곳은 지도에 없어요 · 목록 보기</text>
+  </g>
+
+  <!-- Phone B: pin tapped → bottom card -->
+  <g transform="translate(480,60)">
+    <rect width="390" height="680" rx="28" fill="#fff" stroke="#c9ccc4" stroke-width="2"/>
+    <rect x="0" y="40" width="390" height="400" fill="#e8ece4"/>
+    <path d="M0 200 C 120 180, 200 260, 390 230" stroke="#fff" stroke-width="10" fill="none"/>
+    <circle cx="195" cy="230" r="34" fill="none" stroke="#1b6b5a" stroke-width="3" stroke-dasharray="5 4"/>
+    <path d="M181 225 a14 14 0 1 1 28 0 c0 12 -14 24 -14 24 s-14 -12 -14 -24z" fill="#d95d8c"/>
+    <circle cx="195" cy="225" r="5" fill="#fff"/>
+    <text x="20" y="70" font-size="13" fill="#5b6661">← 핀을 누르면 아래 카드가 올라와요</text>
+    <!-- bottom sheet -->
+    <rect x="0" y="400" width="390" height="280" rx="24" fill="#fff" stroke="#c9ccc4"/>
+    <rect x="175" y="412" width="40" height="5" rx="3" fill="#c9ccc4"/>
+    <text x="20" y="450" font-size="19" font-weight="700" fill="#1d2a26">키이스케이프 후즈데어</text>
+    <rect x="20" y="460" width="44" height="22" rx="11" fill="#eceee8"/><text x="30" y="476" font-size="12" fill="#1d2a26">강남</text>
+    <text x="72" y="476" font-size="12" fill="#5b6661">다녀온 테마 2개 · 서울 강남구 …</text>
+    <!-- theme rows -->
+    <g font-size="14">
+      <rect x="20" y="496" width="44" height="64" rx="6" fill="#4a2c47"/>
+      <text x="76" y="520" font-weight="700" fill="#1d2a26">괴록</text>
+      <text x="76" y="542" font-size="12" fill="#b03a6b">인생테마 <tspan fill="#5b6661">· 26.05.10</tspan></text>
+      <text x="356" y="532" fill="#5b6661">›</text>
+      <rect x="20" y="572" width="44" height="64" rx="6" fill="#6b2626"/>
+      <text x="76" y="596" font-weight="700" fill="#1d2a26">엔드게임: 사라진 연구소의…</text>
+      <text x="76" y="618" font-size="12" fill="#8a5a33">흙길 <tspan fill="#5b6661">· 26.02.08</tspan></text>
+      <text x="356" y="608" fill="#5b6661">›</text>
+    </g>
+    <text x="20" y="664" font-size="12" fill="#1b6b5a">행을 누르면 리뷰 상세(/review/:id)로</text>
+  </g>
+</svg>
