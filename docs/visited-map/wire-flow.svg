@@ -33,20 +33,20 @@
     <text x="115" y="250" text-anchor="middle" font-weight="700">vendors</text>
     <text x="115" y="270" text-anchor="middle" font-size="12" fill="#5b6661">name + region 만 있음</text>
     <rect x="250" y="225" width="200" height="64" rx="12" fill="#fff" stroke="#1b6b5a" stroke-width="2"/>
-    <text x="350" y="250" text-anchor="middle" font-weight="700">Edge Function</text>
-    <text x="350" y="270" text-anchor="middle" font-size="11" fill="#5b6661">geocode-vendors · 키는 secret</text>
+    <text x="350" y="250" text-anchor="middle" font-weight="700">로컬 스크립트</text>
+    <text x="350" y="270" text-anchor="middle" font-size="11" fill="#5b6661">geocode_vendors.ts · 키는 환경 변수</text>
     <rect x="500" y="225" width="170" height="64" rx="12" fill="#fff" stroke="#c9ccc4"/>
-    <text x="585" y="250" text-anchor="middle" font-weight="700">키워드 장소 검색</text>
-    <text x="585" y="270" text-anchor="middle" font-size="12" fill="#5b6661">"{name} {region}" → 후보</text>
+    <text x="585" y="250" text-anchor="middle" font-weight="700">네이버 지역 검색</text>
+    <text x="585" y="270" text-anchor="middle" font-size="12" fill="#5b6661">이름(+지역) · 최대 5개</text>
     <rect x="710" y="225" width="160" height="64" rx="12" fill="#fff" stroke="#c9ccc4"/>
-    <text x="790" y="250" text-anchor="middle" font-weight="700">vendors 갱신</text>
-    <text x="790" y="270" text-anchor="middle" font-size="12" fill="#5b6661">address·lat·lng·place_id</text>
+    <text x="790" y="250" text-anchor="middle" font-weight="700">update.sql → MCP</text>
+    <text x="790" y="270" text-anchor="middle" font-size="12" fill="#5b6661">address·lat·lng·place_url</text>
     <path d="M200 257 H246" stroke="#5b6661" stroke-width="2" marker-end="url(#a)"/>
     <path d="M450 257 H496" stroke="#5b6661" stroke-width="2" marker-end="url(#a)"/>
     <path d="M670 257 H706" stroke="#5b6661" stroke-width="2" marker-end="url(#a)"/>
 
     <rect x="500" y="320" width="370" height="70" rx="12" fill="#fff8e6" stroke="#e0c27a"/>
-    <text x="516" y="346" font-size="13">후보가 0개거나 2개 이상이면 status = 'needs_review'</text>
+    <text x="516" y="346" font-size="13">정확히 같은 이름 1곳만 ok, 그 밖은 needs_review(후보 3개)</text>
     <text x="516" y="370" font-size="13" fill="#5b6661">→ 지도에서 빼고 "위치를 모르는 지점 N곳"으로 안내</text>
     <path d="M585 289 V316" stroke="#5b6661" stroke-width="2" marker-end="url(#a)"/>
   </g>
