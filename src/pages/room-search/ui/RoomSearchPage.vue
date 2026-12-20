@@ -391,18 +391,24 @@ async function submitNewRoom() {
 
 <template>
   <div class="room-search">
+    <!-- 제목과 등록 버튼이 한 줄, 요약 숫자는 그 아래 전체 폭을 쓴다.
+         버튼 옆 좁은 칸에 숫자를 넣으면 360 폭에서 "다녀온 / 6개"처럼 낱말 중간이 끊겼다 -->
     <header class="room-search__head">
-      <div>
-        <h1 class="page-title">테마 찾기</h1>
-        <!-- 셀 것이 없으면 숫자를 지운다. "지점 0곳"은 아래 빈 상태 문구와 같은 말을 거짓 숫자로 되풀이한다.
-             자리는 그대로 비워 둬(visibility) 결과가 바뀔 때 제목 아래가 들썩이지 않게 한다 -->
-        <p class="room-search__sub tnum" :class="{ 'is-hidden': loading || searchError || isEmpty }">
-          지점 {{ groupedRooms.length }}곳 · 테마 {{ themeCount }}개<template v-if="visitedCount"> · 다녀온 {{ visitedCount }}개</template>
-        </p>
-      </div>
+      <h1 class="page-title room-search__title">테마 찾기</h1>
+      <!-- 셀 것이 없으면 숫자를 지운다. "지점 0곳"은 아래 빈 상태 문구와 같은 말을 거짓 숫자로 되풀이한다.
+           자리는 그대로 비워 둬(visibility) 결과가 바뀔 때 제목 아래가 들썩이지 않게 한다.
+           그래도 넘치면 숫자 덩어리 사이(·)에서만 줄이 바뀌게 덩어리마다 nowrap -->
+      <p class="room-search__sub tnum" :class="{ 'is-hidden': loading || searchError || isEmpty }">
+        <!-- 덩어리 사이 공백은 {{ ' ' }}로 남긴다. 줄바꿈 공백은 템플릿 컴파일러가 지운다 -->
+        <span class="room-search__sub-item">지점 {{ groupedRooms.length }}곳 ·</span>{{ ' ' }}
+        <span class="room-search__sub-item">테마 {{ themeCount }}개<template v-if="visitedCount"> ·</template></span>
+        <template v-if="visitedCount">{{ ' ' }}<span class="room-search__sub-item">다녀온 {{ visitedCount }}개</span></template>
+      </p>
       <AppButton
         v-if="!isEmpty || showForm"
+        class="room-search__register"
         variant="secondary"
+        size="sm"
         :aria-expanded="showForm"
         aria-controls="room-register-form"
         @click="showForm = !showForm"
@@ -630,11 +636,43 @@ async function submitNewRoom() {
   gap: var(--space-4);
 }
 
+/* 제목·버튼 한 줄 + 요약 숫자 전체 폭 한 줄. 위 여백은 내 기록 화면 머리와 맞춘다 */
 .room-search__head {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  /* 첫 줄은 버튼이 없을 때(빈 상태·검색 결과 없음)도 버튼 높이를 지킨다.
+     안 그러면 결과 없는 검색어를 치는 순간 제목과 입력 중인 검색창이 위로 튄다 */
+  grid-template-rows: minmax(var(--control-height-sm), auto) auto;
+  grid-template-areas:
+    'title action'
+    'sub   sub';
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  column-gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+/* 제목과 버튼은 첫 줄 세로 가운데에 나란히, 요약 줄은 바로 아래에 둔다.
+   제목 줄 상자 아래 여백이 이미 있어 margin을 더하면 둘이 떨어져 보인다 */
+.room-search__title {
+  grid-area: title;
+  min-width: 0;
+}
+
+/* 머리의 보조 버튼은 작게(sm 40px) — 제목보다 위로 튀어나와 무거워 보이지 않게.
+   보이는 높이만 줄이고 누르는 영역은 위아래로 넓혀 44px(--touch-min)을 지킨다 */
+.room-search__register {
+  grid-area: action;
+}
+
+.room-search__register::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--control-height-sm) - var(--touch-min)) / 2) 0;
+}
+
+.room-search__register .room-search__btn-icon {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
 }
 
 .room-search__sub.is-hidden {
@@ -642,10 +680,15 @@ async function submitNewRoom() {
 }
 
 .room-search__sub {
-  margin-top: var(--space-1);
+  grid-area: sub;
   font-size: var(--text-md);
   color: var(--color-text-sub);
 }
+
+.room-search__sub-item {
+  white-space: nowrap;
+}
+
 
 .room-search__btn-icon {
   width: var(--icon-sm);
@@ -838,7 +881,10 @@ async function submitNewRoom() {
   cursor: pointer;
 }
 
+/* 지점명은 한 줄을 다 쓰고, 지역 배지는 "테마 N개"와 같은 둘째 줄에 둔다.
+   이름 옆에 배지를 붙이면 좁은 폭에서 배지만 홀로 다음 줄로 떨어져 머리가 세 줄이 됐다 */
 .room-search__group-name {
+  flex-basis: 100%;
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
   color: var(--color-text);
@@ -846,7 +892,6 @@ async function submitNewRoom() {
 }
 
 .room-search__group-meta {
-  flex-basis: 100%;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
@@ -1002,6 +1047,8 @@ async function submitNewRoom() {
 }
 
 .room-search__theme-name {
+  /* 긴 테마명이 마지막 낱말 하나만 다음 줄로 떨어지지 않게 */
+  text-wrap: pretty;
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   color: var(--color-text);
@@ -1028,6 +1075,12 @@ async function submitNewRoom() {
 }
 
 @media (min-width: 1024px) {
+  /* 내 기록 화면과 같은 머리 여백(위 space-4, 아래 space-8) */
+  .room-search__head {
+    padding-top: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
   /* 데스크톱 위계: 지점명(xl) > 테마명(lg) */
   .room-search__group-name {
     font-size: var(--text-xl);
