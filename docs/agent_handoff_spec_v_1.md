@@ -288,6 +288,8 @@
 - [x] **UI/UX 전면 리디자인 종료** — 3라운드가 마지막. 마감선 7.0에 테마 찾기만 6.9로 0.1 모자란 채 owner가 닫기로 정함 (DECISIONS "리디자인 종료", PR #116)
 - [x] **테마·지점 수정 권한이 로그인 사용자 전체에 열려 있던 문제** — owner 결정 "만든 사람만 수정·삭제"(DECISIONS). 백엔드가 `rooms`·`vendors`의 UPDATE/DELETE RLS를 `created_by = auth.uid()`로 좁히고 `vendors.created_by`를 추가(**escape-log-backend PR #1**, 운영 DB 적용·검증 완료), 앱은 조회 select·타입에 `created_by` 추가 + 영향 행 수로 차단 판정(거짓 성공 토스트 제거) + 더보기 메뉴를 등록자에게만 노출 (PR #118). §5.2에 정책 요약 추가
 - [x] ~~지점 삭제 시 FK cascade로 남의 테마까지 지워지는 경로~~ — **전제가 틀렸다.** 운영 DB 확인 결과 `rooms.vendor_id`는 NO ACTION(연쇄 삭제 없음), `reviews.room_id`는 RESTRICT다(§5.3). 테마가 달린 지점은 애초에 23503으로 막힌다. owner 결정 "남의 테마가 달린 지점 삭제 불가"는 RLS 보강 006으로 적용 완료, 앱은 0건(RLS)과 23503(딸린 자료)을 갈라 안내한다
+- [x] 테마 찾기 머리 정돈 — 요약 줄 전체 폭 한 줄(360 줄바꿈 해소), 머리 여백 「내 기록」과 통일, 등록 버튼 sm·제목 가운데 정렬 (PR #120, 평가 7.0·차단 0)
+- [ ] 「내가 다닌 방탈출 지도」 — 기획 PR #121, 1단계 지점 좌표(`vendors` 위치 컬럼 + 일괄 변환)부터
 - [ ] `created_by`가 비어 있는 옛 지점·테마 — 정책을 좁히기 전에 만들어진 행은 누구도 수정·삭제할 수 없다(앱도 메뉴를 내지 않는다). 백필 또는 관리 경로가 필요한지 owner 확인 필요
 - [ ] 포스터 업로드·저장 왕복 실제 백엔드 확인 — #116 작업 PC에 `.env.local`이 없어 미검증(캡처 하네스는 Supabase를 전부 스텁). 필요한 키: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 - [ ] 리디자인에서 범위 밖으로 넘긴 UI 지적 — `docs/redesign/sprints/room-search-r3.md` "넘긴 것" 9건, `docs/redesign/audit-final.md` 2라운드 우선순위
